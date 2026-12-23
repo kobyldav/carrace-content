@@ -1,6 +1,6 @@
 # Carrace content
 
-Cars and tracks that Apex Verity downloads on demand. The game reads `catalog.json`; the packages are files of the [content release](https://github.com/kobyldav/carrace-content/releases/tag/content).
+Cars and tracks that Apex Verity downloads on demand. The game reads `catalog.json`; the packages are in `packages/`.
 
 ## What may be here
 
@@ -18,7 +18,7 @@ If you own something here and disagree with how it is used, open an issue and it
 
 1. Import the original in the game, or run its importer, to get a converted package.
 2. Add `items/<key>.json`, `licenses/<key>.txt` and `previews/<key>.jpg`.
-3. Run `python tools/publish.py items/<key>.json <package> <folder>` and upload the file it prints to the `content` release.
-4. Commit `catalog.json` only after the upload, so the game never sees a missing file.
+3. Run `python tools/publish.py items/<key>.json <package>`.
+4. Commit everything together, so the game never sees a missing file.
 
 `tools/build_hanoi.py` rebuilds the Hanoi source archive. It needs `numpy`, `scipy`, `scikit-image` and `Pillow`.

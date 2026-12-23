@@ -1,10 +1,9 @@
 """Turn a package converted by the game into a downloadable item.
 
-Usage: python tools/publish.py <items/key.json> <package from the game> <output folder>
+Usage: python tools/publish.py <items/key.json> <package from the game>
 
-Writes the licence into the package, stores the final file in the output
-folder and updates catalog.json. Upload the file to the "content" release
-under the printed name before pushing the catalog.
+Writes the licence into the package, stores the final file in packages/ and
+updates catalog.json. Commit both together.
 """
 import hashlib
 import json
@@ -13,16 +12,18 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPOSITORY = "https://github.com/kobyldav/carrace-content"
 RAW = "https://raw.githubusercontent.com/kobyldav/carrace-content/main"
 LICENSES = {"MIT", "CC0-1.0", "CC-BY-4.0"}
 REQUIRED = {"tracks": {"track.json", "visual.glb", "physics.glb"}, "cars": {"car.json", "body.glb"}}
+# GitHub refuses larger files.
+MAX_BYTES = 95 * 1024 * 1024
 FIXED_TIME = (2020, 1, 1, 0, 0, 0)
 
 
 def main():
     item = json.loads(Path(sys.argv[1]).read_text("utf-8"))
-    package, output = Path(sys.argv[2]), Path(sys.argv[3])
+    package, output = Path(sys.argv[2]), ROOT / "packages"
+    output.mkdir(exist_ok=True)
     key, kind = item["key"], item["kind"]
     if item["license"] not in LICENSES or not item["author"] or not item["source"].startswith("https://"):
         sys.exit("An item needs an author, a source and one of: " + ", ".join(sorted(LICENSES)))
@@ -50,15 +51,19 @@ def main():
         sys.exit("Unknown package format")
     digest = hashlib.sha256(data).hexdigest()
     name = f"{key}-{digest[:12]}{extension}"
-    (output / name).write_bytes(data)
+    if len(data) > MAX_BYTES:
+        sys.exit("Package is too large")
     preview = ROOT / "previews" / (key + ".jpg")
     if not preview.is_file():
         sys.exit("Missing previews/" + key + ".jpg")
+    for old in output.glob(key + "-????????????.*"):
+        old.unlink()
+    (output / name).write_bytes(data)
     entry = {
         **item,
         "bytes": len(data),
         "sha256": digest,
-        "url": f"{REPOSITORY}/releases/download/content/{name}",
+        "url": f"{RAW}/packages/{name}",
         "preview": f"{RAW}/previews/{key}.jpg",
     }
     path = ROOT / "catalog.json"
