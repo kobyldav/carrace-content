@@ -1,0 +1,10 @@
+{
+  "key": "track-hanoi",
+  "kind": "tracks",
+  "title": "Hanoi Street Circuit",
+  "author": "nothke (Ivan Notaros)",
+  "license": "MIT",
+  "source": "https://github.com/nothke/hanoi-track-ac",
+  "changes": "Racing line, run-off surfaces and fence, kerb, barrier and ground textures added; converted for phones.",
+  "min_version": 1
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "key": "track-hanoi",
+      "kind": "tracks",
+      "title": "Hanoi Street Circuit",
+      "author": "nothke (Ivan Notaros)",
+      "license": "MIT",
+      "source": "https://github.com/nothke/hanoi-track-ac",
+      "changes": "Racing line, run-off surfaces and fence, kerb, barrier and ground textures added; converted for phones.",
+      "min_version": 1,
+      "bytes": 7930567,
+      "sha256": "cd832b49027f5f7611d9d6fe7f5671e7c40d71f8002efb9bc25d714bd5a0e34a",
+      "url": "https://github.com/kobyldav/carrace-content/releases/download/content/track-hanoi-cd832b49027f.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-hanoi.jpg"
+    }
+  ]
+}
