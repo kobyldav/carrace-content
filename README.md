@@ -12,6 +12,8 @@ If you own something here and disagree with how it is used, open an issue and it
 
 | Item | Author | Licence | Changes |
 | --- | --- | --- | --- |
+| Formula Racer | [vinish.dev](https://vinish.dev/free-3d-models/) | CC BY 4.0 | Turned to face the game's way, moving parts named, physics settings |
+| GT Race Car | [vinish.dev](https://vinish.dev/free-3d-models/) | CC BY 4.0 | Turned to face the game's way, moving parts named, physics settings |
 | Hanoi Street Circuit | [nothke](https://github.com/nothke/hanoi-track-ac) | MIT | Racing line, run-off surfaces, fence, kerb, barrier and ground textures |
 
 ## Adding an item
@@ -22,3 +24,5 @@ If you own something here and disagree with how it is used, open an issue and it
 4. Commit everything together, so the game never sees a missing file.
 
 `tools/build_hanoi.py` rebuilds the Hanoi source archive. It needs `numpy`, `scipy`, `scikit-image` and `Pillow`.
+
+`tools/build_vinish_cars.py` rebuilds both cars from the author's files.

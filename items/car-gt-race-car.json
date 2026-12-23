@@ -1,0 +1,10 @@
+{
+  "key": "car-gt-race-car",
+  "kind": "cars",
+  "title": "GT Race Car",
+  "author": "vinish.dev",
+  "license": "CC-BY-4.0",
+  "source": "https://vinish.dev/free-3d-models/",
+  "changes": "Turned to face the game's way, wheels named so they move. Handling set to typical GT3 class figures.",
+  "min_version": 1
+}

@@ -2,6 +2,34 @@
   "schema": 1,
   "items": [
     {
+      "key": "car-formula-racer",
+      "kind": "cars",
+      "title": "Formula Racer",
+      "author": "vinish.dev",
+      "license": "CC-BY-4.0",
+      "source": "https://vinish.dev/free-3d-models/",
+      "changes": "Turned to face the game's way, wheels and steering wheel named so they move. Drives like the game's own formula car.",
+      "min_version": 1,
+      "bytes": 582523,
+      "sha256": "0ae8db400d31bcff8c0d0661afca1c4772b365df6408fda0ce7c5f4fcbefebc4",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-formula-racer-0ae8db400d31.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-formula-racer.jpg"
+    },
+    {
+      "key": "car-gt-race-car",
+      "kind": "cars",
+      "title": "GT Race Car",
+      "author": "vinish.dev",
+      "license": "CC-BY-4.0",
+      "source": "https://vinish.dev/free-3d-models/",
+      "changes": "Turned to face the game's way, wheels named so they move. Handling set to typical GT3 class figures.",
+      "min_version": 1,
+      "bytes": 271938,
+      "sha256": "f6b5676049f7f682df5741830f38f85d2aa2d5d73e773101381fd5b0a4526ef3",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-gt-race-car-f6b5676049f7.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gt-race-car.jpg"
+    },
+    {
       "key": "track-hanoi",
       "kind": "tracks",
       "title": "Hanoi Street Circuit",
