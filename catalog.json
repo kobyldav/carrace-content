@@ -2,6 +2,20 @@
   "schema": 1,
   "items": [
     {
+      "key": "car-classic-racer",
+      "kind": "cars",
+      "title": "Classic Racer",
+      "author": "Devekros",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289",
+      "changes": "Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed. Handling set to typical figures of a 1930s racer.",
+      "min_version": 1,
+      "bytes": 3819341,
+      "sha256": "76c537bb372f241c83b8170eed89d3a8c3d3ae67f9376ff0931868aac7f7aecd",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-classic-racer-76c537bb372f.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-classic-racer.jpg"
+    },
+    {
       "key": "car-formula-racer",
       "kind": "cars",
       "title": "Formula Racer",
@@ -14,6 +28,20 @@
       "sha256": "0ae8db400d31bcff8c0d0661afca1c4772b365df6408fda0ce7c5f4fcbefebc4",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-formula-racer-0ae8db400d31.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-formula-racer.jpg"
+    },
+    {
+      "key": "car-gp-formula",
+      "kind": "cars",
+      "title": "GP Formula",
+      "author": "Adam Hardy",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/f1-dallara-gp208-9e0e706bb5344830b34c560f8819d636",
+      "changes": "Renamed. Sponsor and tyre maker names removed, wheels and steering wheel split off so they move, textures compressed. Drives like the game's own formula car.",
+      "min_version": 1,
+      "bytes": 2608251,
+      "sha256": "415a2842b4ee39c2f011f573ec6f8672d60850b65cbb22438c383741aa3eee05",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-gp-formula-415a2842b4ee.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gp-formula.jpg"
     },
     {
       "key": "car-gt-race-car",

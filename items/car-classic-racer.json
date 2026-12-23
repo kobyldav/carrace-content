@@ -1,0 +1,10 @@
+{
+  "key": "car-classic-racer",
+  "kind": "cars",
+  "title": "Classic Racer",
+  "author": "Devekros",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289",
+  "changes": "Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed. Handling set to typical figures of a 1930s racer.",
+  "min_version": 1
+}

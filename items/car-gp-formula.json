@@ -1,0 +1,10 @@
+{
+  "key": "car-gp-formula",
+  "kind": "cars",
+  "title": "GP Formula",
+  "author": "Adam Hardy",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/f1-dallara-gp208-9e0e706bb5344830b34c560f8819d636",
+  "changes": "Renamed. Sponsor and tyre maker names removed, wheels and steering wheel split off so they move, textures compressed. Drives like the game's own formula car.",
+  "min_version": 1
+}

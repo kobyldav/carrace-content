@@ -12,6 +12,8 @@ If you own something here and disagree with how it is used, open an issue and it
 
 | Item | Author | Licence | Changes |
 | --- | --- | --- | --- |
+| GP Formula | [Adam Hardy](https://sketchfab.com/3d-models/f1-dallara-gp208-9e0e706bb5344830b34c560f8819d636) | CC BY 4.0 | Renamed. Sponsor and tyre maker names removed, wheels and steering wheel split off so they move, textures compressed |
+| Classic Racer | [Devekros](https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289) | CC BY 4.0 | Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed |
 | Formula Racer | [vinish.dev](https://vinish.dev/free-3d-models/) | CC BY 4.0 | Turned to face the game's way, moving parts named, physics settings |
 | GT Race Car | [vinish.dev](https://vinish.dev/free-3d-models/) | CC BY 4.0 | Turned to face the game's way, moving parts named, physics settings |
 | Hanoi Street Circuit | [nothke](https://github.com/nothke/hanoi-track-ac) | MIT | Racing line, run-off surfaces, fence, kerb, barrier and ground textures |
@@ -26,3 +28,5 @@ If you own something here and disagree with how it is used, open an issue and it
 `tools/build_hanoi.py` rebuilds the Hanoi source archive. It needs `numpy`, `scipy`, `scikit-image` and `Pillow`.
 
 `tools/build_vinish_cars.py` rebuilds both cars from the author's files.
+
+`tools/build_sketchfab_cars.py` rebuilds GP Formula and Classic Racer. It needs `numpy` and `Pillow`.

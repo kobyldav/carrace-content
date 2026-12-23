@@ -1,0 +1,9 @@
+"F1 Dallara Gp208" by Adam Hardy (https://sketchfab.com/3d-models/f1-dallara-gp208-9e0e706bb5344830b34c560f8819d636)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes: Renamed. Sponsor and tyre maker names removed, wheels and steering wheel split off so they move, textures compressed. Drives like the game's own formula car.
+
+The author does not endorse this game or these changes. The work is provided
+as is, without warranties.
