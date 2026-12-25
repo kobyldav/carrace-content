@@ -5,7 +5,7 @@ Usage: python tools/build_detailed_cars.py <folder with the downloaded .glb file
 Both are CC BY 4.0 and carry the author, licence and source in their glTF
 header, which this script checks. They have 0.6 and 2.2 million triangles; the
 game takes 100 000, so every surface is simplified by the same small distance.
-Needs numpy, scipy, Pillow and meshoptimizer.
+Needs numpy, scipy, Pillow, meshoptimizer and embreex.
 """
 import json
 import sys
@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from glb_car import Source, Writer, coarse, fit_budget, pieces, subset
+from glb_car import Source, Writer, coarse, drop_hidden, fit_budget, pieces, subset
 
 FIXED_TIME = (2020, 1, 1, 0, 0, 0)
 CORNERS = ("LF", "RF", "LR", "RR")
@@ -42,6 +42,11 @@ def move(parts, shift):
 
 def points(parts):
     return np.vstack([p["vertices"][:, :3] for p in parts])
+
+
+def turning(part):
+    """Parts with the same answer keep their place to each other."""
+    return part["group"] if part["group"] in ("Body", "Steering") else "Wheels"
 
 
 def middle(parts):
@@ -87,7 +92,7 @@ GT_FILE = "race_car_01.glb"
 GT_HUB = 0.285
 # Typical figures of a GT3 class car, not data of a real model.
 GT_PHYSICS = {
-    "mass": 1350, "cg": [0, -0.08, 0.12], "body_inertia": [1950, 2200, 620],
+    "mass": 1350, "cg": [0, -0.199, 0.12], "front_lat_grip": 0.99, "rear_lat_grip": 1.1, "body_inertia": [1950, 2200, 620],
     "collision_size": [1.8, 0.55, 4.4], "floor_offset": 0.4,
     "wheel_inertia": 1.9, "rest": 0.32, "droop": 0.12,
     "spring": [90000, 90000, 98000, 98000], "damper": [6200, 6200, 6800, 6800], "arb": [22000, 14000],
@@ -183,7 +188,9 @@ def build_gt(folder, output):
             return 0.5
         return 2.0 if name.startswith("Chassis") or "Headlight" in name or "HeadLight" in name else 1.0
 
-    small = fit_budget([p for _, p in groups], 88000, scale)
+    glassy = [i for i, m in enumerate(source.doc["materials"]) if m.get("alphaMode") in ("BLEND", "MASK")]
+    shown = drop_hidden([p for _, p in groups], lambda p: p["material"] in glassy, pivot + [0.0, 0.25, 0.54], turning)
+    small = fit_budget(shown, 99000, scale, normal_weight=0.05)
     out = Writer(credit)
     for old in source.doc["materials"]:
         gt_material(source, old, out)
@@ -370,7 +377,8 @@ def build_formula(folder, output):
     # Three palm-sized parts have 340 000 triangles that do not form a proper
     # surface. They would use up the budget, so they get a coarser method.
     dense = [coarse(p, 700) for p in halves if p["label"] in DENSE]
-    small = fit_budget([p for p in halves if p["label"] not in DENSE], 84000, scale) + dense
+    shown = drop_hidden([p for p in halves if p["label"] not in DENSE], lambda p: False, np.array(FORMULA_EYE), turning)
+    small = fit_budget(shown, 93000, scale, normal_weight=0.05) + dense
     body = []
     for part in [p for p in small if p["group"] == "Body"]:
         body += paint_uv(part) if part["material"] == index["BODYPAINT"] else [part]

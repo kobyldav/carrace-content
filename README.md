@@ -39,8 +39,10 @@ If you own something here and disagree with how it is used, open an issue and it
 
 `tools/build_sketchfab_cars.py` rebuilds Classic Racer. It needs `numpy` and `Pillow`.
 
-`tools/build_detailed_cars.py` rebuilds GT3 Race Car 01 and Formula 26, `tools/build_rowan_park.py` rebuilds Rowan Park, each from the author's GLB. They need `numpy`, `scipy`, `Pillow` and `meshoptimizer`, the track also `networkx`.
+`tools/build_detailed_cars.py` rebuilds GT3 Race Car 01 and Formula 26, `tools/build_rowan_park.py` rebuilds Rowan Park, each from the author's GLB. They need `numpy`, `scipy`, `Pillow` and `meshoptimizer`, the cars also `embreex`, the track also `networkx`.
 
-`tools/build_road_cars.py` rebuilds Kestra C4 Sport, Norden Turbo 75, Selva, Stratton S7 and Meridian V10 from the authors' GLBs. It needs `numpy`, `scipy`, `Pillow` and `meshoptimizer`.
+`tools/build_road_cars.py` rebuilds Kestra C4 Sport, Norden Turbo 75, Selva, Stratton S7 and Meridian V10 from the authors' GLBs. It needs `numpy`, `scipy`, `Pillow`, `meshoptimizer` and `embreex`.
+
+The game takes cars of up to 100 000 triangles. Both car tools first remove what nobody can see, then give wheels a fixed share and spend the rest where the shading bends, so that paint stays free of dents.
 
 `tools/build_circuits.py` builds our own circuits from the parts of Rowan Park; their layouts are in `tools/circuits.py`. It needs the same packages as Rowan Park and also `shapely` and `triangle`.

@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
-from build_detailed_cars import CORNERS, middle, move, open_source, points, quad, rounded, save, solid, turn_around, wheel_figures
-from glb_car import Writer, coarse, fit_budget, pieces, smooth, subset
+from build_detailed_cars import CORNERS, middle, move, open_source, points, quad, rounded, save, solid, turn_around, turning, wheel_figures
+from glb_car import Writer, coarse, drop_hidden, fit_budget, pieces, smooth, subset
 
 COMMON = {
     "wheel_inertia": 1.9, "rest": 0.32, "droop": 0.12, "efficiency": 0.92, "curb_mu": 1.0, "load_sensitivity": 0.12,
@@ -71,6 +71,11 @@ def panel(centre, width, height, facing, material):
     up = np.cross(facing, right)
     c, r, u = np.asarray(centre), right * width / 2, up * height / 2
     return {**quad([c - r - u, c + r - u, c + r + u, c - r + u], material), "label": "panel"}
+
+
+# The game takes 100 000 triangles.
+BUDGET = 99500
+WHEEL_SHARE = {"TIRE": 12000, "DISC": 4000}
 
 
 class Car:
@@ -181,14 +186,30 @@ class Car:
         (x0, y0, z0), (x1, y1, z1) = low, high
         self.nodes.append(("CarraceWheelLCD", [quad([[x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1]], self.index["DISPLAY"])]))
 
-    def write(self, output, key, name, physics, looks, extra, steering, eye, budget, scale=lambda p: 1.0, textured=(), angle=lambda p: 40):
+    def write(self, output, key, name, physics, looks, extra, steering, eye, scale=lambda p: 1.0, textured=(), angle=lambda p: 40):
         for part in self.parts:
             part["material"] = self.index[looks(part)]
+            # A few originals have the faces wound against their normals, which turns the light upside down.
+            corners = part["vertices"][part["faces"]]
+            flat = np.cross(corners[:, 1, :3] - corners[:, 0, :3], corners[:, 2, :3] - corners[:, 0, :3])
+            if len(flat) and (flat * corners[:, :, 3:6].mean(1)).sum() < 0:
+                part["faces"] = part["faces"][:, ::-1]
         done = [p for p in self.parts if p.get("ready")]
         rest = [smooth(p, angle(p), p["kind"] in textured) if angle(p) else p for p in self.parts if len(p["faces"]) and not p.get("ready")]
-        small = fit_budget([p for p in rest if len(p["faces"])], budget - sum(len(p["faces"]) for p in done), scale) + done
+        glassy = [self.index[n] for n in self.index if "GLASS" in n or "LENS" in n]
+        rest = drop_hidden([p for p in rest if len(p["faces"])], lambda p: p["material"] in glassy, eye, turning)
         for part in extra:
             part.setdefault("group", "Body")
+        fixed = sum(len(p["faces"]) for p in done + extra + [p for _, group in self.nodes for p in group])
+        # Tread and brake discs turn too fast to be looked at. They get a fixed share, the paint gets the rest.
+        small = done
+        for name, share in WHEEL_SHARE.items():
+            some = [p for p in rest if p["material"] == self.index.get(name) and p["group"] in CORNERS]
+            if sum(len(p["faces"]) for p in some) > share:
+                small = small + fit_budget(some, share)
+                rest = [p for p in rest if not any(p is q for q in some)]
+        fixed += sum(len(p["faces"]) for p in small) - sum(len(p["faces"]) for p in done)
+        small = small + fit_budget(rest, BUDGET - fixed, scale, normal_weight=0.05)
         small += [p for p in extra if len(p["faces"])]
         out = self.out
         out.node("Body", [p for p in small if p["group"] == "Body"])
@@ -199,7 +220,7 @@ class Car:
             out.node("CarraceWheel_WHEEL_" + c, [p for p in small if p["group"] == c], self.hubs[c])
         for node, parts in self.nodes:
             out.node(node, parts)
-        print("  triangles", sum(len(p["faces"]) for p in small))
+        print("  triangles", sum(len(p["faces"]) for p in small + [p for _, group in self.nodes for p in group]))
         save(output, key, name, {**self.figures, **COMMON, **physics}, out)
 
 
@@ -353,17 +374,18 @@ def build_coupe(folder, output):
              panel(word + [-0.02, 0.045, 0.022], 0.17, 0.032, [0, 0.12, 1], script)]
     car.display((-0.512, 0.298, -0.449), (-0.302, 0.386, -0.462))
     print("  badges", [np.round(v, 3).tolist() for v in (front, up, rear, back, word, front_plate, rear_plate)])
-    car.write(output, "car-kestra-c4", "Kestra C4 Sport", COUPE_PHYSICS, looks, extra, (pivot, tilt), pivot + [0, 0.17, 0.62], 92000,
-              lambda p: 0.5 if p["kind"] == "Car_Paint" or p["group"] == "Steering" else 1.5 if p["label"] in rims else 1.0)
+    car.write(output, "car-kestra-c4", "Kestra C4 Sport", COUPE_PHYSICS, looks, extra, (pivot, tilt), pivot + [0, 0.17, 0.55],
+              lambda p: 0.4 if p["kind"] == "Car_Paint" or p["group"] == "Steering" else 1.5,
+              angle=lambda p: 180 if p["label"] in rims and wheel_look[p["kind"]] in WHEEL_SHARE else 40)
 
 
 # Typical figures of a light sports coupe with 550 hp, not data of a real model.
 COUPE_PHYSICS = {
-    "mass": 1700, "cg": [0, -0.02, 0.02], "body_inertia": [2500, 2800, 680], "collision_size": [1.8, 0.6, 4.6], "floor_offset": 0.4,
+    "mass": 1700, "cg": [0, -0.076, 0.02], "body_inertia": [2500, 2800, 680], "collision_size": [1.8, 0.6, 4.6], "floor_offset": 0.4,
     "spring": [62000, 62000, 68000, 68000], "damper": [5200, 5200, 5600, 5600], "arb": [17000, 11000],
     "gears": [4.1, 2.45, 1.73, 1.35, 1.1, 0.88], "final_drive": 3.3, "engine_inertia": 0.22, "idle_rpm": 1000, "redline_rpm": 7200,
     "rpm_points": [1000, 2000, 2800, 4500, 5900, 6500, 7200], "torque_points": [280, 480, 650, 650, 650, 590, 500],
-    "clutch_capacity": 1000, "brake_total": 13500, "brake_front": 0.62, "asphalt_mu": 1.28, "reference_load": 4200, "drive": "RWD",
+    "clutch_capacity": 1000, "brake_total": 13500, "brake_front": 0.62, "asphalt_mu": 1.28, "front_lat_grip": 0.98, "rear_lat_grip": 1.07, "reference_load": 4200, "drive": "RWD",
     "aero_body_area": 0.78, "aero_drag": 1.0, "aero_front_area": 0.2, "aero_rear_area": 0.3, "aero_side_area": 1.8,
 }
 
@@ -419,7 +441,7 @@ def build_turbo(folder, output):
     extra += [{**part, "label": "dials"} for part in dials]
     car.display((-0.326, 0.184, -0.447), (-0.234, 0.268, -0.447))
     print("  plates", front.round(3), rear.round(3))
-    car.write(output, "car-norden-turbo", "Norden Turbo 75", TURBO_PHYSICS, lambda p: {28: "CABIN", 69: "LENS"}.get(p["number"]) or look[p["kind"]], extra, (pivot, tilt), pivot + [0, 0.215, 0.50], 88000,
+    car.write(output, "car-norden-turbo", "Norden Turbo 75", TURBO_PHYSICS, lambda p: {28: "CABIN", 69: "LENS"}.get(p["number"]) or look[p["kind"]], extra, (pivot, tilt), pivot + [0, 0.215, 0.50],
               lambda p: 0.5 if p["kind"] == "paint" else 1.0, ("930_rim", "930_lights"))
 
 
@@ -427,11 +449,11 @@ def build_turbo(folder, output):
 NOSE = (-0.066, -1.675, (0, 0.9, -0.43))
 # Typical figures of a 1970s turbocharged coupe with 260 hp, not data of a real model.
 TURBO_PHYSICS = {
-    "mass": 1200, "cg": [0, -0.02, 0.22], "body_inertia": [1500, 1700, 420], "collision_size": [1.7, 0.6, 4.2], "floor_offset": 0.4,
-    "spring": [42000, 42000, 54000, 54000], "damper": [3600, 3600, 4400, 4400], "arb": [14000, 7000],
+    "mass": 1200, "cg": [0, -0.053, 0.22], "body_inertia": [1500, 1700, 420], "collision_size": [1.7, 0.6, 4.2], "floor_offset": 0.4,
+    "spring": [42000, 42000, 54000, 54000], "damper": [3600, 3600, 4400, 4400], "arb": [20000, 5000],
     "gears": [2.25, 1.3, 0.89, 0.66], "final_drive": 4.22, "engine_inertia": 0.18, "idle_rpm": 1000, "redline_rpm": 6700,
     "rpm_points": [1000, 2000, 3000, 4000, 5500, 6200, 6700], "torque_points": [150, 200, 290, 343, 330, 290, 230],
-    "clutch_capacity": 600, "brake_total": 9000, "brake_front": 0.56, "asphalt_mu": 1.12, "reference_load": 3000, "drive": "RWD",
+    "clutch_capacity": 600, "brake_total": 9000, "brake_front": 0.56, "asphalt_mu": 1.12, "front_lat_grip": 0.97, "rear_lat_grip": 1.15, "reference_load": 3000, "drive": "RWD",
     "aero_body_area": 0.72, "aero_drag": 1.0, "aero_front_area": 0.02, "aero_rear_area": 0.08, "aero_side_area": 1.6,
 }
 
@@ -460,7 +482,7 @@ def build_hypercar(folder, output):
     pivot = middle(steering)
     tilt = tilt_of(points([p for p in steering if p["kind"] == "leather"]))
     print("  steering", pivot.round(3), "tilt %.1f" % np.degrees(tilt))
-    car.material("BODYPAINT", (0.42, 0.60, 0.02), 0.1, 0.25)
+    car.material("BODYPAINT", (0.20, 0.31, 0.015), 0.1, 0.25)
     car.material("CARBON", (0.014, 0.014, 0.016), 0.2, 0.42)
     car.material("BLACK", (0.006, 0.006, 0.007), 0.0, 0.4)
     car.material("CHROME", (0.6, 0.62, 0.65), 0.95, 0.12)
@@ -481,18 +503,18 @@ def build_hypercar(folder, output):
     for name, mask in (("left", ~side), ("right", side)):
         car.mirror(name, subset(mirror, mask))
     car.display((-0.158, 0.045, -0.728), (-0.033, 0.118, -0.736))
-    car.write(output, "car-selva", "Selva", HYPER_PHYSICS, lambda p: "GRIP" if p["number"] == 47 else "GRILLE" if p.get("ready") else look[p["kind"]], [], (pivot, tilt), pivot + [0, 0.13, 0.55], 92000,
+    car.write(output, "car-selva", "Selva", HYPER_PHYSICS, lambda p: "GRIP" if p["number"] == 47 else "GRILLE" if p.get("ready") else look[p["kind"]], [], (pivot, tilt), pivot + [0, 0.13, 0.55],
               lambda p: 0.6 if p["kind"] == "paint" or p["group"] == "Steering" else 2.0 if p["number"] in (9, 30, 39, 61, 5, 32, 41, 62) else 1.0,
               angle=lambda p: 180 if p["kind"] == "tyre.001" else 0)
 
 
 # Typical figures of a mid-engined hypercar with 1000 hp, not data of a real model.
 HYPER_PHYSICS = {
-    "mass": 1400, "cg": [0, -0.06, 0.14], "body_inertia": [2000, 2250, 600], "collision_size": [1.9, 0.5, 4.2], "floor_offset": 0.42,
+    "mass": 1400, "cg": [0, -0.184, 0.14], "body_inertia": [2000, 2250, 600], "collision_size": [1.9, 0.5, 4.2], "floor_offset": 0.42,
     "spring": [85000, 85000, 95000, 95000], "damper": [6200, 6200, 6900, 6900], "arb": [21000, 14000],
     "gears": [3.1, 2.18, 1.65, 1.3, 1.06, 0.88, 0.75], "final_drive": 3.5, "engine_inertia": 0.2, "idle_rpm": 1100, "redline_rpm": 8500,
     "rpm_points": [1000, 2500, 4000, 5500, 7000, 7800, 8500], "torque_points": [380, 620, 850, 900, 880, 820, 700],
-    "clutch_capacity": 1400, "brake_total": 14000, "brake_front": 0.58, "asphalt_mu": 1.48, "reference_load": 3500, "drive": "RWD",
+    "clutch_capacity": 1400, "brake_total": 14000, "brake_front": 0.58, "asphalt_mu": 1.48, "front_lat_grip": 0.99, "rear_lat_grip": 1.1, "reference_load": 3500, "drive": "RWD",
     "aero_body_area": 0.85, "aero_drag": 1.0, "aero_front_area": 0.7, "aero_rear_area": 1.05, "aero_side_area": 1.7,
 }
 
@@ -573,7 +595,7 @@ def build_sports(folder, output):
     extra.append(panel(plate + [0, 0, 0.018], 0.26, 0.125, [0, 0, 1], car.index["PLATE"]))
     print("  plate", plate.round(3))
     car.display((-0.495, 0.200, -0.425), (-0.359, 0.262, -0.435))
-    car.write(output, "car-stratton-s7", "Stratton S7", SPORTS_PHYSICS, lambda p: "LEATHER" if p["group"] == "Steering" else look.get(p["kind"], "TRIM"), extra, (pivot, tilt), pivot + [0, 0.23, 0.52], 92000,
+    car.write(output, "car-stratton-s7", "Stratton S7", SPORTS_PHYSICS, lambda p: "LEATHER" if p["group"] == "Steering" else look.get(p["kind"], "TRIM"), extra, (pivot, tilt), pivot + [0, 0.23, 0.52],
               lambda p: 0.5 if p["kind"] == "Car_Paint" else 1.5 if p["kind"] in ("Mesh", "Exhaust", "Wipers") else 1.0,
               angle=lambda p: 40 if p["kind"] in ("Reflectors", "Blinker_Glass_Cover") else 0)
 
@@ -582,11 +604,11 @@ def build_sports(folder, output):
 SPORTS_SCALE = 0.00503
 # Typical figures of a front-engined sports car with 460 hp, not data of a real model.
 SPORTS_PHYSICS = {
-    "mass": 1550, "cg": [0, -0.04, 0.05], "body_inertia": [2150, 2400, 600], "collision_size": [1.8, 0.55, 4.4], "floor_offset": 0.4,
+    "mass": 1550, "cg": [0, -0.159, 0.05], "body_inertia": [2150, 2400, 600], "collision_size": [1.8, 0.55, 4.4], "floor_offset": 0.4,
     "spring": [60000, 60000, 66000, 66000], "damper": [5000, 5000, 5400, 5400], "arb": [17000, 11000],
     "gears": [2.97, 2.07, 1.43, 1.0, 0.84, 0.70], "final_drive": 3.42, "engine_inertia": 0.22, "idle_rpm": 1000, "redline_rpm": 6600,
     "rpm_points": [1000, 2000, 3000, 4600, 5500, 6000, 6600], "torque_points": [400, 520, 570, 630, 600, 560, 480],
-    "clutch_capacity": 950, "brake_total": 12800, "brake_front": 0.6, "asphalt_mu": 1.3, "reference_load": 3850, "drive": "RWD",
+    "clutch_capacity": 950, "brake_total": 12800, "brake_front": 0.6, "asphalt_mu": 1.3, "front_lat_grip": 0.98, "rear_lat_grip": 1.07, "reference_load": 3850, "drive": "RWD",
     "aero_body_area": 0.72, "aero_drag": 1.0, "aero_front_area": 0.12, "aero_rear_area": 0.25, "aero_side_area": 1.7,
 }
 
@@ -647,14 +669,14 @@ def build_grand_prix(folder, output):
     for i, part in enumerate(car.parts):
         part["number"] = i
     turn_around(car.parts)
-    turning = lambda p: p["number"] in (4, 15)
-    car.split_sides(turning)
+    wheels = lambda p: p["number"] in (4, 15)
+    car.split_sides(wheels)
     # Joints between the wheels and the gearbox do not turn with the wheels.
-    for part in [p for p in car.parts if turning(p)]:
+    for part in [p for p in car.parts if wheels(p)]:
         joints = car.take(part, lambda a, b: min(abs(a[0]), abs(b[0])) < 0.95)
         if joints is not None:
             car.parts.append({**joints, "number": 2})
-    car.settle(turning, 0.604)
+    car.settle(wheels, 0.604)
     steering = [p for p in car.parts if p["number"] == 13]
     for part in steering:
         part["group"] = "Steering"
@@ -678,13 +700,13 @@ def build_grand_prix(folder, output):
         extra.append(panel([side * 0.4995, 0.13, 1.85], 0.17, 0.17, [side, 0, 0], car.index["NUMBER"]))
     car.display((-0.056, 0.027, -0.7045), (0.056, 0.078, -0.7175))
     look = {"body_mat": "BODYPAINT", "bottom_details_mat": "CHASSIS", "wheels_mat": "WHEELS", "interior_mat": "COCKPIT", "glass_details_mat": "GLASS"}
-    car.write(output, "car-meridian-v10", "Meridian V10", GRAND_PRIX_PHYSICS, lambda p: "TAILLIGHT" if p["number"] == 9 else look[p["kind"]], extra, (pivot, tilt), pivot + [0, 0.19, 0.42], 92000,
+    car.write(output, "car-meridian-v10", "Meridian V10", GRAND_PRIX_PHYSICS, lambda p: "TAILLIGHT" if p["number"] == 9 else look[p["kind"]], extra, (pivot, tilt), pivot + [0, 0.19, 0.42],
               lambda p: 0.6 if p["kind"] == "body_mat" else 1.0, angle=lambda p: 0)
 
 
 # Typical figures of a 1989 grand prix car with a 3.5 litre engine and 650 hp, not data of a real model.
 GRAND_PRIX_PHYSICS = {
-    "mass": 580, "cg": [0, -0.05, 0.16], "body_inertia": [780, 860, 130], "collision_size": [1.1, 0.45, 4.2], "floor_offset": 0.42,
+    "mass": 580, "cg": [0, -0.329, 0.16], "body_inertia": [780, 860, 130], "collision_size": [1.1, 0.45, 4.2], "floor_offset": 0.42,
     "wheel_inertia": 1.3, "spring": [105000, 105000, 110000, 110000], "damper": [5200, 5200, 5600, 5600], "arb": [16000, 9000],
     "gears": [2.7, 2.0, 1.6, 1.32, 1.13, 1.0], "final_drive": 4.55, "engine_inertia": 0.085, "idle_rpm": 3000, "redline_rpm": 13000,
     "rpm_points": [3000, 5000, 7000, 9000, 10500, 12000, 13000], "torque_points": [230, 290, 345, 385, 400, 385, 345],

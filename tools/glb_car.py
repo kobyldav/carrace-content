@@ -225,17 +225,84 @@ def coarse(part, triangles):
     return {**part, "vertices": part["vertices"][used], "faces": index.reshape(-1, 3)}
 
 
-def fit_budget(parts, budget, scale=lambda part: 1.0, limit=0.03):
-    """Simplify all parts with one error, the smallest that meets the triangle budget."""
+def fit_budget(parts, budget, scale=lambda part: 1.0, limit=0.03, normal_weight=0.004):
+    """Simplify all parts with one error, the smallest that meets the triangle budget.
+
+    A high `normal_weight` spends the triangles where the shading bends, which keeps glossy paint free of dents.
+    """
     parts = [weld(p) for p in parts]
     low, high = 1e-5, limit
-    best = [simplify(p, limit * scale(p)) for p in parts]
+    best = [simplify(p, limit * scale(p), normal_weight) for p in parts]
     for _ in range(9):
         middle = (low * high) ** 0.5
-        result = [simplify(p, middle * scale(p)) for p in parts]
+        result = [simplify(p, middle * scale(p), normal_weight) for p in parts]
         if sum(len(p["faces"]) for p in result) > budget:
             low = middle
         else:
             high, best = middle, result
     print("  error %.2f mm, %d triangles" % (high * 1000, sum(len(p["faces"]) for p in best)))
     return [p for p in best if len(p["faces"])]
+
+
+def seen(parts, clear, eye=None, rays=96, seed=1):
+    """For each part a mask of the faces that can be seen from outside or from the driver's eye.
+
+    `clear(part)` tells which parts light passes through. Needs embreex.
+    """
+    from embreex import rtcore_scene as rtcs
+    from embreex.mesh_construction import TriangleMesh
+    scene = rtcs.EmbreeScene()
+    solid = [p for p in parts if not clear(p) and len(p["faces"])]
+    if not solid:
+        return [np.ones(len(p["faces"]), bool) for p in parts]
+    TriangleMesh(scene, np.vstack([p["vertices"][p["faces"], :3] for p in solid]).astype(np.float32))
+    rng = np.random.default_rng(seed)
+    step = np.arange(rays) + 0.5
+    high, turn = 1 - 2 * step / rays, np.pi * (1 + 5 ** 0.5) * step
+    # Directions all around the car; from straight below nobody looks.
+    around = np.stack([np.sqrt(1 - high ** 2) * np.cos(turn), high, np.sqrt(1 - high ** 2) * np.sin(turn)], 1)
+    around = around[around[:, 1] > -0.35]
+    out = []
+    for part in parts:
+        corners = part["vertices"][part["faces"], :3]
+        flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        flat /= np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-15)
+        mask = np.zeros(len(corners), bool)
+
+        def shoot(index, aim, far=None):
+            weight = rng.dirichlet((1, 1, 1), len(index))
+            start = (corners[index] * weight[:, :, None]).sum(1)
+            ray = aim if far is None else far - start
+            size = np.linalg.norm(ray, axis=1, keepdims=True)
+            ray = ray / size
+            side = np.sign((ray * flat[index]).sum(1, keepdims=True))
+            start = start + flat[index] * side * 0.0004 + ray * 0.0004
+            hit = scene.run(start.astype(np.float32), ray.astype(np.float32), query="DISTANCE")
+            return hit > (size[:, 0] - 0.002 if far is not None else 1e6)
+
+        for ray in around:
+            index = np.flatnonzero(~mask)
+            if len(index):
+                mask[index] |= shoot(index, np.tile(ray, (len(index), 1)))
+        for spot in [] if eye is None else np.asarray(eye) + rng.normal(0, 0.05, (24, 3)):
+            index = np.flatnonzero(~mask)
+            if len(index):
+                mask[index] |= shoot(index, None, np.tile(spot, (len(index), 1)))
+        # Neighbours stay too, so that no slits open at the edge of what is seen.
+        near = np.zeros(len(part["vertices"]), bool)
+        near[part["faces"][mask]] = True
+        out.append(near[part["faces"]].any(1))
+    return out
+
+
+def drop_hidden(parts, clear, eye, turning):
+    """Remove faces nobody can see. Parts for which `turning(part)` differs move against each other and hide nothing."""
+    total, out = 0, []
+    for key in sorted({turning(p) for p in parts}):
+        group = [weld(p) for p in parts if turning(p) == key]
+        for part, mask in zip(group, seen(group, clear, eye)):
+            total += int((~mask).sum())
+            if mask.any():
+                out.append(subset(part, mask))
+    print("  hidden triangles removed:", total)
+    return out

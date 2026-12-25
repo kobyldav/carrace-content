@@ -38,10 +38,10 @@ CARS = {
         "images": {},
         # Typical figures of a 1930s sports racer, not data of a real model.
         "physics": {
-            "mass": 980, "cg": [0, -0.08, 0.1], "body_inertia": [1250, 1400, 330],
+            "mass": 980, "cg": [0, -0.11, 0.1], "front_lat_grip": 0.97, "rear_lat_grip": 1.12, "body_inertia": [1250, 1400, 330],
             "collision_size": [1.05, 0.5, 4.0], "floor_offset": 0.4,
             "wheel_inertia": 1.8, "rest": 0.32, "droop": 0.12,
-            "spring": [42000, 42000, 44000, 44000], "damper": [3300, 3300, 3400, 3400], "arb": [9000, 5000],
+            "spring": [42000, 42000, 44000, 44000], "damper": [3300, 3300, 3400, 3400], "arb": [13000, 3000],
             "gears": [2.9, 1.9, 1.35, 1.0], "final_drive": 3.7, "efficiency": 0.9,
             "engine_inertia": 0.3, "idle_rpm": 900, "redline_rpm": 5600,
             "rpm_points": [800, 1800, 2800, 3800, 4800, 5600], "torque_points": [190, 260, 305, 310, 280, 230],
