@@ -1,10 +1,11 @@
-"""Turn three detailed Sketchfab road cars into car packages for the game.
+"""Turn five detailed Sketchfab cars into car packages for the game.
 
 Usage: python tools/build_road_cars.py <folder with the original .glb files> <output folder> [key ...]
 
 All are CC BY 4.0 and carry the author, licence and source in their glTF
-header, which is checked. Two of them are modelled after real cars: they get
-our own names, and every maker's badge and lettering is replaced with our own.
+header, which is checked. Four of them are modelled after real cars: they
+get our own names, and every maker's and sponsor's badge and lettering is
+replaced with our own.
 Needs numpy, scipy, Pillow and meshoptimizer.
 """
 import sys
@@ -496,10 +497,206 @@ HYPER_PHYSICS = {
 }
 
 
+# --- Sports car -----------------------------------------------------------
+
+def stratton_badge():
+    """Our own badge: a white S-shaped road on dark red with a steel rim."""
+    n = 512
+    image = Image.new("RGB", (n, n), (190, 194, 198))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse([22, 22, n - 22, n - 22], fill=(96, 10, 16))
+    draw.line([(350, 90), (190, 180), (320, 330), (160, 425)], fill=(244, 244, 246), width=64, joint="curve")
+    return image.resize((128, 128), Image.LANCZOS)
+
+
+def build_sports(folder, output):
+    car = Car(folder / "chevrolet_corvette_c7.glb", 0.30)
+    for i, part in enumerate(car.parts):
+        part["number"] = i
+    turn_around(car.parts)
+    emblem = next(p for p in car.parts if p["number"] == 29)
+    front = emblem["vertices"][:, 2] < 0
+    spots = [emblem["vertices"][m, :3] * SPORTS_SCALE for m in (front, ~front)]
+    # Emblems, the plate of the maker's club, and front calipers, which would not follow the steering.
+    car.drop(lambda p: p["kind"] in ("CorvetteWingEmblem", "License_Plate", "Shadow") or p["number"] in (5, 23))
+    before = car.parts[0]["vertices"][0, :3] * SPORTS_SCALE
+    car.settle(lambda p: p["kind"] == "TireMaterial", SPORTS_SCALE)
+    shift = car.parts[0]["vertices"][0, :3] - before
+    car.on_wheels(lambda p: p["label"].startswith(("Rim", "Brake Disc")))
+    # The maker's lettering at the back and the fish on the front wings are loose chrome pieces.
+    chrome = next(p for p in car.parts if p["kind"] == "Chrome")
+    car.take(chrome, lambda a, b: a[2] > 2.2 and a[1] > 0.02 and b[1] < 0.05 and b[0] - a[0] < 0.2 or min(abs(a[0]), abs(b[0])) > 0.8 and -0.9 < a[2] and b[2] < -0.4 and b[2] - a[2] < 0.25)
+    cabin = next(p for p in car.parts if p["kind"] == "Interior")
+    wheel = car.take(cabin, lambda a, b: -0.62 < a[0] and b[0] < -0.24 and a[1] > -0.03 and b[1] < 0.33 and a[2] > -0.46 and b[2] < -0.1)
+    wheel["group"] = "Steering"
+    car.parts.append(wheel)
+    rim = wheel["vertices"][:, :3]
+    pivot, tilt = middle([wheel]), tilt_of(rim[rim[:, 2] > -0.28])
+    pivot[2] = -0.22
+    print("  steering", pivot.round(3), "tilt %.1f" % np.degrees(tilt))
+
+    car.material("BODYPAINT", (0.42, 0.012, 0.012), 0.15, 0.22)
+    car.material("ROOF", (0.012, 0.012, 0.014), 0.2, 0.25)
+    car.material("GLOSS", (0.010, 0.010, 0.011), 0.0, 0.2)
+    car.material("TRIM", (0.014, 0.014, 0.015), 0.0, 0.6)
+    car.material("CABIN", (0.035, 0.032, 0.032), 0.0, 0.85)
+    car.material("LEATHER", (0.018, 0.017, 0.017), 0.0, 0.7)
+    car.material("RIM", (0.20, 0.20, 0.21), 0.8, 0.32)
+    car.material("DISC", (0.22, 0.22, 0.23), 0.9, 0.4)
+    car.material("CALIPER", (0.75, 0.55, 0.02), 0.0, 0.4)
+    car.material("TIRE", (0.012, 0.012, 0.013), 0.0, 0.85)
+    car.material("CHROME", (0.6, 0.62, 0.65), 0.95, 0.15)
+    car.material("REFLECTOR", (0.75, 0.77, 0.80), 0.6, 0.2)
+    car.material("LENS", (0.75, 0.78, 0.82), 0.0, 0.05, alpha=0.18)
+    car.material("RED_LENS", (0.55, 0.01, 0.01), 0.0, 0.1, alpha=0.8)
+    car.material("AMBER_LENS", (0.75, 0.20, 0.01), 0.0, 0.1, alpha=0.6)
+    car.material("GLASS", (0.02, 0.025, 0.03), 0.0, 0.05, alpha=0.3)
+    car.material("BADGE", rough=0.35, image=stratton_badge())
+    car.material("PLATE", rough=0.5, image=text_image((512, 256), "S7", (22, 24, 28), (232, 233, 236), 0.7))
+    lamp_and_glass(car)
+    look = {"Car_Paint": "BODYPAINT", "Car_Paint_2": "ROOF", "material": "RIM", "Lug_Nuts": "CHROME", "Brake_Disc": "DISC", "TireMaterial": "TIRE", "Brake_Caliper": "CALIPER", "Glossy_Plastic": "GLOSS", "Chrome": "CHROME",
+            "Side_Mirrors": "CHROME", "Reflectors": "REFLECTOR", "Tail_Lights_White_Cover": "LENS", "Tail_Lights_Red_Cover": "RED_LENS", "Tail_Lights_Red_Cover_2": "RED_LENS", "Daylight_Cover": "LENS", "Spoiler_Light_Cover": "RED_LENS",
+            "Main_Headlight_Lens": "LENS", "Blinker_Glass_Cover": "LENS", "Side_Reflectors_Cover": "AMBER_LENS", "Windows": "GLASS", "Headlight_Cover": "LENS", "Exhaust": "CHROME", "Interior": "CABIN"}
+    mirror = next(p for p in car.parts if p["kind"] == "Side_Mirrors")
+    side = mirror["vertices"][mirror["faces"], 0].mean(1) > 0
+    car.drop(lambda p: p is mirror)
+    car.mirror("left", subset(mirror, ~side))
+    car.mirror("right", subset(mirror, side))
+    extra = []
+    for cloud, sign in zip(spots, (-1, 1)):
+        cloud = cloud + shift
+        centre, normal = (cloud.min(0) + cloud.max(0)) / 2, np.linalg.svd(cloud - cloud.mean(0), full_matrices=False)[2][2]
+        normal *= np.sign(normal[2]) * sign
+        print("  emblem", centre.round(3), normal.round(2))
+        extra.append(disc(centre + normal * 0.012, 0.045, normal, car.index["BADGE"]))
+    plate = middle([p for p in car.parts if p["kind"] == "LicensePlate_Frame"])
+    extra.append(panel(plate + [0, 0, 0.018], 0.26, 0.125, [0, 0, 1], car.index["PLATE"]))
+    print("  plate", plate.round(3))
+    car.display((-0.495, 0.200, -0.425), (-0.359, 0.262, -0.435))
+    car.write(output, "car-stratton-s7", "Stratton S7", SPORTS_PHYSICS, lambda p: "LEATHER" if p["group"] == "Steering" else look.get(p["kind"], "TRIM"), extra, (pivot, tilt), pivot + [0, 0.23, 0.52], 92000,
+              lambda p: 0.5 if p["kind"] == "Car_Paint" else 1.5 if p["kind"] in ("Mesh", "Exhaust", "Wipers") else 1.0,
+              angle=lambda p: 40 if p["kind"] in ("Reflectors", "Blinker_Glass_Cover") else 0)
+
+
+# The original is drawn in units of half a centimetre: this gives a 4.5 m long car.
+SPORTS_SCALE = 0.00503
+# Typical figures of a front-engined sports car with 460 hp, not data of a real model.
+SPORTS_PHYSICS = {
+    "mass": 1550, "cg": [0, -0.04, 0.05], "body_inertia": [2150, 2400, 600], "collision_size": [1.8, 0.55, 4.4], "floor_offset": 0.4,
+    "spring": [60000, 60000, 66000, 66000], "damper": [5000, 5000, 5400, 5400], "arb": [17000, 11000],
+    "gears": [2.97, 2.07, 1.43, 1.0, 0.84, 0.70], "final_drive": 3.42, "engine_inertia": 0.22, "idle_rpm": 1000, "redline_rpm": 6600,
+    "rpm_points": [1000, 2000, 3000, 4600, 5500, 6000, 6600], "torque_points": [400, 520, 570, 630, 600, 560, 480],
+    "clutch_capacity": 950, "brake_total": 12800, "brake_front": 0.6, "asphalt_mu": 1.3, "reference_load": 3850, "drive": "RWD",
+    "aero_body_area": 0.72, "aero_drag": 1.0, "aero_front_area": 0.12, "aero_rear_area": 0.25, "aero_side_area": 1.7,
+}
+
+
+# --- Grand prix car of the late 1980s ---------------------------------------
+
+# Where the original livery carries sponsors, in pixels of a 1600 pixel texture.
+PALE = [
+    [(520, 8), (930, 8), (878, 280), (553, 280)], [(512, 524), (570, 524), (587, 658), (530, 662)], [(862, 528), (914, 528), (902, 640), (872, 718), (820, 718), (836, 670), (850, 600)],
+    [(65, 655), (395, 655), (395, 745), (225, 790), (65, 800)], [(445, 762), (538, 762), (538, 897), (445, 897)], [(1466, 192), (1580, 192), (1580, 422), (1466, 422)],
+    [(58, 1460), (288, 1460), (288, 1572), (58, 1572)], [(1418, 1190), (1540, 1190), (1540, 1328), (1418, 1328)], [(1253, 822), (1410, 822), (1410, 1194), (1253, 1194)],
+    [(1040, 315), (1090, 315), (1090, 372), (1040, 372)], [(1120, 333), (1136, 333), (1136, 352), (1120, 352)], [(1140, 268), (1168, 266), (1294, 462), (1200, 482), (1143, 538)],
+    [(430, 1332), (702, 1330), (630, 1490), (580, 1468), (436, 1372)], [(40, 955), (92, 955), (92, 1003), (40, 1003)], [(18, 1060), (82, 1060), (82, 1150), (18, 1150)],
+    [(331, 971), (358, 971), (358, 1002), (331, 1002)], [(914, 1118), (968, 1118), (968, 1168), (914, 1168)], [(926, 1220), (988, 1220), (988, 1306), (926, 1306)],
+    [(652, 1128), (676, 1128), (676, 1162), (652, 1162)], [(698, 1040), (772, 1040), (772, 1060), (698, 1060)],
+    [(0, 335), (28, 335), (28, 485), (0, 485)], [(36, 812), (54, 812), (54, 918), (36, 918)], [(0, 1375), (60, 1375), (60, 1530), (0, 1530)],
+]
+STRONG = [[(943, 1336), (1158, 1336), (1158, 1524), (943, 1524)], [(1224, 1336), (1412, 1336), (1412, 1524), (1224, 1524)]]
+BLACK = [[(972, 868), (1038, 868), (1038, 1012), (972, 1012)]]
+
+
+def grand_prix_paint(image):
+    """The sponsors go, the rest gets colours of our own."""
+    image = image.convert("RGB").resize((2048, 2048), Image.LANCZOS)
+    draw = ImageDraw.Draw(image)
+    for areas, colour in ((PALE, (226, 226, 226)), (STRONG, (226, 40, 12)), (BLACK, (12, 12, 12))):
+        for area in areas:
+            draw.polygon([(x * 1.28, y * 1.28) for x, y in area], fill=colour)
+    pixel = np.asarray(image).astype(np.float32)
+    strong = np.clip((pixel[..., 0] - pixel[..., 1]) / 186, 0, 1)[..., None]
+    pale = np.clip(pixel[..., 1] / 226, 0, 1)[..., None] * (1 - strong)
+    dark = np.clip(1 - strong - pale, 0, 1)
+    return Image.fromarray(np.clip(strong * [238, 226, 196] + pale * [6, 92, 96] + dark * [14, 14, 15], 0, 255).astype(np.uint8))
+
+
+def plain_tyres(image):
+    """Paint the tyre maker's name out."""
+    pixel = np.asarray(image.convert("RGB")).copy()
+    y, x = np.mgrid[:4096, :4096]
+    for cx, cy in ((2765, 470), (2455, 1690), (3310, 2175), (2450, 2700)):
+        distance = np.hypot(x - cx, y - cy)
+        pixel[(distance > 288) & (distance < 465)] = (17, 16, 15)
+    return Image.fromarray(pixel).resize((1024, 1024), Image.LANCZOS)
+
+
+def plain_cockpit(image):
+    image = image.convert("RGB")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle([3110, 1200, 3530, 1430], fill=(30, 30, 31))
+    for box in ((3918, 685, 4010, 895), (3860, 3050, 3950, 3255)):
+        draw.rectangle(box, fill=(60, 60, 61))
+    draw.rectangle([2600, 3150, 2680, 3262], fill=image.getpixel((2560, 3240)))
+    return image.resize((1024, 1024), Image.LANCZOS)
+
+
+def build_grand_prix(folder, output):
+    car = Car(folder / "mclaren_mp45__formula_1.glb", 0.243)
+    for i, part in enumerate(car.parts):
+        part["number"] = i
+    turn_around(car.parts)
+    turning = lambda p: p["number"] in (4, 15)
+    car.split_sides(turning)
+    # Joints between the wheels and the gearbox do not turn with the wheels.
+    for part in [p for p in car.parts if turning(p)]:
+        joints = car.take(part, lambda a, b: min(abs(a[0]), abs(b[0])) < 0.95)
+        if joints is not None:
+            car.parts.append({**joints, "number": 2})
+    car.settle(turning, 0.604)
+    steering = [p for p in car.parts if p["number"] == 13]
+    for part in steering:
+        part["group"] = "Steering"
+    pivot, tilt = middle(steering), tilt_of(points(steering))
+    print("  steering", pivot.round(3), "tilt %.1f" % np.degrees(tilt))
+    source = car.source
+    car.material("BODYPAINT", (1, 1, 1), 0.1, 0.25, image=grand_prix_paint(source.image(6)), quality=90)
+    car.material("CHASSIS", (1, 1, 1), 0.3, 0.5, image=source.image(0).convert("RGB").resize((1024, 1024), Image.LANCZOS))
+    car.material("WHEELS", (1, 1, 1), 0.2, 0.6, image=plain_tyres(source.image(3)))
+    car.material("COCKPIT", (1, 1, 1), 0.2, 0.6, image=plain_cockpit(source.image(13)))
+    car.material("GLASS", (0.02, 0.03, 0.03), 0.0, 0.05, alpha=0.3)
+    car.material("TAILLIGHT", (0.5, 0.01, 0.01), 0.0, 0.3, glow=(0.5, 0.01, 0.01))
+    lamp_and_glass(car)
+    car.material("TITLE", rough=0.35, image=text_image((1024, 128), "MERIDIAN", (238, 226, 196, 255), (238, 226, 196, 0), 0.85))
+    car.material("TITLE_DARK", rough=0.35, image=text_image((1024, 128), "MERIDIAN", (6, 70, 74, 255), (6, 70, 74, 0), 0.85))
+    car.material("NUMBER", rough=0.35, image=text_image((256, 256), "7", (6, 70, 74, 255), (6, 70, 74, 0), 0.9))
+    extra = []
+    for side, name in ((-1, "left"), (1, "right")):
+        car.nodes.append(("CarraceMirrorGlass_" + name, [quad([[side * 0.234 + x, y, -0.727] for x, y in ((-0.034, 0.049), (0.034, 0.049), (0.034, 0.079), (-0.034, 0.079))], car.index["MIRROR_GLASS"])]))
+        extra.append(panel([side * 0.4995, 0.27, 1.85], 0.34, 0.0425, [side, 0, 0], car.index["TITLE_DARK"]))
+        extra.append(panel([side * 0.4995, 0.13, 1.85], 0.17, 0.17, [side, 0, 0], car.index["NUMBER"]))
+    car.display((-0.056, 0.027, -0.7045), (0.056, 0.078, -0.7175))
+    look = {"body_mat": "BODYPAINT", "bottom_details_mat": "CHASSIS", "wheels_mat": "WHEELS", "interior_mat": "COCKPIT", "glass_details_mat": "GLASS"}
+    car.write(output, "car-meridian-v10", "Meridian V10", GRAND_PRIX_PHYSICS, lambda p: "TAILLIGHT" if p["number"] == 9 else look[p["kind"]], extra, (pivot, tilt), pivot + [0, 0.19, 0.42], 92000,
+              lambda p: 0.6 if p["kind"] == "body_mat" else 1.0, angle=lambda p: 0)
+
+
+# Typical figures of a 1989 grand prix car with a 3.5 litre engine and 650 hp, not data of a real model.
+GRAND_PRIX_PHYSICS = {
+    "mass": 580, "cg": [0, -0.05, 0.16], "body_inertia": [780, 860, 130], "collision_size": [1.1, 0.45, 4.2], "floor_offset": 0.42,
+    "wheel_inertia": 1.3, "spring": [105000, 105000, 110000, 110000], "damper": [5200, 5200, 5600, 5600], "arb": [16000, 9000],
+    "gears": [2.7, 2.0, 1.6, 1.32, 1.13, 1.0], "final_drive": 4.55, "engine_inertia": 0.085, "idle_rpm": 3000, "redline_rpm": 13000,
+    "rpm_points": [3000, 5000, 7000, 9000, 10500, 12000, 13000], "torque_points": [230, 290, 345, 385, 400, 385, 345],
+    "clutch_capacity": 700, "brake_total": 8500, "brake_front": 0.58, "asphalt_mu": 1.65, "reference_load": 1900, "drive": "RWD",
+    "aero_body_area": 1.05, "aero_drag": 1.0, "aero_front_area": 1.05, "aero_rear_area": 1.6, "aero_side_area": 0.8,
+}
+
+
 def main():
     source, output = Path(sys.argv[1]), Path(sys.argv[2])
     output.mkdir(parents=True, exist_ok=True)
-    builders = {"car-kestra-c4": build_coupe, "car-norden-turbo": build_turbo, "car-selva": build_hypercar}
+    builders = {"car-kestra-c4": build_coupe, "car-norden-turbo": build_turbo, "car-selva": build_hypercar, "car-stratton-s7": build_sports, "car-meridian-v10": build_grand_prix}
     for key in sys.argv[3:] or builders:
         builders[key](source, output)
 

@@ -58,6 +58,20 @@
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c4.jpg"
     },
     {
+      "key": "car-meridian-v10",
+      "kind": "cars",
+      "title": "Meridian V10",
+      "author": "dark_igorek",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/mclaren-mp45-formula-1-3059d4532ecd48ca8da41e1cac971f22",
+      "changes": "Renamed. All sponsors and maker names removed, new livery, simplified for phones, scaled to race size, wheels and steering wheel split off so they move, live mirrors and display added.",
+      "min_version": 1,
+      "bytes": 2478157,
+      "sha256": "5d1d68bd260cd0180a26405c740da7668ddd2383ebe577ae4b4228c482557f59",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-v10-5d1d68bd260c.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-v10.jpg"
+    },
+    {
       "key": "car-norden-turbo",
       "kind": "cars",
       "title": "Norden Turbo 75",
@@ -84,6 +98,20 @@
       "sha256": "42f733ce94029b166c301b1d90846305d3005d411f20db42c78054480fcdac99",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-selva-42f733ce9402.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-selva.jpg"
+    },
+    {
+      "key": "car-stratton-s7",
+      "kind": "cars",
+      "title": "Stratton S7",
+      "author": "Martin Trafas",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/chevrolet-corvette-c7-2b509d1bce104224b147c81757f6f43a",
+      "changes": "Renamed. Badges, lettering and number plate replaced with our own, tyre maker removed, new colour, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+      "min_version": 1,
+      "bytes": 1946145,
+      "sha256": "4248d10e0a9f89f8316bff63925066ecd1f88c5bd46d59f6e9065f2dcc58a343",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-4248d10e0a9f.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg"
     },
     {
       "key": "track-amber-forest",

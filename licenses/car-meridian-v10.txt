@@ -1,0 +1,9 @@
+"McLaren MP4/5 || Formula 1" by dark_igorek (https://sketchfab.com/3d-models/mclaren-mp45-formula-1-3059d4532ecd48ca8da41e1cac971f22)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes: Renamed. All sponsors and maker names removed, new livery, simplified for phones, scaled to race size, wheels and steering wheel split off so they move, live mirrors and display added.
+
+The author does not endorse this game or these changes. The work is provided
+as is, without warranties.

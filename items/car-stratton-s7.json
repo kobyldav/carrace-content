@@ -1,0 +1,10 @@
+{
+  "key": "car-stratton-s7",
+  "kind": "cars",
+  "title": "Stratton S7",
+  "author": "Martin Trafas",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/chevrolet-corvette-c7-2b509d1bce104224b147c81757f6f43a",
+  "changes": "Renamed. Badges, lettering and number plate replaced with our own, tyre maker removed, new colour, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+  "min_version": 1
+}

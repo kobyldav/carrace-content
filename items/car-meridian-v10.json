@@ -1,0 +1,10 @@
+{
+  "key": "car-meridian-v10",
+  "kind": "cars",
+  "title": "Meridian V10",
+  "author": "dark_igorek",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/mclaren-mp45-formula-1-3059d4532ecd48ca8da41e1cac971f22",
+  "changes": "Renamed. All sponsors and maker names removed, new livery, simplified for phones, scaled to race size, wheels and steering wheel split off so they move, live mirrors and display added.",
+  "min_version": 1
+}
