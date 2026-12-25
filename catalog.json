@@ -52,9 +52,9 @@
       "source": "https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423",
       "changes": "Renamed. Badges and lettering replaced with our own, new colours, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
       "min_version": 1,
-      "bytes": 1416885,
-      "sha256": "244e73c067d9e8fa703ecaf34e1dd4df9ec5266e8a2c86ad10f87a9660d2094d",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c4-244e73c067d9.zip",
+      "bytes": 1416892,
+      "sha256": "de2e35ef30e298a5452209c100492f3e4863f01194e0f6fb52aa1e387f2c4905",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c4-de2e35ef30e2.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c4.jpg"
     },
     {
@@ -66,9 +66,9 @@
       "source": "https://sketchfab.com/3d-models/mclaren-mp45-formula-1-3059d4532ecd48ca8da41e1cac971f22",
       "changes": "Renamed. All sponsors and maker names removed, new livery, simplified for phones, scaled to race size, wheels and steering wheel split off so they move, live mirrors and display added.",
       "min_version": 1,
-      "bytes": 2636663,
-      "sha256": "be0294f5a8b4ff0d941ff0a06a6e98b0d532fe670e72aafa08556edfab8d8379",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-v10-be0294f5a8b4.zip",
+      "bytes": 2636667,
+      "sha256": "c2e573fa652c116e027c76d8770e4aec38215b551e60e986077ca570fc1ccf23",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-v10-c2e573fa652c.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-v10.jpg"
     },
     {
@@ -80,9 +80,9 @@
       "source": "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e",
       "changes": "Renamed. Badges, lettering and stickers removed or replaced with our own, new colour, new steering wheel and gauges, simplified for phones, wheels split off so they move, live mirrors and display added.",
       "min_version": 1,
-      "bytes": 1711305,
-      "sha256": "fde0b203c65ce218188bb4e0c6a30c3a0fc325730534730acc6ba4cee90733a2",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-turbo-fde0b203c65c.zip",
+      "bytes": 1711311,
+      "sha256": "77f60016f8bae856a8fa4f18b6a744cb840bdcfc85fcd834ee8b0e9cbece5de4",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-turbo-77f60016f8ba.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-turbo.jpg"
     },
     {
@@ -94,9 +94,9 @@
       "source": "https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05",
       "changes": "New colour, number plate removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
       "min_version": 1,
-      "bytes": 1768652,
-      "sha256": "2fbadc52672d722af61e3574cd2f7b908a36704a98d9227842149b15fb04d962",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-selva-2fbadc52672d.zip",
+      "bytes": 1768650,
+      "sha256": "2e7627c1d18ea2cee5640189eb26dd322b767a8e509889eb7c9c2cbde36cec6a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-selva-2e7627c1d18e.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-selva.jpg"
     },
     {
@@ -108,9 +108,9 @@
       "source": "https://sketchfab.com/3d-models/chevrolet-corvette-c7-2b509d1bce104224b147c81757f6f43a",
       "changes": "Renamed. Badges, lettering and number plate replaced with our own, tyre maker removed, new colour, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
       "min_version": 1,
-      "bytes": 2114614,
-      "sha256": "73413b1a885461787c6bba5e8e29e6648d587fe4d232cab70f9b56f7858eb7e7",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-73413b1a8854.zip",
+      "bytes": 2114616,
+      "sha256": "b41d3052dc2840c530bd177319e11e43495e8246fe83e9749924c04636e849d6",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-b41d3052dc28.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg"
     },
     {

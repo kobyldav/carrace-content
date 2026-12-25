@@ -203,8 +203,8 @@ class Car:
         fixed = sum(len(p["faces"]) for p in done + extra + [p for _, group in self.nodes for p in group])
         # Tread and brake discs turn too fast to be looked at. They get a fixed share, the paint gets the rest.
         small = done
-        for name, share in WHEEL_SHARE.items():
-            some = [p for p in rest if p["material"] == self.index.get(name) and p["group"] in CORNERS]
+        for look, share in WHEEL_SHARE.items():
+            some = [p for p in rest if p["material"] == self.index.get(look) and p["group"] in CORNERS]
             if sum(len(p["faces"]) for p in some) > share:
                 small = small + fit_budget(some, share)
                 rest = [p for p in rest if not any(p is q for q in some)]
