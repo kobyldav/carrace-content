@@ -218,11 +218,11 @@
       "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
       "license": "CC-BY-4.0",
       "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "changes": "Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 20690447,
-      "sha256": "ea29f4033a3ec6b25278a90ad9a0480f6bd0810c7da444a363ac4a64a5881f43",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-ea29f4033a3e.zip",
+      "bytes": 21274093,
+      "sha256": "94c8ba7fc3d49f26aef2cd43e8aed250b9abec7632de5329fb769380823531e6",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-94c8ba7fc3d4.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg"
     }
   ]

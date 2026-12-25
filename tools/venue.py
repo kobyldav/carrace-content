@@ -1,0 +1,595 @@
+"""Parts of a present-day grand prix venue: walls, fences, stands, pit building, lights and screens.
+
+Everything here is drawn and modelled for this project. A part is a dict of lists by material name.
+"""
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+from scenery import block, grain, quads, shade
+
+font = ImageFont.load_default
+
+
+def join(*parts):
+    out = {}
+    for part in parts:
+        for name, pieces in part.items():
+            out.setdefault(name, []).extend(pieces)
+    return out
+
+
+def shifted(part, x=0.0, y=0.0, z=0.0, flip=False):
+    out = {}
+    for name, pieces in part.items():
+        out[name] = []
+        for p in pieces:
+            v = p["vertices"].copy()
+            if flip:
+                v[:, [0, 2, 3, 5]] *= -1
+            v[:, :3] += [x, y, z]
+            out[name].append({"vertices": v, "faces": p["faces"]})
+    return out
+
+
+def beam(a, b, size, tile=2.0, sides=4):
+    """A square bar between two points."""
+    a, b = np.array(a, float), np.array(b, float)
+    way = (b - a) / np.linalg.norm(b - a)
+    u = np.cross(way, [0, 1, 0]) if abs(way[1]) < 0.9 else np.array([1.0, 0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(way, u)
+    turn = np.pi / sides + np.arange(sides + 1) * 2 * np.pi / sides
+    ring = (np.cos(turn)[:, None] * u + np.sin(turn)[:, None] * v) * size / 2 / np.cos(np.pi / sides)
+    long = np.linalg.norm(b - a) / tile
+    return quads([[a + ring[i + 1], a + ring[i], b + ring[i], b + ring[i + 1]] for i in range(sides)], [[[0, 1], [0, 0], [long, 0], [long, 1]]] * sides)
+
+
+def truss(a, b, size):
+    """A square lattice girder: four sheets with holes."""
+    return beam(a, b, size, size)
+
+
+# --- pictures ---
+def lattice(colour=(150, 154, 160)):
+    """One panel of a truss: two chords, a post and a diagonal."""
+    image = Image.new("RGBA", (256, 256), (*colour, 0))
+    pen = ImageDraw.Draw(image)
+    dark = tuple(int(c * 0.7) for c in colour)
+    pen.line([0, 256, 256, 0], fill=(*dark, 255), width=17)
+    pen.rectangle([0, 0, 13, 255], fill=(*dark, 255))
+    pen.rectangle([0, 0, 255, 25], fill=(*colour, 255))
+    pen.rectangle([0, 230, 255, 255], fill=(*colour, 255))
+    return image
+
+
+def mesh():
+    """Catch fence: a fine dark mesh with tension cables. One tile is 1 m."""
+    image = Image.new("RGBA", (256, 256), (62, 66, 70, 34))
+    pen = ImageDraw.Draw(image)
+    for k in range(0, 257, 21):
+        pen.line([k, 0, k, 255], fill=(58, 62, 66, 165), width=2)
+        pen.line([0, k, 255, k], fill=(58, 62, 66, 165), width=2)
+    pen.line([0, 128, 255, 128], fill=(150, 154, 158, 255), width=5)
+    return image
+
+
+def wall(colour, line=(214, 216, 220)):
+    """Painted concrete blocks, 4 m each, on fork-lift feet. The tile is 8 m by 1.1 m."""
+    image = Image.new("RGB", (1024, 144), colour)
+    pen = ImageDraw.Draw(image)
+    pen.rectangle([0, 0, 1023, 7], fill=(188, 190, 192))
+    pen.rectangle([0, 112, 1023, 117], fill=line)
+    pen.rectangle([0, 118, 1023, 143], fill=tuple(int(c * 0.55) for c in colour))
+    for x in (0, 512):
+        pen.rectangle([x, 0, x + 4, 143], fill=(26, 27, 30))
+        for q in (110, 340):
+            pen.rounded_rectangle([x + q, 122, x + q + 60, 143], 5, fill=(16, 16, 18))
+    return shade(image, 61, 0.045, (1, 9, 40))
+
+
+def tecpro(a=(206, 208, 212), b=(178, 28, 34)):
+    """Foam barrier blocks, 1.5 m each, strapped together. The tile is 6 m by 1.2 m."""
+    image = Image.new("RGB", (1024, 208), (20, 20, 22))
+    pen = ImageDraw.Draw(image)
+    for k in range(4):
+        x, colour = k * 256, (a, a, b, a)[k]
+        for i in range(120):          # round front
+            tone = 0.55 + 0.45 * np.sin(np.pi * (i + 6) / 132)
+            c = tuple(int(v * tone) for v in colour)
+            pen.line([x + 6 + i, 4, x + 6 + i, 203], fill=c)
+            pen.line([x + 130 + i, 4, x + 130 + i, 203], fill=c)
+        for y in (56, 146):
+            pen.rectangle([x, y, x + 255, y + 9], fill=(30, 30, 33))
+        pen.rectangle([x + 120, 48, x + 136, 164], fill=(44, 45, 50))
+    return shade(image, 62, 0.04, (1, 12))
+
+
+def kerb(a=(176, 22, 26), b=(214, 214, 210)):
+    """Ridged kerb in two colours; u is 4 m along the road, v runs across it."""
+    pixels = np.zeros((128, 512, 3))
+    pixels[:, :256], pixels[:, 256:] = a, b
+    x = np.arange(512)
+    pixels *= (1 - 0.16 * (np.sin(x / 512 * 2 * np.pi * 16) < -0.35))[None, :, None]
+    y = np.arange(128) / 127
+    pixels *= (1 - 0.25 * np.exp(-((y - 0.12) / 0.16) ** 2))[:, None, None]      # rubber near the road
+    return shade(Image.fromarray(np.uint8(pixels)), 63, 0.06, (0.8, 5))
+
+
+def bands(colours, wide=12.0):
+    """Painted lines beside the road. colours: (from, to, colour) in metres; the rest is asphalt."""
+    pixels = np.zeros((512, 256, 3)) + (58, 59, 62)
+    for a, b, colour in colours:
+        pixels[int(a / wide * 512): int(b / wide * 512)] = colour
+    image = shade(Image.fromarray(np.uint8(pixels)), 64, 0.06, (0.8, 4, 25))
+    return image
+
+
+def asphalt(colour, seed=17):
+    """Fine dark racing asphalt with two paving seams. u is 32 m along the road, v runs across it."""
+    def draw():
+        fine = grain((1024, 1024), seed, 0.6)
+        patch = grain((1024, 1024), seed + 1, 30, 90)
+        tone = 1 + 0.06 * fine + 0.05 * patch
+        for seam in (341, 682):
+            tone[seam - 1:seam + 1] *= 0.86
+        return Image.fromarray(np.uint8(np.clip(np.array(colour) * tone[..., None], 0, 255)))
+    return draw
+
+
+def crowd(seats, seed=5, filled=0.8):
+    """Four rows of seats and people. Each row is 1 m high and repeats after 16 m."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        big = 2
+        image = Image.new("RGBA", (2048 * big, 512 * big), (40, 42, 48, 0))
+        pen = ImageDraw.Draw(image)
+        box = lambda x, y, w, h: [x * big, y * big, (x + w) * big, (y + h) * big]
+        tone = lambda c, k: (*(int(min(255, v * k)) for v in c), 255)
+        shirts = [(214, 214, 210)] * 3 + [(168, 34, 38), (32, 52, 106), (190, 104, 44), (34, 35, 40), (34, 35, 40), (62, 66, 74), (92, 130, 160), (120, 124, 130), (52, 82, 62), (120, 124, 130), (36, 92, 100), (150, 60, 66)]
+        skins = [(222, 176, 146), (222, 176, 146), (198, 148, 116), (140, 98, 74), (92, 64, 50)]
+        hairs = [(48, 35, 26), (28, 26, 26), (112, 78, 44), (170, 134, 84), (150, 148, 146)]
+        for row in range(4):
+            top = row * 128
+            for i in range(32):
+                x = i * 64
+                seat = seats[(i // 8 + row) % len(seats)]
+                k = rng.uniform(0.9, 1.05)
+                pen.rounded_rectangle(box(x + 7, top + 62, 50, 48), 10 * big, fill=tone(seat, k))
+                pen.rectangle(box(x + 9, top + 102, 46, 25), fill=tone(seat, 0.62 * k))
+                pen.rectangle(box(x + 26, top + 72, 12, 5), fill=tone(seat, 0.55))
+                if rng.random() > filled:
+                    continue
+                shirt, skin, hair = shirts[rng.integers(len(shirts))], skins[rng.integers(5)], hairs[rng.integers(5)]
+                up, lean = int(rng.integers(-9, 9)), int(rng.integers(-6, 7))
+                c = x + 32 + lean
+                pen.rounded_rectangle(box(c - 20, top + 44 + up, 40, 74), 13 * big, fill=tone(shirt, 0.92))
+                pen.rounded_rectangle(box(c - 20, top + 50 + up, 11, 52), 5 * big, fill=tone(shirt, 0.7))
+                pen.rounded_rectangle(box(c + 9, top + 50 + up, 11, 52), 5 * big, fill=tone(shirt, 0.76))
+                pen.rounded_rectangle(box(c - 19, top + 101, 38, 26), 7 * big, fill=[(38, 46, 70, 255), (30, 30, 34, 255), (120, 108, 88, 255)][rng.integers(3)])
+                pen.rectangle(box(c - 5, top + 36 + up, 10, 11), fill=tone(skin, 0.8))
+                pen.ellipse(box(c - 11, top + 15 + up, 22, 27), fill=tone(skin, 1.0))
+                pose = rng.random()
+                if pose < 0.10:                   # arms up
+                    for s in (-1, 1):
+                        pen.line([(c + s * 16) * big, (top + 56 + up) * big, (c + s * 22) * big, (top + 14 + up) * big], fill=tone(skin, 0.95), width=7 * big)
+                elif pose < 0.22:                 # holding a phone
+                    pen.rectangle(box(c - 7, top + 32 + up, 14, 9), fill=(20, 21, 26, 255))
+                    pen.line([(c - 16) * big, (top + 62 + up) * big, (c - 4) * big, (top + 40 + up) * big], fill=tone(skin, 0.9), width=6 * big)
+                if rng.random() < 0.45:           # cap
+                    cap = shirts[rng.integers(len(shirts))]
+                    pen.pieslice(box(c - 13, top + 11 + up, 26, 26), 180, 360, fill=tone(cap, 0.95))
+                    pen.rectangle(box(c - 14, top + 23 + up, 28, 4), fill=tone(cap, 0.65))
+                else:
+                    pen.pieslice(box(c - 12, top + 12 + up, 24, 24), 175, 365, fill=(*hair, 255))
+        return image.resize((2048, 512), Image.LANCZOS)
+    return draw
+
+
+def facade(panel=(196, 199, 204), glass=(40, 54, 68), accent=(30, 48, 92)):
+    """Back of a stand: panels, glazed stair halls and an accent band. The tile is 8 m square."""
+    image = Image.new("RGB", (512, 512), panel)
+    pen = ImageDraw.Draw(image)
+    for y in (0, 256):
+        pen.rectangle([0, y + 70, 511, y + 196], fill=glass)
+        for x in range(0, 512, 64):
+            pen.polygon([(x + 8, y + 196), (x + 40, y + 70), (x + 54, y + 70), (x + 22, y + 196)], fill=tuple(int(c * 1.5) for c in glass))
+            pen.rectangle([x, y + 70, x + 4, y + 196], fill=(150, 154, 160))
+        pen.rectangle([0, y + 196, 511, y + 204], fill=(120, 124, 130))
+        pen.rectangle([0, y, 511, y + 4], fill=(150, 153, 158))
+    for x in range(0, 512, 128):
+        pen.rectangle([x, 0, x + 2, 511], fill=(154, 157, 162))
+    pen.rectangle([0, 224, 511, 250], fill=accent)
+    return shade(image, 65, 0.025, (1, 20))
+
+
+def curtain(seed=66):
+    """Curtain wall seen by day: dark glass, bright mullions, lit rooms behind. 6 m wide, one storey high."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (1024, 512), (36, 48, 60))
+    pen = ImageDraw.Draw(image)
+    for y in range(512):
+        k = y / 511
+        pen.line([0, y, 1023, y], fill=tuple(int(a * (1 - k) + b * k) for a, b in zip((82, 104, 126), (26, 34, 42))))
+    for x in range(20, 1000, 46):                 # ceiling lights and guests
+        if rng.random() < 0.6:
+            pen.rectangle([x, 60, x + 26, 66], fill=(238, 226, 196))
+        if rng.random() < 0.5:
+            h = int(rng.integers(150, 190))
+            tone = tuple(int(v) for v in rng.integers(20, 62, 3))
+            pen.rounded_rectangle([x, 440 - h + 44, x + 34, 440], 12, fill=tone)
+            pen.ellipse([x + 7, 440 - h, x + 27, 440 - h + 30], fill=(92, 74, 64))
+    image = image.filter(ImageFilter.GaussianBlur(3.0))
+    pen = ImageDraw.Draw(image)
+    for k in range(4):
+        x = k * 256
+        pen.polygon([(x + 60, 0), (x + 116, 0), (x + 40, 511), (x - 16, 511)], fill=tuple(int(v) for v in np.array(image.getpixel((x + 128, 200))) * 1.35))
+        pen.rectangle([x, 0, x + 9, 511], fill=(206, 209, 213))
+    pen.rectangle([0, 0, 1023, 16], fill=(206, 209, 213))
+    pen.rectangle([0, 440, 1023, 511], fill=(206, 209, 213))
+    pen.rectangle([0, 440, 1023, 446], fill=(120, 124, 130))
+    return image
+
+
+TEAMS = [(18, 34, 84), (170, 22, 30), (0, 128, 122), (222, 112, 20), (22, 92, 74), (196, 74, 140), (30, 86, 176), (92, 34, 128), (60, 62, 68), (24, 120, 60)]
+
+
+def garages():
+    """Inside of the garages: lit walls, equipment and screens, one column of the picture per colour. 7 m by 3.5 m each."""
+    image = Image.new("RGB", (2048, 512), (30, 31, 34))
+    pen = ImageDraw.Draw(image)
+    for k in range(4):
+        x, team = k * 512, TEAMS[(0, 1, 2, 3)[k]]
+        pen.rectangle([x, 0, x + 511, 511], fill=(212, 214, 218))
+        pen.rectangle([x, 0, x + 511, 78], fill=(26, 27, 30))
+        for a in (60, 290):
+            pen.rectangle([x + a, 28, x + a + 160, 42], fill=(255, 255, 250))
+        pen.rectangle([x, 78, x + 511, 190], fill=team)
+        pen.rectangle([x, 186, x + 511, 192], fill=(236, 238, 240))
+        for a in range(28, 480, 94):              # telemetry
+            pen.rectangle([x + a, 98, x + a + 74, 148], fill=(12, 14, 20))
+            pts = [(x + a + 5 + i * 8, 124 + int(14 * np.sin(i * 1.3 + a))) for i in range(9)]
+            pen.line(pts, fill=(90, 220, 150), width=3)
+        for a in range(16, 500, 84):              # tool cabinets
+            pen.rectangle([x + a, 292, x + a + 74, 452], fill=(48, 50, 56))
+            for b in range(306, 440, 26):
+                pen.rectangle([x + a + 6, b, x + a + 68, b + 16], fill=(74, 77, 84))
+            pen.rectangle([x + a, 284, x + a + 74, 293], fill=team)
+        for a in (190, 262, 334):                 # tyres on a rack
+            pen.ellipse([x + a, 214, x + a + 62, 276], fill=(22, 22, 24))
+            pen.ellipse([x + a + 17, 231, x + a + 45, 259], fill=(120, 122, 126), outline=(214, 180, 40), width=4)
+        pen.rectangle([x, 452, x + 511, 511], fill=(104, 106, 110))
+        pen.rectangle([x, 0, x + 12, 511], fill=(236, 238, 240))
+        pen.rectangle([x + 499, 0, x + 511, 511], fill=(236, 238, 240))
+    return image
+
+
+def headers():
+    """Lit signs over the garage doors: ten colours in two columns, with a number. 7 m by 0.875 m each."""
+    image = Image.new("RGB", (1024, 640), (14, 15, 18))
+    pen = ImageDraw.Draw(image)
+    for k in range(10):
+        x, y, team = k % 2 * 512, k // 2 * 128, TEAMS[k]
+        pen.rectangle([x, y, x + 511, y + 127], fill=team)
+        pen.rectangle([x, y, x + 511, y + 9], fill=(236, 238, 240))
+        pen.polygon([(x + 340, y + 10), (x + 400, y + 10), (x + 350, y + 127), (x + 290, y + 127)], fill=tuple(min(255, int(v * 1.5) + 20) for v in team))
+        pen.text((x + 40, y + 70), f"{k + 1:02d}", fill=(244, 245, 247), font=font(76), anchor="lm")
+        pen.rectangle([x, y + 122, x + 511, y + 127], fill=(10, 10, 12))
+    return image
+
+
+def digits():
+    """Distance boards: white on black, digits above each other as on a modern circuit, and an unlit light panel."""
+    image = Image.new("RGB", (512, 512), (16, 17, 20))
+    pen = ImageDraw.Draw(image)
+    for k, text in enumerate(("50", "100", "150", "200")):
+        x = k * 128
+        pen.rectangle([x + 3, 3, x + 124, 508], fill=(236, 237, 234))
+        size = 150 if len(text) == 3 else 190
+        for i, c in enumerate(text):
+            pen.text((x + 64, 512 * (i + 0.5) / len(text)), c, fill=(14, 14, 16), font=font(size), anchor="mm")
+    return image
+
+
+def panel():
+    """A light panel that is switched off: a grid of dark diodes in a frame."""
+    image = Image.new("RGB", (256, 208), (10, 11, 13))
+    pen = ImageDraw.Draw(image)
+    for y in range(14, 196, 8):
+        for x in range(14, 244, 8):
+            pen.rectangle([x, y, x + 3, y + 3], fill=(34, 36, 40))
+    pen.rectangle([0, 0, 255, 207], outline=(54, 56, 60), width=9)
+    return image
+
+
+def video(path, name, start=0):
+    """What the big screens show: the lap, a timing table and the name of the circuit."""
+    image = Image.new("RGB", (1024, 576), (8, 12, 24))
+    pen = ImageDraw.Draw(image)
+    for y in range(576):
+        pen.line([0, y, 1023, y], fill=(8 + y // 60, 14 + y // 30, 34 + y // 14))
+    p = np.array(path, float)
+    p = (p - p.min(0)) / np.ptp(p, axis=0).max()
+    p = p * [430, 430] + [520, 90] + (1 - np.ptp(p, axis=0)) * 215
+    line = [tuple(q) for q in np.vstack([p, p[:1]])]
+    pen.line(line, fill=(20, 24, 40), width=22, joint="curve")
+    pen.line(line, fill=(240, 242, 246), width=11, joint="curve")
+    for k in range(10):
+        q = p[(start + k * len(p) // 23) % len(p)]
+        pen.ellipse([q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9], fill=TEAMS[k], outline=(255, 255, 255), width=2)
+    pen.rectangle([0, 0, 1023, 62], fill=(196, 24, 32))
+    pen.text((28, 32), name.upper(), fill=(255, 255, 255), font=font(40), anchor="lm")
+    for k in range(10):
+        y = 88 + k * 46
+        pen.rectangle([28, y, 440, y + 38], fill=(24, 30, 48))
+        pen.rectangle([28, y, 36, y + 38], fill=TEAMS[k])
+        pen.text((52, y + 19), str(k + 1), fill=(255, 255, 255), font=font(26), anchor="lm")
+        pen.text((110, y + 19), f"CAR {(k * 37 + 11) % 90 + 2}", fill=(224, 228, 236), font=font(26), anchor="lm")
+        pen.text((426, y + 19), "LEADER" if k == 0 else f"+{k * 1.7 + (k * k) * 0.31:.3f}", fill=(150, 220, 170) if k else (255, 214, 64), font=font(24), anchor="rm")
+    return image
+
+
+def lamp():
+    """The face of a floodlight: rows of diodes."""
+    image = Image.new("RGB", (128, 64), (60, 62, 66))
+    pen = ImageDraw.Draw(image)
+    for y in range(6, 60, 14):
+        for x in range(6, 124, 15):
+            pen.rounded_rectangle([x, y, x + 11, y + 9], 3, fill=(252, 252, 246))
+    return image
+
+
+# --- fences and lights ---
+def catch_fence(points, ground, face, high=4.3, foot=0.0):
+    """Mesh on steel posts that lean over the road at the top. face: unit vectors towards the road, one per point."""
+    n = len(points)
+    profile = [(foot, 0.0), (high - 0.9, 0.0), (high, 0.55)]
+    at = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
+    rows = np.array([[[points[i, 0] + face[i, 0] * d, ground[i] + y, points[i, 1] + face[i, 1] * d] for y, d in profile] for i in range(n)])
+    sheets, uv = [], []
+    for i in range(n - 1):
+        for k, (low, top) in enumerate(((0, high - 0.9 - foot), (high - 0.9 - foot, high - foot))):
+            sheets.append([rows[i, k], rows[i + 1, k], rows[i + 1, k + 1], rows[i, k + 1]])
+            uv.append([[at[i], -low], [at[i + 1], -low], [at[i + 1], -top], [at[i], -top]])
+    posts = []
+    for i in range(n):
+        posts.append(beam(rows[i, 0], rows[i, 1] + [0, 0.05, 0], 0.13))
+        posts.append(beam(rows[i, 1], rows[i, 2], 0.11))
+    return {"CATCH_FENCE": [quads(sheets, uv)], "DARK_STEEL": posts}
+
+
+def mast(high=13.5, reach=4.0):
+    """A lattice mast with an arm over the road, which lies towards +z."""
+    arm = high - 0.6
+    return {"TRUSS": [truss([0, -1, 0], [0, high, 0], 0.62), truss([0, arm, 0.3], [0, arm + 0.5, reach + 0.6], 0.45)],
+            "DARK_STEEL": [block([-0.5, -1, -0.5], [0.5, 0.35, 0.5]), beam([0, high, 0], [0, arm + 0.75, reach * 0.8], 0.05)]}
+
+
+def lamp_head(wide=2.2, deep=0.75):
+    """The luminaire itself. The game looks for its name and lights the road from it at night."""
+    body = block([-wide / 2, 0.06, -deep / 2], [wide / 2, 0.3, deep / 2])
+    face = quads([[[-wide / 2, 0.05, -deep / 2], [wide / 2, 0.05, -deep / 2], [wide / 2, 0.05, deep / 2], [-wide / 2, 0.05, deep / 2]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])
+    body["vertices"][:, 6:8] = 0.02
+    return {"vertices": np.vstack([body["vertices"], face["vertices"]]), "faces": np.vstack([body["faces"], face["faces"] + len(body["vertices"])])}
+
+
+def flag_panel():
+    """Marshal light panel on a post, looking towards +z. Its glass is 0.82 m by 0.68 m at the middle (0, 3.1, 0.1)."""
+    w, h, y = 0.50, 0.42, 3.1
+    return {"DARK_STEEL": [block([-w, y - h, -0.12], [w, y + h, 0.09], bottom=True), block([-0.07, -0.5, -0.1], [0.07, y - h, 0.02]), block([-w - 0.03, y + h, -0.12], [w + 0.03, y + h + 0.05, 0.34], bottom=True)],
+            "LED_PANEL": [quads([[[-w + 0.04, y - h + 0.04, 0.1], [w - 0.04, y - h + 0.04, 0.1], [w - 0.04, y + h - 0.04, 0.1], [-w + 0.04, y + h - 0.04, 0.1]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])]}
+
+
+def screen(wide=11.0, foot=5.0):
+    """A big screen on a lattice frame, looking towards +z."""
+    high, w = wide * 9 / 16, wide / 2
+    out = {"DARK_STEEL": [block([-w - 0.25, foot - 0.25, -0.8], [w + 0.25, foot + high + 0.25, -0.03], bottom=True)],
+           "LED_SCREEN": [quads([[[-w, foot, 0], [w, foot, 0], [w, foot + high, 0], [-w, foot + high, 0]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])], "TRUSS": []}
+    for x in (-w * 0.72, w * 0.72):
+        for z in (-1.3, -3.6):
+            out["TRUSS"].append(truss([x, -1.5, z], [x, foot + high * (0.9 if z > -2 else 0.45), z], 0.6))
+        out["TRUSS"].append(truss([x, foot * 0.5, -1.3], [x, foot * 0.5, -3.6], 0.5))
+        out["TRUSS"].append(truss([x, foot + high * 0.85, -1.4], [x, foot + high * 0.4, -3.6], 0.5))
+    out["TRUSS"].append(truss([-w * 0.72, foot - 0.8, -1.3], [w * 0.72, foot - 0.8, -1.3], 0.6))
+    return out
+
+
+def portal(span, clear=6.0, high=2.9, deep=2.1):
+    """A bridge of trusses across the road along z; dark cassettes carry the pictures on both faces."""
+    half, x = span / 2, deep / 2
+    out = {"TRUSS": [], "DARK_STEEL": [block([-x - 0.05, clear + 0.1, -half + 0.6], [x + 0.05, clear + high - 0.1, half - 0.6], bottom=True)], "STAND_CONCRETE": []}
+    for z in (-half, half):
+        for s in (-x + 0.35, x - 0.35):
+            out["TRUSS"].append(truss([s, -2, z], [s, clear + high, z], 0.7))
+        out["STAND_CONCRETE"].append(block([-x - 0.4, -2.5, z - 0.7], [x + 0.4, 0.9, z + 0.7]))
+    for s in (-x + 0.3, x - 0.3):
+        for y in (clear - 0.15, clear + high + 0.15):
+            out["TRUSS"].append(truss([s, y, -half - 0.3], [s, y, half + 0.3], 0.6))
+    return out
+
+
+# --- stands ---
+def stand(length, depth, roof, first=2.1, pitch=0.85, rise=0.46):
+    """A grandstand along x that looks towards +z, front edge at z = 0."""
+    rows = max(4, int((depth - 3.0) / pitch))
+    half = length / 2
+    out = {k: [] for k in ("STAND_CROWD", "STAND_CONCRETE", "STAND_ROOF", "STAND_STEEL", "DARK_STEEL", "STAND_BACK", "TRUSS", "STAND_FASCIA")}
+    aisles = np.linspace(-half, half, max(1, round(length / 15)) + 1)
+    steps, people, su, pu = [], [], [], []
+    z0 = -2.0
+    for r in range(rows):
+        y, z = first + r * rise, z0 - r * pitch
+        steps += [[[-half, y - rise, z], [half, y - rise, z], [half, y, z], [-half, y, z]], [[-half, y, z], [half, y, z], [half, y, z - pitch], [-half, y, z - pitch]]]
+        su += [[[0, 0.1], [length / 4, 0.1], [length / 4, 0], [0, 0]], [[0, 0.25], [length / 4, 0.25], [length / 4, 0], [0, 0]]]
+        v, shift = (r * 7 % 4) / 4, r * 5 / 32
+        for a, b in zip(aisles[:-1] + 0.6, aisles[1:] - 0.6):
+            people.append([[a, y - 0.02, z - 0.32], [b, y - 0.02, z - 0.32], [b, y + 1.02, z - 0.5], [a, y + 1.02, z - 0.5]])
+            pu.append([[a / 16 + shift, v + 0.248], [b / 16 + shift, v + 0.248], [b / 16 + shift, v + 0.004], [a / 16 + shift, v + 0.004]])
+    top, back = first + rows * rise, z0 - rows * pitch
+    out["STAND_CONCRETE"].append(quads(steps, su))
+    out["STAND_CROWD"].append(quads(people, pu))
+    rail = lambda y, z, x0=-half, x1=half: out["STAND_STEEL"].append(block([x0, y, z - 0.03], [x1, y + 0.05, z + 0.03], bottom=True))
+    # Front: a skirt, a walkway with railings.
+    out["STAND_FASCIA"].append(block([-half, first - 1.35, -0.2], [half, first - 0.25, -0.05], bottom=True))
+    out["STAND_CONCRETE"].append(block([-half, first - rise - 0.25, z0 - 0.1], [half, first - rise, -0.1], bottom=True))
+    out["DARK_STEEL"].append(quads([[[-half, -2, -1.4], [half, -2, -1.4], [half, first - 0.6, -1.4], [-half, first - 0.6, -1.4]]], [[[0, 1], [length / 2, 1], [length / 2, 0], [0, 0]]]))
+    for y in (first - 0.05, first + 0.25, first + 0.55):
+        rail(y, -0.15)
+    for x in np.linspace(-half + 0.05, half - 0.05, max(2, round(length / 3)) + 1):
+        out["STAND_STEEL"].append(block([x - 0.03, first - rise, -0.18], [x + 0.03, first + 0.6, -0.12]))
+    for x in aisles:            # hand rails up the stairs
+        for r in range(1, rows - 1, 4):
+            y, z = first + r * rise, z0 - r * pitch
+            e = min(r + 2.6, rows - 1)
+            out["STAND_STEEL"].append(beam([x, y + 0.95, z - 0.2], [x, first + e * rise + 0.95, z0 - e * pitch - 0.2], 0.06, sides=3))
+            out["STAND_STEEL"].append(beam([x, y, z - 0.2], [x, y + 0.95, z - 0.2], 0.05, sides=3))
+    # Underneath: rakers on columns, open to the sides; behind: a facade with stair halls.
+    for x in np.linspace(-half + 0.3, half - 0.3, max(2, round(length / 10)) + 1):
+        low = np.array([[x, first - rise - 1.1, z0], [x, first - rise, z0], [x, top - rise, back], [x, top - rise - 1.4, back]])
+        out["STAND_STEEL"].append(quads([low, low[::-1]], [np.c_[low[:, 2] / 4, low[:, 1] / 4], np.c_[low[::-1, 2] / 4, low[::-1, 1] / 4]]))
+        for t in (0.12, 0.55, 0.97):
+            z = z0 + (back - z0) * t
+            out["STAND_CONCRETE"].append(block([x - 0.25, -3, z - 0.25], [x + 0.25, first + (top - first) * t - 1.0, z + 0.25]))
+    wall_top = top + (3.4 if roof else 1.2)
+    base = 3.2 if top > 7 else 0.0
+    rear = [[half, base, back - 0.4], [-half, base, back - 0.4], [-half, wall_top, back - 0.4], [half, wall_top, back - 0.4]]
+    v = (wall_top - base) / 8
+    out["STAND_BACK"].append(quads([rear], [[[0, v], [length / 8, v], [length / 8, 0], [0, 0]]]))
+    out["STAND_FASCIA"].append(quads([[[-half, top, back - 0.35], [half, top, back - 0.35], [half, wall_top, back - 0.35], [-half, wall_top, back - 0.35]]], [[[0, .5], [length / 8, .5], [length / 8, 0], [0, 0]]]))
+    if base:
+        out["DARK_STEEL"].append(quads([[[half, -3, back + 1.5], [-half, -3, back + 1.5], [-half, base, back + 1.5], [half, base, back + 1.5]]], [[[0, 1], [length / 2, 1], [length / 2, 0], [0, 0]]]))
+        out["STAND_CONCRETE"].append(block([-half, base - 0.3, back - 2.4], [half, base, back + 1.5], bottom=True))
+        for y in (base + 0.5, base + 1.0):
+            rail(y, back - 2.35)
+    for x, s in ((-half, 1), (half, -1)):        # side sheets, stepped like the seats
+        side = np.array([[x, first - 0.4, z0 + 0.3], [x, first + 1.0, z0 + 0.3], [x, top + 1.1, back], [x, top - 1.6, back]])
+        for order in ([0, 1, 2, 3], [3, 2, 1, 0]):
+            out["STAND_FASCIA"].append(quads([side[order]], [np.c_[side[order][:, 2] / 8, side[order][:, 1] / 8]]))
+    if roof:
+        # A thin curved wing hung from masts behind the last row.
+        reach, low = min(depth * 0.98, 27), top + 5.0
+        t = np.linspace(0, 1, 7)
+        z, y = back - 1.8 + (reach + 1.8) * t, low + 2.4 * np.sin(t * np.pi * 0.62) + 0.2 * t
+        e = half + 0.8
+        for k in range(6):
+            for off, up in ((0.0, False), (0.32, True)):
+                q = np.array([[-e, y[k + 1] + off, z[k + 1]], [e, y[k + 1] + off, z[k + 1]], [e, y[k] + off, z[k]], [-e, y[k] + off, z[k]]])
+                uv = np.array([[0, .4], [length / 4, .4], [length / 4, 0], [0, 0]])
+                out["STAND_ROOF"].append(quads([q if up else q[::-1]], [uv if up else uv[::-1]]))
+        out["STAND_FASCIA"].append(block([-e, y[-1] - 0.25, z[-1] - 0.1], [e, y[-1] + 0.6, z[-1] + 0.12], bottom=True))
+        out["STAND_FASCIA"].append(block([-e, y[0] - 0.1, z[0] - 0.12], [e, y[0] + 0.5, z[0] + 0.1], bottom=True))
+        for x in np.linspace(-half + 0.6, half - 0.6, max(1, round(length / 15)) + 1):
+            tall = low + 7.5
+            out["TRUSS"].append(truss([x, -2, back - 1.3], [x, low, back - 1.3], 0.8))
+            out["STAND_STEEL"].append(beam([x, low - 0.2, back - 1.3], [x, tall, back - 1.9], 0.4))
+            for k in (3, 6):
+                out["STAND_STEEL"].append(beam([x, tall - 0.2, back - 1.9], [x, y[k] + 0.35, z[k] - 0.4], 0.09, sides=3))
+            for k in range(6):
+                out["STAND_STEEL"].append(beam([x, y[k] - 0.22, z[k]], [x, y[k + 1] - 0.22, z[k + 1]], 0.34))
+            out["DARK_STEEL"].append(block([x - 0.35, y[5] - 1.15, z[5] - 0.25], [x + 0.35, y[5] - 0.45, z[5] + 0.25], bottom=True))      # loudspeaker
+    return out
+
+
+# --- pits ---
+def pit_building(bays, bay, depth, floors, roof_reach=6.5):
+    """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""
+    out = {k: [] for k in ("STAND_CONCRETE", "GARAGE_ROOM", "GARAGE_SIGN", "GLASS_CURTAIN", "STAND_ROOF", "STAND_STEEL", "STAND_FASCIA", "STAND_CROWD", "DARK_STEEL", "STAND_BACK", "GARAGE_FLOOR")}
+    half, door = bays * bay / 2, 3.5
+    group = max(1, round(bays / 10))
+    for i in range(bays):
+        a, b = -half + i * bay, -half + (i + 1) * bay
+        team = min(9, i // group)
+        out["STAND_FASCIA"].append(block([a - 0.22, -1, -0.2], [a + 0.22, 4.5, 0.5]))
+        c = team % 4 / 4
+        out["GARAGE_ROOM"].append(quads([[[b, 0, 9], [a, 0, 9], [a, door, 9], [b, door, 9]]], [[[c, 1], [c + .25, 1], [c + .25, 0], [c, 0]]]))
+        for x, turn in ((a + 0.02, 1), (b - 0.02, -1)):
+            if (i % group == 0 and turn == 1) or (i % group == group - 1 and turn == -1):
+                side = np.array([[x, 0, 9], [x, 0, 0], [x, door, 0], [x, door, 9]])
+                uv = np.array([[c, 1], [c + .25, 1], [c + .25, 0], [c, 0]])
+                out["GARAGE_ROOM"].append(quads([side if turn == 1 else side[::-1]], [uv if turn == 1 else uv[::-1]]))
+        out["GARAGE_FLOOR"].append(quads([[[a, 0.03, 0], [a, 0.03, 9], [b, 0.03, 9], [b, 0.03, 0]]], [[[0, 0], [0, 2], [2, 2], [2, 0]]]))
+        out["DARK_STEEL"].append(quads([[[a, door, 9], [a, door, 0], [b, door, 0], [b, door, 9]]], [[[0, 0], [0, 2], [bay / 4, 2], [bay / 4, 0]]]))
+        u, v = team % 2 / 2, team // 2 / 5
+        out["GARAGE_SIGN"].append(quads([[[b, door, -0.24], [a, door, -0.24], [a, door + 0.875, -0.24], [b, door + 0.875, -0.24]]], [[[u, v + .2], [u + .5, v + .2], [u + .5, v], [u, v]]]))
+    out["STAND_FASCIA"].append(block([half - 0.22, -1, -0.2], [half + 0.22, 4.5, 0.5]))
+    out["DARK_STEEL"].append(block([-half, door, -0.22], [half, door + 0.9, 0.4], bottom=True))
+    rear = lambda y0, y1, z: out["STAND_BACK"].append(quads([[[-half, y0, z], [half, y0, z], [half, y1, z], [-half, y1, z]]], [[[0, (y1 - y0) / 8], [half / 4, (y1 - y0) / 8], [half / 4, 0], [0, 0]]]))
+    ends = lambda y0, y1, p, q, name, tile: out[name].append(quads([[[-half, y0, p], [-half, y0, q], [-half, y1, q], [-half, y1, p]], [[half, y0, q], [half, y0, p], [half, y1, p], [half, y1, q]]],
+                                                                  [[[0, 1], [(q - p) / tile, 1], [(q - p) / tile, 0], [0, 0]]] * 2))
+    ends(-1, 4.5, 0, depth, "STAND_BACK", 8)
+    y = 4.5
+    for f in range(floors):
+        # The slab sticks out as a white band; the glass above leans forward on the first floor and stands back on the terrace.
+        reach = -2.2 if f == 0 else -0.6
+        out["STAND_FASCIA"].append(block([-half - 0.6, y - 0.1, reach], [half + 0.6, y + 0.55, depth + 0.4], bottom=True))
+        low, high = (-0.4, -1.7) if f == 0 else (3.2, 3.2)
+        front = [[half, y + 0.55, low], [-half, y + 0.55, low], [-half, y + 4.0, high], [half, y + 4.0, high]]
+        out["GLASS_CURTAIN"].append(quads([front], [[[0, 1], [half / 3, 1], [half / 3, 0], [0, 0]]]))
+        ends(y + 0.55, y + 4.0, low, depth, "GLASS_CURTAIN", 6)
+        rear(y + 0.55, y + 4.0, depth)
+        if f == 0:
+            for x in np.arange(-half, half + 0.1, bay):
+                fin = np.array([[x, y + 0.55, -0.4], [x, y + 4.0, -1.7], [x, y + 4.0, -2.3], [x, y + 0.55, -1.6]])
+                out["STAND_FASCIA"].append(quads([fin, fin[::-1]], [np.c_[fin[:, 2] / 8, fin[:, 1] / 8], np.c_[fin[::-1, 2] / 8, fin[::-1, 1] / 8]]))
+        else:
+            for h in (0.95, 1.25, 1.55):
+                out["STAND_STEEL"].append(block([-half, y + h, reach + 0.1], [half, y + h + 0.05, reach + 0.16], bottom=True))
+            for x in np.arange(-half, half + 0.1, 3.5):
+                out["STAND_STEEL"].append(block([x - 0.03, y + 0.5, reach + 0.1], [x + 0.03, y + 1.6, reach + 0.16]))
+            for k, z in enumerate((0.6, 1.7)):          # guests on the terrace
+                for a in np.arange(-half + 4 + k * 5, half - 8, 17):
+                    w, v = 9.0, k / 4
+                    out["STAND_CROWD"].append(quads([[[a + w, y + 0.5, z], [a, y + 0.5, z], [a, y + 1.75, z], [a + w, y + 1.75, z]]], [[[0, v + 0.2], [w / 16, v + 0.2], [w / 16, v + 0.004], [0, v + 0.004]]]))
+        y += 4.0
+    # Wing roof.
+    t = np.linspace(0, 1, 7)
+    z, r = -roof_reach + (depth + roof_reach + 1.2) * t, y + 0.3 + 1.9 * np.sin((1 - t) * np.pi * 0.55)
+    e = half + 1.6
+    for k in range(6):
+        for off, up in ((0.0, False), (0.45, True)):
+            q = np.array([[-e, r[k] + off, z[k]], [-e, r[k + 1] + off, z[k + 1]], [e, r[k + 1] + off, z[k + 1]], [e, r[k] + off, z[k]]])
+            uv = np.array([[0, 0], [0, .8], [half / 2, .8], [half / 2, 0]])
+            out["STAND_ROOF"].append(quads([q if up else q[::-1]], [uv if up else uv[::-1]]))
+        for x, turn in ((-e, False), (e, True)):
+            q = np.array([[x, r[k], z[k]], [x, r[k + 1], z[k + 1]], [x, r[k + 1] + .45, z[k + 1]], [x, r[k] + .45, z[k]]])
+            out["STAND_FASCIA"].append(quads([q[::-1] if turn else q], [np.zeros((4, 2)) + 0.3]))
+    out["STAND_FASCIA"].append(block([-e, r[0] - 0.15, z[0] - 0.12], [e, r[0] + 0.55, z[0] + 0.1], bottom=True))
+    for x in np.arange(-half + bay, half - 1, bay * 2):
+        out["STAND_STEEL"].append(beam([x, y - 4.0 * (floors - 1) + 0.5, -0.4], [x, r[1] - 0.1, z[1]], 0.26))
+    return out, y + 2.4
+
+
+def control_tower(floors=6, wide=13.0, deep=13.0):
+    """Race control at the end of the pits: a glass shaft with white bands and a wider top floor."""
+    out = {"GLASS_CURTAIN": [], "STAND_FASCIA": [], "STAND_ROOF": [], "TRUSS": [], "DARK_STEEL": []}
+    for f in range(floors):
+        grow = 1.5 if f == floors - 1 else 0.0
+        a, b, y = wide / 2 + grow, deep / 2 + grow, f * 4.0
+        c = 2.2
+        ring = np.array([[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]])
+        for i in range(8):
+            p, q = ring[i], ring[(i + 1) % 8]
+            long = np.hypot(*(q - p)) / 6
+            for name, y0, y1, out_by, uv in (("GLASS_CURTAIN", y + 0.6, y + 4.0, 0, [[long, 1], [0, 1], [0, 0], [long, 0]]), ("STAND_FASCIA", y - 0.1, y + 0.65, 0.25, [[long, .3], [0, .3], [0, .2], [long, .2]])):
+                k = 1 + out_by / a
+                out[name].append(quads([[[p[0] * k, y0, p[1] * k], [p[0] * k, y1, p[1] * k], [q[0] * k, y1, q[1] * k], [q[0] * k, y0, q[1] * k]]], [[uv[0], uv[3], uv[2], uv[1]]]))
+    y = floors * 4.0
+    out["STAND_ROOF"].append(block([-wide / 2 - 2, y, -deep / 2 - 2], [wide / 2 + 2, y + 0.6, deep / 2 + 2], bottom=True))
+    out["TRUSS"].append(truss([0, y, 0], [0, y + 9, 0], 0.9))
+    out["DARK_STEEL"].append(block([-1.4, y + 6, -0.5], [1.4, y + 7.2, 0.5], bottom=True))
+    return out
+
+
+def perch(colour):
+    """A team's stand at the pit wall: a canopy, a row of screens and stools. The lane lies towards +z."""
+    out = {"DARK_STEEL": [block([-3.0, 2.75, -0.5], [3.0, 2.95, 1.5], bottom=True), block([-2.9, 0, -0.3], [2.9, 1.05, 0.25])], "STAND_FASCIA": [block([-3.0, 2.95, -0.55], [3.0, 3.3, 1.55])], "GARAGE_SIGN": [], "LED_PANEL": []}
+    for x in (-2.8, 2.8):
+        out["DARK_STEEL"].append(block([x - 0.06, 0, -0.2], [x + 0.06, 2.8, -0.08]))
+    out["LED_PANEL"].append(quads([[[-2.6, 1.55, 0.02], [2.6, 1.55, 0.02], [2.6, 2.35, -0.1], [-2.6, 2.35, -0.1]]], [[[0, 1], [6, 1], [6, 0], [0, 0]]]))
+    u, v = colour % 2 / 2, colour // 2 / 5
+    for z, turn in ((1.56, False), (-0.56, True)):
+        q = np.array([[-3.0, 2.95, z], [3.0, 2.95, z], [3.0, 3.6, z], [-3.0, 3.6, z]])
+        uv = np.array([[u, v + .2], [u + .5, v + .2], [u + .5, v], [u, v]])
+        out["GARAGE_SIGN"].append(quads([q if not turn else q[[1, 0, 3, 2]]], [uv]))
+    for x in (-2.1, -0.7, 0.7, 2.1):
+        out["DARK_STEEL"].append(block([x - 0.22, 0, 0.85], [x + 0.22, 0.75, 1.25]))
+    return out

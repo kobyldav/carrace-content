@@ -381,3 +381,186 @@ def arch(reach=26.0, high=19.0, thick=1.1, turns=28):
                   [at(d, w), at(c, w), at(b, w), at(a, w)], [at(a, -w), at(b, -w), at(c, -w), at(d, -w)]):
             out.append(quads([q], [[[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]]]))
     return out
+
+
+def palm(rng, high=8.0, scale=1.0):
+    """A date palm: a slightly bent trunk and a crown of hanging leaves."""
+    out = {"PALM_TRUNK": [], "PALM_LEAF": []}
+    lean, turn = rng.uniform(0.2, 0.9), rng.uniform(0, 2 * np.pi)
+    t = np.linspace(0, 1, 4)
+    middle = np.c_[np.cos(turn) * lean * t ** 2, t * high, np.sin(turn) * lean * t ** 2]
+    round_ = np.linspace(0, 2 * np.pi, 6)[::-1]
+    wide = np.interp(t, [0, 0.15, 1], [0.32, 0.22, 0.17])
+    ring = middle[:, None] + np.stack([np.cos(round_)[None] * wide[:, None], np.zeros((4, 6)), np.sin(round_)[None] * wide[:, None]], -1)
+    trunk = [[ring[i, k], ring[i, k + 1], ring[i + 1, k + 1], ring[i + 1, k]] for i in range(3) for k in range(5)]
+    out["PALM_TRUNK"].append(quads(trunk, [[[k / 5, i + 1], [k / 5 + 0.2, i + 1], [k / 5 + 0.2, i], [k / 5, i]] for i in range(3) for k in range(5)]))
+    top = middle[-1]
+    leaves, uv = [], []
+    for k in range(13):
+        way = k * 2.399 + rng.uniform(-0.2, 0.2)
+        start = rng.uniform(0.15, 1.15)
+        reach = rng.uniform(2.6, 3.3)
+        s = np.linspace(0, 1, 4)
+        out_, up = reach * (s - 0.18 * s ** 2), reach * (np.sin(start) * s - 0.95 * s ** 2)
+        d, side = np.array([np.cos(way), 0, np.sin(way)]), np.array([-np.sin(way), 0, np.cos(way)])
+        spine = top + d * out_[:, None] + np.array([0, 1.0, 0]) * up[:, None]
+        for i in range(3):
+            leaves.append([spine[i] - side * 0.62, spine[i] + side * 0.62, spine[i + 1] + side * 0.62, spine[i + 1] - side * 0.62])
+            uv.append([[0, 1 - i / 3], [1, 1 - i / 3], [1, 1 - (i + 1) / 3], [0, 1 - (i + 1) / 3]])
+    crown = quads(leaves, uv)
+    crown["vertices"][:, 3:6] = [0, 1, 0]
+    out["PALM_LEAF"].append(crown)
+    for parts in out.values():
+        for p in parts:
+            p["vertices"][:, :3] *= scale
+    return out
+
+
+def palm_leaf(colour=(74, 92, 48), seed=41):
+    """One feathered leaf, stem at the bottom."""
+    image = Image.new("RGBA", (128, 256), (0, 0, 0, 0))
+    pen, rng = ImageDraw.Draw(image), np.random.default_rng(seed)
+    for y in range(250, 2, -4):
+        t = y / 256
+        reach = 60 * np.sin(np.pi * np.clip(1.08 - t, 0.02, 1)) ** 0.6
+        for side in (-1, 1):
+            tone = rng.uniform(0.75, 1.2)
+            pen.line([64, y, 64 + side * reach, y - 26 + rng.uniform(-3, 3)], fill=tuple(int(c * tone) for c in colour) + (255,), width=3)
+    pen.line([64, 255, 64, 4], fill=(120, 116, 70, 255), width=4)
+    return image
+
+
+def palm_trunk(seed=42):
+    y = np.mgrid[:64, :64][0]
+    tone = 0.8 + 0.25 * (y % 16 / 16)
+    return shade(Image.fromarray(np.uint8(np.array([112, 92, 68])[None, None] * tone[..., None])), seed, 0.12)
+
+
+def tents(length, depth, low, bay=30.0):
+    """A row of peaked fabric roofs over a stand; same frame as stand()."""
+    out = {"TENT": [], "STAND_STEEL": []}
+    count = max(1, round(length / bay))
+    wide = length / count
+    for k in range(count):
+        a, b = -length / 2 + k * wide, -length / 2 + (k + 1) * wide
+        x = (a + b) / 2
+        front, back = 1.0, -depth - 1.0
+        peak = np.array([x, low + 7.5, (front + back) / 2])
+        n = 6
+        edge = [(a + (b - a) * i / n, front) for i in range(n)] + [(b, front + (back - front) * i / n) for i in range(n)]
+        edge += [(b + (a - b) * i / n, back) for i in range(n)] + [(a, back + (front - back) * i / n) for i in range(n)]
+        rim = np.array([[p, low - 0.9 * np.sin(np.pi * (i % n) / n) * -1.0, q] for i, (p, q) in enumerate(edge)])
+        rings = [rim]
+        for t, h in ((0.45, 0.16), (0.8, 0.5)):
+            ring = rim + (peak - rim) * t
+            ring[:, 1] = rim[:, 1] + (peak[1] - rim[:, 1]) * h
+            rings.append(ring)
+        rings.append(np.repeat(peak[None], len(rim), 0))
+        shape, uv = [], []
+        for i in range(len(rim)):
+            j = (i + 1) % len(rim)
+            for r in range(3):
+                shape.append([rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i]])
+                uv.append([[i / 6, r / 3], [i / 6 + 1 / 6, r / 3], [i / 6 + 1 / 6, r / 3 + 1 / 3], [i / 6, r / 3 + 1 / 3]])
+        out["TENT"].append(quads(shape, uv))
+        for px, pz in ((a, front), (a, back), (b, front), (b, back)):
+            out["STAND_STEEL"].append(block([px - 0.15, -3, pz - 0.15], [px + 0.15, low, pz + 0.15]))
+        out["STAND_STEEL"].append(block([x - 0.12, low + 1.5, peak[2] - 0.12], [x + 0.12, low + 8.6, peak[2] + 0.12]))
+    return out
+
+
+def round_tower(radius=11.0, floors=8, turns=20, storey=4.0, brim=5.0):
+    """A round viewing tower: glass drums under wide fabric rims."""
+    out = {"GLASS_FRONT": [], "STAND_ROOF": [], "STAND_CONCRETE": []}
+    t = np.linspace(0, 2 * np.pi, turns + 1)[::-1]
+    ring = lambda r, y: np.c_[np.cos(t) * r, np.full(len(t), y), np.sin(t) * r]
+    def band(kind, a, b, tall):
+        out[kind].append(quads([[a[i], a[i + 1], b[i + 1], b[i]] for i in range(turns)], [[[i / 2, tall], [i / 2 + 0.5, tall], [i / 2 + 0.5, 0], [i / 2, 0]] for i in range(turns)]))
+    y = 0.0
+    band("STAND_CONCRETE", ring(radius + 2, -3), ring(radius + 2, 5), 2)
+    band("STAND_CONCRETE", ring(radius + 2, 5), ring(0.1, 5), 2)
+    for f in range(floors):
+        y = 5 + f * storey
+        band("GLASS_FRONT", ring(radius, y), ring(radius, y + storey), 1)
+        if f % 2 == 1 or f == floors - 1:
+            edge = radius + brim * (1.25 if f == floors - 1 else 0.8)
+            band("STAND_ROOF", ring(edge, y + storey - 0.9), ring(radius * 0.7, y + storey + 1.3), 2)
+            band("STAND_ROOF", ring(radius, y + storey - 0.7), ring(edge, y + storey - 0.95), 1)
+    band("STAND_ROOF", ring(radius * 0.7, y + storey + 1.3), ring(0.1, y + storey + 6), 2)
+    return out
+
+
+def big_wheel(radius=23.0, cabins=30):
+    """A Ferris wheel in the x-y plane, standing on y = 0."""
+    out = {"STAND_STEEL": [], "STAND_ROOF": [], "WHEEL_CABIN": []}
+    axle = radius + 4.5
+    t = np.linspace(0, 2 * np.pi, cabins + 1)
+    at = lambda r, a, z: np.array([np.cos(a) * r, axle + np.sin(a) * r, z])
+    flat = [[0, 0], [1, 0], [1, 0.2], [0, 0.2]]
+    for z in (-1.3, 1.3):
+        for r in (radius, radius * 0.86):
+            shape = [[at(r - 0.2, t[i], z), at(r - 0.2, t[i + 1], z), at(r + 0.2, t[i + 1], z), at(r + 0.2, t[i], z)] for i in range(cabins)]
+            out["STAND_ROOF"].append(quads(shape + [q[::-1] for q in shape], [flat] * (2 * cabins)))
+        spokes = []
+        for i in range(0, cabins, 2):
+            side = np.array([-np.sin(t[i]), np.cos(t[i]), 0]) * 0.1
+            a, b = at(0.4, t[i], z * 0.5), at(radius, t[i], z)
+            spokes += [[a - side, b - side, b + side, a + side], [a + side, b + side, b - side, a - side]]
+        out["STAND_ROOF"].append(quads(spokes, [flat] * len(spokes)))
+        for x in (-radius * 0.5, radius * 0.5):
+            foot, top = np.array([x, -2, z * 3.2]), np.array([0, axle, z * 1.3])
+            for w in (np.array([0.45, 0, 0]), np.array([0, 0, 0.45])):
+                leg = [foot - w, foot + w, top + w, top - w]
+                out["STAND_STEEL"].append(quads([leg, leg[::-1]], [flat, flat]))
+    for i in range(cabins):
+        x, y, _ = at(radius, t[i], 0)
+        out["WHEEL_CABIN"].append(block([x - 0.8, y - 2.0, -0.8], [x + 0.8, y - 0.2, 0.8], bottom=True))
+    return out
+
+
+def yacht(length=18.0):
+    """A motor yacht along x, floating on y = 0."""
+    out = {"STAND_ROOF": [], "GLASS_FRONT": []}
+    wide, l = length * 0.13, length / 2
+    deck = [[-l, wide], [l * 0.35, wide], [l, 0], [l * 0.35, -wide], [-l, -wide]]
+    keel = [[-l, wide * 0.8], [l * 0.3, wide * 0.8], [l * 0.82, 0], [l * 0.3, -wide * 0.8], [-l, -wide * 0.8]]
+    top = lambda p, y: [p[0], y, p[1]]
+    high = [1.7, 1.8, 2.3, 1.8, 1.7]
+    side = [[top(keel[i], -0.5), top(keel[(i + 1) % 5], -0.5), top(deck[(i + 1) % 5], high[(i + 1) % 5]), top(deck[i], high[i])] for i in range(5)]
+    side += [[top(deck[0], 1.65), top(deck[1], 1.7), top(deck[3], 1.7), top(deck[4], 1.65)], [top(deck[1], 1.7), top(deck[2], 2.1), top(deck[2], 2.1), top(deck[3], 1.7)]]
+    out["STAND_ROOF"].append(quads(side, [[[0, 1], [2, 1], [2, 0], [0, 0]]] * len(side)))
+    out["GLASS_FRONT"].append(block([-l * 0.6, 1.7, -wide * 0.7], [l * 0.3, 3.6, wide * 0.7], 6.0))
+    out["STAND_ROOF"].append(block([-l * 0.75, 3.6, -wide * 0.8], [l * 0.36, 3.85, wide * 0.8], bottom=True))
+    if length > 16:
+        out["GLASS_FRONT"].append(block([-l * 0.4, 3.85, -wide * 0.5], [l * 0.08, 5.3, wide * 0.5], 6.0))
+        out["STAND_ROOF"].append(block([-l * 0.5, 5.3, -wide * 0.6], [l * 0.12, 5.5, wide * 0.6], bottom=True))
+    return out
+
+
+def lattice(seed=51):
+    """Steel diamonds with glass in some of them, for a roof that lets the sky through."""
+    image = np.zeros((256, 256, 4), np.uint8)
+    y, x = np.mgrid[:256, :256]
+    a, b = (x + y) % 256 // 64, (x - y) % 256 // 64
+    pick = np.random.default_rng(seed).random((4, 4))
+    glass = pick[a, b] > 0.35
+    image[..., :3] = np.where(glass[..., None], (118, 148, 172), (210, 214, 218))
+    image[..., 3] = np.where(glass, 255, 0)
+    frame = ((x + y) % 64 < 7) | ((x - y) % 64 < 7)
+    image[frame] = 224, 227, 230, 255
+    return Image.fromarray(image)
+
+
+def grid_shell(length, depth, high, low=9.0, wave=0.12):
+    """A long curved shell over buildings, x along it."""
+    n, m = 32, 12
+    u, v = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, m + 1)
+    uu, vv = np.meshgrid(u, v, indexing="ij")
+    x = uu * length / 2
+    z = vv * depth / 2 * np.sqrt(1 - 0.75 * uu ** 2)
+    y = low + (high - low) * (1 - np.abs(uu) ** 2.6) ** 0.5 * (1 - 0.92 * np.abs(vv) ** 2.4) * (1 + wave * np.sin(uu * 7))
+    p = np.stack([x, y, z], -1)
+    shape = np.stack([p[:-1, :-1], p[1:, :-1], p[1:, 1:], p[:-1, 1:]], 2).reshape(-1, 4, 3)
+    uv = np.stack([uu * length / 32, vv * depth / 32], -1)
+    uv = np.stack([uv[:-1, :-1], uv[1:, :-1], uv[1:, 1:], uv[:-1, 1:]], 2).reshape(-1, 4, 2)
+    return {"GRID_SHELL": [quads(shape, uv)]}

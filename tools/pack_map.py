@@ -88,7 +88,11 @@ def main():
     for name, zoom, step, size in (("ground", 15, 10.0, near + 200), ("far", 12, 60.0, spec.get("far", 9000))):
         axis = np.arange(-size, size + 1, step)
         grid = np.stack(np.meshgrid(axis + reach.x, axis + reach.y, indexing="ij"), -1)
-        out[name] = {"low": [reach.x - size, reach.y - size], "step": step, "heights": np.round(heights(dem[(code, zoom)], frame, grid, zoom, limits), 1).tolist()}
+        high = heights(dem[(code, zoom)], frame, grid, zoom, limits)
+        if name == "ground" and "blur" in spec:      # flat land: the height data is mostly noise
+            low, blur = spec["blur"]
+            high = np.maximum(gaussian_filter(np.maximum(high, low), blur), low)
+        out[name] = {"low": [reach.x - size, reach.y - size], "step": step, "heights": np.round(high, 1 if step > 20 else 2).tolist()}
     target = Path(__file__).resolve().parent.parent / "maps" / f"{key}.json.gz"
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(gzip.compress(json.dumps(out, separators=(",", ":")).encode(), 9, mtime=0))

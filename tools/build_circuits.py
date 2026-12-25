@@ -624,6 +624,11 @@ class Circuit:
         """Fields of track.json that a subclass changes."""
         return {}
 
+    glow = {}
+
+    def finish(self, name, image):
+        return image
+
     def line(self):
         return np.c_[self.path[:, 0], self.heights, self.path[:, 1]]
 
@@ -652,12 +657,15 @@ class Circuit:
             label = self.spec.get("labels", {}).get(name, name)
             if name in paint:
                 image = paint[name](image)
+            image = self.finish(name, image)
             material = {"name": label, "doubleSided": name != "TREES", "pbrMetallicRoughness": {
                 "baseColorTexture": writer.texture(image, 86), "metallicFactor": 0.0, "roughnessFactor": 0.2 if name == "SEA" else rough}}
             if alpha:
                 material["alphaMode"] = alpha
                 if alpha == "MASK":
                     material["alphaCutoff"] = 0.4
+            if name in self.glow:
+                material.update(emissiveTexture=dict(material["pbrMetallicRoughness"]["baseColorTexture"]), emissiveFactor=[self.glow[name]] * 3)
             writer.doc["materials"].append(material)
             for key, piece in cells(merge(parts), min(cell, 6000)):
                 writer.mesh(f"{label}_{key}", piece, len(writer.doc["materials"]) - 1)

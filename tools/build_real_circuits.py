@@ -17,12 +17,15 @@ import numpy as np
 import shapely
 import triangle
 from PIL import Image
+from scipy import sparse
 from scipy.ndimage import gaussian_filter1d, map_coordinates
+from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 import scenery as sc
+import venue as vn
 from build_circuits import KIT, STEP, Circuit, centred, levelled, lines_of, load_kit, one_sided, runs, sheet, smoothstep, upright, variants
 from build_rowan_park import RIDE, merge
 from glb_car import coarse, fit_budget
@@ -65,6 +68,9 @@ class RealLand:
         for pond, level in c.ponds:
             wet = shapely.distance(pond, shapely.points(p))
             out = np.where(wet < 12, np.minimum(out, level - 1.2 + 1.4 * smoothstep(0, 12, wet)) * smoothstep(12, 6, wet) + out * (1 - smoothstep(12, 6, wet)), out)
+        if c.deck.any():
+            under = shapely.contains(c.bridge.buffer(-0.4), shapely.points(p))
+            out = np.where(under, np.minimum(out, c.heights[c.deck].min() - 1.7), out)
         return out
 
 
@@ -78,6 +84,7 @@ class RealCircuit(Circuit):
         self.half = spec["width"] / 2
         self.visual, self.solid, self.slots, self.own = {}, {}, {}, self.materials()
         self.find_lap()
+        self.own["LED_SCREEN"] = (vn.video(self.path, spec["name"]), None, 0.5, 400)
         self.shape_ground()
 
     # --- the lap ---
@@ -109,7 +116,8 @@ class RealCircuit(Circuit):
                 break
             path += (gaussian_filter1d(path, 5, axis=0, mode="wrap") - path) * np.clip(sharp * 2, 0, 1)[:, None]
         a, b = self.spec["pit_straight"]
-        ease = smoothstep(a - 90, a, path[:, 0]) * smoothstep(b + 90, b, path[:, 0]) * (np.abs(path[:, 1]) < 12)
+        reach = self.spec.get("pit_ease", 90)
+        ease = smoothstep(a - reach, a, path[:, 0]) * smoothstep(b + 90, b, path[:, 0]) * (np.abs(path[:, 1]) < 12)
         path[:, 1] *= 1 - ease
         path = even(path, STEP)
         first = np.argmin(np.hypot(path[:, 0] - self.spec["start"] + 6, path[:, 1]))
@@ -137,6 +145,22 @@ class RealCircuit(Circuit):
             at = np.arange(n) * STEP
             self.heights += change * smoothstep(m0, (m0 + m1) / 2, at) * smoothstep(m1, (m0 + m1) / 2, at)
         self.length = n * STEP
+        self.deck = np.zeros(n, bool)
+        if cross := self.spec.get("crossing"):
+            self.find_crossing(cross)
+
+    def find_crossing(self, cross):
+        """Where the lap crosses itself: lift one road, lower the other, and cut the bridge out of the ground."""
+        a, b = (self.span(cross[k] - 120, cross[k] + 120) for k in ("over", "under"))
+        apart = np.hypot(*(self.path[a][:, None] - self.path[b][None]).transpose(2, 0, 1))
+        i, j = np.unravel_index(apart.argmin(), apart.shape)
+        i, j, n = a[i], b[j], len(self.path)
+        missing = cross.get("clear", 7.2) - (self.heights[i] - self.heights[j])
+        away = lambda k: np.abs((np.arange(n) - k + n // 2) % n - n // 2) * STEP
+        for k, share in ((i, missing * 0.45), (j, -missing * 0.55)):
+            self.heights += share * smoothstep(cross.get("ease", 170), 25, away(k))
+        self.deck = away(i) <= cross["span"] / 2
+        self.over = (i * STEP + cross["span"] / 2, i * STEP - cross["span"] / 2)
 
     def at(self, metre):
         return int(round(metre / STEP)) % len(self.path)
@@ -166,7 +190,13 @@ class RealCircuit(Circuit):
     # --- what lies where ---
     def shape_ground(self):
         spec, half, n = self.spec, self.half, len(self.path)
-        self.road = whole(self.strip(0, self.length, 1, -half, half)).buffer(0.01).buffer(-0.01)
+        lap = self.over if self.deck.any() else (0, self.length)      # the lap as far as it lies on the ground
+        self.road = whole(self.strip(*lap, 1, -half, half)).buffer(0.01).buffer(-0.01)
+        self.bridge = self.gap = self.tower = Polygon()
+        if self.deck.any():
+            a, b = self.over
+            self.bridge = whole(self.strip(b, a, 1, -half - 1.2, half + 1.2))
+            self.gap = unary_union([self.strip(m - 3, m + 3, 1, -half - 0.6, half + 0.6) for m in (a, b)])
         garage = spec["garages"]
         self.side = side = garage.get("side", 1)
         self.front = garage["front"]
@@ -176,6 +206,8 @@ class RealCircuit(Circuit):
         self.lane_z, self.box_z = garage["lane"], self.front - 3.4
         # The pit lane follows the map and runs straight past the garages.
         lane = np.array(self.map["pit"])
+        if fix := spec.get("pit_fix"):
+            lane = fix(lane)
         lane = np.array(LineString(lane).segmentize(3).coords)
         near = smoothstep(self.pit_x - width / 2 - 70, self.pit_x - width / 2 - 20, lane[:, 0]) * smoothstep(self.pit_x + width / 2 + 70, self.pit_x + width / 2 + 20, lane[:, 0]) * (np.abs(lane[:, 1]) < 45)
         lane[:, 1] = lane[:, 1] * (1 - near) + side * self.lane_z * near
@@ -190,8 +222,9 @@ class RealCircuit(Circuit):
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + 40) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         offsets = np.linspace(-half, half, 5)
-        self.near_points = np.vstack([self.path + self.right * o for o in offsets] + [self.lane])
-        self.near_heights = np.r_[np.tile(self.heights, 5), self.lane_height]
+        self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
+        self.near_heights = np.r_[np.tile(self.heights[~self.deck], 5), self.lane_height]
+        self.road_points = 5 * (~self.deck).sum()
         self.near_tree = cKDTree(self.near_points)
         self.tree = tree
         a, b = spec["pit_straight"]
@@ -200,6 +233,8 @@ class RealCircuit(Circuit):
         self.ponds = []
         for kind, ring in self.map["water"]:
             shape = Polygon(ring[0]).buffer(0)
+            if kind == "ocean" and spec["sea"] is not None:
+                self.ponds += [(g, spec["sea"] - self.base) for g in lines_of(shape.difference(self.road.buffer(half + 6))) if g.area > 100]
             if kind in ("water", "pond", "lake", "reservoir", "basin") and shape.area > 150 and self.road.distance(shape) > 6:
                 self.ponds.append((shape, float(np.percentile(self.land.natural(np.array(shape.exterior.coords)), 20))))
 
@@ -217,6 +252,9 @@ class RealCircuit(Circuit):
         for i in range(n):
             if self.pit.distance(Point(self.path[i] + self.right[i] * side * (half + 0.8))) < 0.6:
                 self.kerbs[side][i] = False
+        if self.deck.any():
+            for s in (-1, 1):
+                self.kerbs[s][self.span(self.over[1] - 12, self.over[0] + 12)] = False
 
         keep = self.road.union(self.pit.buffer(1.0)).union(self.garages.buffer(2))
         paint = [self.zone(*z[:4], **z[4]) for z in spec.get("paint", [])]
@@ -232,8 +270,7 @@ class RealCircuit(Circuit):
             verge[where][self.span(m0, m1)] = wide
         for s in (-1, 1):
             verge[s] = gaussian_filter1d(verge[s], 2, mode="wrap")
-        whole_lap = np.arange(n + 1) % n
-        free = unary_union([self.road] + [self.strip(0, self.length, s, half - 1, half + verge[s][whole_lap]) for s in (-1, 1)])
+        free = unary_union([self.road] + [self.strip(*lap, s, half - 1, half + verge[s][self.span(*lap)]) for s in (-1, 1)])
         free = free.union(self.gravel.buffer(3)).union(self.tarmac.buffer(1.5)).union(self.pit.buffer(2.0))
         wall = spec.get("pit_wall_side", half + 3.0)
         free = free.difference(self.garages.buffer(0.2)).buffer(2.5).buffer(-5).buffer(2.5)
@@ -252,8 +289,8 @@ class RealCircuit(Circuit):
         self.parking = whole(unary_union([p.buffer(0) for p in yard]).difference(clear).intersection(self.outline.buffer(-20))) if yard else Polygon()
         back = side * (self.front + garage["depth"])
         self.paddock = whole(box(self.pit_x - width / 2 - 25, min(back, back + side * reach), self.pit_x + width / 2 + 25, max(back, back + side * reach)).difference(clear))
-        self.streets = whole(unary_union(paved).union(self.parking).union(self.paddock).difference(clear).intersection(self.outline.buffer(-5)).simplify(0.25))
-        self.dirt = whole(unary_union(tracks).difference(clear).difference(self.streets).intersection(self.outline.buffer(-5)).simplify(0.25)) if tracks else Polygon()
+        self.streets = whole(unary_union(paved).union(self.parking).union(self.paddock).difference(clear).difference(self.bridge.buffer(3)).intersection(self.outline.buffer(-5)).simplify(0.25))
+        self.dirt = whole(unary_union(tracks).difference(clear).difference(self.bridge.buffer(3)).difference(self.streets).intersection(self.outline.buffer(-5)).simplify(0.25)) if tracks else Polygon()
         self.streets = unary_union([g for g in lines_of(self.streets) if g.area > 30])
         self.dirt = unary_union([g for g in lines_of(self.dirt) if g.area > 30])
         self.find_stands(clear)
@@ -265,7 +302,7 @@ class RealCircuit(Circuit):
         shapes = [Polygon(r[0], r[1:]).buffer(0) for c, r in self.map["land"] if c in kinds and len(r[0]) > 3]
         if not shapes:
             return Polygon()
-        off = [self.free.buffer(5), self.streets, self.garages.buffer(8)] + [s["shape"].buffer(4) for s in self.stands]
+        off = [self.free.buffer(5), self.bridge.buffer(8), self.streets, self.garages.buffer(8)] + [s["shape"].buffer(4) for s in self.stands]
         return whole(unary_union(shapes).intersection(self.outline).difference(unary_union(off)).simplify(1.0))
 
     def find_stands(self, clear):
@@ -326,19 +363,13 @@ class RealCircuit(Circuit):
                 if len(run) < 3:
                     continue
                 ease = np.minimum(1, np.minimum(np.arange(len(run)), np.arange(len(run))[::-1]) / 2)
-                profile = [(-0.05, 0.004), (0.25, 0.045), (1.05, 0.06), (1.5, -0.03)]
+                profile = [(-0.05, 0.004), (0.25, 0.045), (1.3, 0.06), (1.85, -0.03)]
                 rows = np.stack([self.offset(run, np.full(len(run), side * (half + o)), up * ease + (0.004 if up > 0 else 0)) for o, up in profile], 1)
-                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP * 0.11)[:, None], np.array([0.004, 0.02, 0.042, 0.058])[None]), -1)
+                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.2, 0.7, 1.0])[None]), -1)
                 part = upright(sheet(rows, uv))
-                self.add("KERB", part)
+                self.add("KERB_BLOCKS", part)
                 self.add_solid("curb_kerbs", part)
-        # Rubber on the racing line, darker where the cars brake and turn.
-        offset = self.racing_line()
-        rows = []
-        for shift in (-1.9, -0.7, 0.7, 1.9):
-            rows.append(self.offset(index, (offset + shift)[index], 0.012))
-        uv = np.stack(np.broadcast_arrays((along / 40)[:, None], np.array([0.0, 0.33, 0.67, 1.0])[None]), -1)
-        self.add("RUBBER", upright(sheet(np.stack(rows, 1), uv)))
+        self.build_bands()
         # Pit lane edges, grid, start line and boxes.
         side, y = self.side, lambda x: x * self.grade
         g = self.spec["garages"]
@@ -361,6 +392,28 @@ class RealCircuit(Circuit):
             low, high = sorted((side * (self.box_z - 1.8), side * (self.box_z + 2.6)))
             quad(x - g["bay"] + 0.2, x - g["bay"] + 0.35, low, high, [[[0, 0.2], [0.4, 0.2]], [[0, 0.246], [0.4, 0.246]]])
 
+    def build_bands(self):
+        """Painted lanes on the asphalt run-off, along the edge of the road."""
+        reach = 12.0
+        for side in (-1, 1):
+            wide = np.zeros(len(self.path))
+            for i in range(len(self.path)):
+                p, r = self.path[i], self.right[i] * side
+                if self.tarmac.contains(Point(p + r * (self.half + 2.4))):
+                    d = np.arange(2.0, reach + 0.1, 0.5)
+                    inside = shapely.contains(self.tarmac, shapely.points(p + np.outer(self.half + d, r)))
+                    wide[i] = d[-1] if inside.all() else d[max(np.argmin(inside) - 1, 0)]
+            wide = np.minimum(wide, gaussian_filter1d(wide, 2, mode="wrap") + 1.0)
+            for run in runs(wide > 2.5):
+                if len(run) < 5:
+                    continue
+                share = np.linspace(0, 1, 4)
+                d = 1.85 + (wide[run] - 1.85)[:, None] * share
+                rows = np.stack([self.offset(run, side * (self.half + d[:, k]), 0) for k in range(4)], 1)
+                rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.03
+                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
+                self.add("RUNOFF_BANDS", upright(sheet(rows, uv)))
+
     def line_on(self, points, heights, wide=0.07):
         way = np.gradient(points, axis=0)
         way = np.c_[-way[:, 1], way[:, 0]] / np.maximum(np.hypot(*way.T), 1e-6)[:, None]
@@ -374,17 +427,36 @@ class RealCircuit(Circuit):
         return self.pit_x - g["bays"] * g["bay"] / 2 + g["bay"] * (1 + 2 * np.arange(count)) + (g["bays"] // 2 - count) * g["bay"]
 
     def racing_line(self):
-        """Where the line of least bend lies beside the middle of the road. The game finds its own; this one is only for the rubber."""
-        room = self.half - 1.7
-        offset = np.zeros(len(self.path))
-        for size in (16, 8, 4, 2, 1):
-            for _ in range(500):
-                p = self.path + self.right * offset[:, None]
-                middle = (np.roll(p, size, 0) + np.roll(p, -size, 0)) / 2
-                pull = ((middle - p) * self.right).sum(1)
-                offset = np.clip(offset + 0.45 * pull, -room, room)
-            offset = np.clip(gaussian_filter1d(offset, 2, mode="wrap"), -room, room)
-        return offset
+        """How far right of the middle the racing line runs: wide into a bend, to the inside at the apex and wide again.
+
+        It is the line with the least curvature that keeps 1.9 m from the edges; the game refuses rivals on a line that comes closer.
+        """
+        if not hasattr(self, "_line"):
+            n, room = len(self.path), self.half - self.spec.get("line_room", 1.9)
+            step = sparse.diags([np.ones(n - 1), [1.0]], [1, 1 - n], (n, n))
+            second, first = step - 2 * sparse.eye(n) + step.T, step - sparse.eye(n)
+            across = [sparse.diags(self.right[:, k]) for k in (0, 1)]
+            short = 2e-4       # a little weight on length keeps straights straight
+            offset = held = np.zeros(n)
+            for _ in range(5):
+                # Points lie closer together on the inside of a bend: weigh them so that real curvature counts.
+                line = self.path + self.right * held[:, None]
+                gap = np.hypot(*(np.roll(line, -1, 0) - np.roll(line, 1, 0)).T) / 2 / STEP
+                weight = sparse.diags(np.clip(gap, 0.3, 3) ** -3)
+                square = sum((second @ m).T @ weight @ (second @ m) + short * (first @ m).T @ (first @ m) for m in across)
+                pull = -sum((second @ m).T @ weight @ (second @ self.path[:, k]) + short * (first @ m).T @ (first @ self.path[:, k]) for k, m in enumerate(across))
+                stiff, price = 1e-3, np.zeros(n)
+                solve = splu(sparse.csc_matrix(square + stiff * sparse.eye(n))).solve
+                for _ in range(2500):
+                    offset = solve(pull + stiff * (held - price))
+                    held = np.clip(offset + price, -room, room)
+                    price += offset - held
+            self._line = np.clip(gaussian_filter1d(held, 1.5, mode="wrap"), -room, room)
+        return self._line
+
+    def line(self):
+        p = self.path + self.right * self.racing_line()[:, None]
+        return np.c_[p[:, 0], self.heights, p[:, 1]]
 
     # --- ground ---
     def build_land(self):
@@ -411,7 +483,7 @@ class RealCircuit(Circuit):
         flat, faces = mesh["vertices"], mesh["triangles"]
         height = self.land.height(flat)
         edge = shapely.distance(self.road.boundary, shapely.points(flat)) < 0.06
-        height[edge] = self.near_heights[: 5 * len(self.path)][cKDTree(self.near_points[: 5 * len(self.path)]).query(flat[edge])[1]]
+        height[edge] = self.near_heights[: self.road_points][cKDTree(self.near_points[: self.road_points]).query(flat[edge])[1]]
         slope = [(self.land.height(flat + d) - self.land.height(flat - d)) / 4 for d in ([2.0, 0], [0, 2.0])]
         normal = np.c_[-slope[0], np.ones(len(flat)), -slope[1]]
         normal /= np.linalg.norm(normal, axis=1, keepdims=True)
@@ -421,7 +493,7 @@ class RealCircuit(Circuit):
         pond = unary_union([p for p, _ in self.ponds]) if self.ponds else Polygon()
         layers = [("road", None, None, 1)]
         layers += [("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.3),
-                   ("streets", "ASPHALT_PLAIN", "asphalt_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
+                   ("streets", "ASPHALT_PLAIN", "grass_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
         shapes.update({"fields": self.fields, "woods": self.woods})
         layers += [("fields", "FIELD", "grass_land", 0.1), ("woods", "WOODLAND", "grass_land", 0.2)]
         for name, material, tag, scale in layers:
@@ -505,7 +577,7 @@ class RealCircuit(Circuit):
         uv = (flat - self.land.centre) / (2 * size) + 0.5
         self.add("FAR_LAND", upright(sheet(np.stack([flat[..., 0], height, flat[..., 1]], -1), uv)))
         if spec["sea"] is not None:
-            rows = np.array([[[self.land.centre[0] + x, spec["sea"] - self.base, self.land.centre[1] + z] for z in (-size, size)] for x in (-size, size)])
+            rows = np.array([[[self.land.centre[0] + x, spec["sea"] - 0.7 - self.base, self.land.centre[1] + z] for z in (-size, size)] for x in (-size, size)])
             self.add("SEA", upright(sheet(rows, np.array([[[0, 0], [0, 160]], [[160, 0], [160, 160]]], float))))
 
     def far_picture(self):
@@ -533,21 +605,46 @@ class RealCircuit(Circuit):
         look = s.get("look", {})
         seats = look.get("seats", [(196, 200, 206), (150, 156, 166)])
         return {
-            "STAND_CROWD": (sc.crowd(seats)(), "MASK", 0.95, 300), "STAND_CONCRETE": (sc.concrete((112, 111, 107))(), None, 0.95, 300),
-            "STAND_ROOF": (sc.shade(Image.new("RGB", (128, 128), look.get("roof", (232, 234, 236))), 5, 0.02), None, 0.6, 400),
+            "STAND_CROWD": (vn.crowd(seats)(), "MASK", 0.95, 300), "STAND_CONCRETE": (sc.concrete((112, 111, 107))(), None, 0.95, 300),
+            "STAND_ROOF": (sc.shade(Image.new("RGB", (128, 128), look.get("roof", (112, 115, 120))), 5, 0.02), None, 0.6, 400),
             "STAND_STEEL": (sc.cladding(look.get("steel", (120, 126, 134)))(), None, 0.6, 300),
             "GARAGE_INSIDE": (sc.garage_front()(), None, 0.8, 400), "GLASS_FRONT": (sc.glazing()(), None, 0.25, 400), "GARAGE_NUMBERS": (sc.numbers(32)(), None, 0.6, 400),
             "HOUSE_WALL": (sc.house_wall(look.get("house", (226, 220, 204)))(), None, 0.95, 500), "HOUSE_WALL_B": (sc.house_wall(look.get("house_b", (214, 190, 140)), 14, (70, 84, 70))(), None, 0.95, 500),
             "SHED_WALL": (sc.cladding(look.get("shed", (170, 172, 168)))(), None, 0.8, 500), "ROOF_TILE": (sc.tiles(look.get("tiles", (134, 74, 54)))(), None, 0.95, 500),
             "ROOF_FLAT": (sc.concrete((96, 96, 95), 19)(), None, 0.95, 500), "DEBRIS_FENCE": (sc.mesh_fence(), "BLEND", 0.8, 300),
-            "CANOPY": (sc.canopy(look.get("canopy", (44, 66, 36)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
+            "CANOPY": (sc.canopy(look.get("canopy", (70, 98, 42)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
             "FIELD": (self.field_picture(look.get("field", (112, 104, 56))), None, 1.0, 500), "WOODLAND": (sc.shade(Image.new("RGB", (256, 256), look.get("floor", (58, 62, 38))), 23, 0.16, (1, 4, 14)), None, 1.0, 500),
             "DIRT": (sc.shade(Image.new("RGB", (256, 256), look.get("dirt", (96, 84, 64))), 24, 0.1, (1, 5)), None, 1.0, 400),
-            "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (76, 77, 80))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
+            "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
             "PAINTED_RUNOFF": (self.painted(look.get("paint", ((120, 26, 24), (150, 150, 147)))), None, 0.9, 300),
-            "ASPHALT": (sc.asphalt(look.get("asphalt", (62, 63, 65)))(), None, 0.95, 200),
-            "RUBBER": (self.rubber(), "BLEND", 0.9, 250), "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (44, 78, 88))), 26, 0.12, (2, 7)), None, 0.15, 6000),
+            # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
+            "ASPHALT": (vn.asphalt(look.get("asphalt", (48, 49, 52)))(), None, 1.0, 200),
+            "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
+            "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
+            **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
+            "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78))), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
+            "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
+            "KERB_BLOCKS": (vn.kerb(*look.get("kerb", ((176, 22, 26), (214, 214, 210)))), None, 0.9, 250),
+            "RUNOFF_BANDS": (vn.bands(look.get("bands", [(0, 1.6, (42, 70, 52)), (1.6, 1.8, (190, 190, 186)), (4.4, 7.4, (30, 38, 62)), (7.8, 8.6, (100, 32, 34))])), None, 0.95, 300),
+            "STAND_BACK": (vn.facade(accent=look.get("accent", (30, 48, 92))), None, 0.7, 400), "STAND_FASCIA": (sc.shade(Image.new("RGB", (128, 128), look.get("fascia", (214, 216, 220))), 9, 0.02), None, 0.6, 400),
+            "GLASS_CURTAIN": (vn.curtain(), None, 0.25, 400), "GARAGE_ROOM": (vn.garages(), None, 0.8, 400), "GARAGE_SIGN": (vn.headers(), None, 0.6, 400), "GARAGE_FLOOR": (sc.shade(Image.new("RGB", (128, 128), (150, 152, 156)), 10, 0.03), None, 0.5, 400),
+            "LED_PANEL": (vn.panel(), None, 0.5, 400), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
+            "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (44, 78, 88))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
+
+    glow = {"LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
+
+    def finish(self, name, image):
+        """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (72, 100, 44), "GRASS_A": (74, 98, 46), "GRASS_B": (80, 96, 50)}.get(name)
+        if not aim:
+            return image
+        pixels = np.asarray(image, float).copy()
+        solid = pixels[..., 3] > 127 if pixels.shape[2] == 4 else np.ones(pixels.shape[:2], bool)
+        mean = pixels[solid][:, :3].mean(0)
+        contrast = 0.95 if name == "TREES" else 0.6
+        pixels[..., :3] = np.array(aim) * (1 + contrast * (pixels[..., :3] / mean - 1))
+        return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)), image.mode)
 
     def field_picture(self, colour):
         x = np.arange(512)
@@ -559,20 +656,11 @@ class RealCircuit(Circuit):
         pick = ((x + y) // 64) % 2
         return sc.shade(Image.fromarray(np.uint8(np.where(pick[..., None] == 0, colours[0], colours[1]))), 28, 0.05)
 
-    def rubber(self):
-        y, x = np.mgrid[:128, :512] / np.array([128, 512])[:, None, None]
-        band = np.clip(np.sin(np.pi * y), 0, 1) ** 1.4
-        streak = 0.75 + 0.25 * sc.grain((128, 512), 33, 1.5).clip(-2, 2) / 2
-        image = np.zeros((128, 512, 4), np.uint8)
-        image[..., :3] = 22, 22, 24
-        image[..., 3] = np.clip(band * streak * self.spec.get("rubber", 120), 0, 255)
-        return Image.fromarray(image)
-
     # --- barriers ---
     def build_barriers(self):
         beds = whole(self.gravel.union(self.tarmac)).buffer(4)
         stands = unary_union([s["shape"].buffer(16) for s in self.stands]) if self.stands else Polygon()
-        self.fences = []
+        self.edges = []
         for ring in [self.free.exterior] + list(self.free.interiors):
             count = max(8, round(ring.length / 4))
             points = np.array([ring.interpolate(i / count, normalized=True).coords[0] for i in range(count + 1)])
@@ -583,27 +671,72 @@ class RealCircuit(Circuit):
             inward = inward if test else -inward
             ground = self.land.height(points)
             rows = np.stack([np.c_[points[:, 0], ground + y, points[:, 1]] for y in (-0.8, 3.2)], 1)
-            self.add_solid("barrier_walls", sheet(rows, np.zeros(rows.shape[:2] + (2,))))
             middle = (points[1:] + points[:-1]) / 2
-            hidden = shapely.distance(self.garages, shapely.points(middle)) < 1.6
-            self.rail(points, inward, ground, np.flatnonzero(~hidden))
-            tyres = shapely.contains(beds, shapely.points(middle + inward[:-1] * 1.0)) & ~hidden
-            for run in runs(tyres) if tyres.any() else []:
-                if len(run) < 3:
-                    continue
-                run = np.r_[run, run[-1] + 1] if run[-1] + 1 <= count else run
-                profile = [(0.0, 1.35, 0.99), (0.98, 1.35, 0.45), (1.0, 0.45, 0.05)]
-                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y - 0.05, points[run, 1] + inward[run, 1] * d] for y, d, _ in profile], 1)
-                for i in range(len(run) - 1):
-                    self.add("TYRE_BARRIER", sheet(rows[[i, i + 1], :2], np.array([[[0.27, 0.99], [0.27, 0.45]], [[0.99, 0.99], [0.99, 0.45]]])))
-                    self.add("TYRE_BARRIER", sheet(rows[[i, i + 1], 1:], np.array([[[0.3, 0.05], [0.3, 0.2]], [[0.9, 0.05], [0.9, 0.2]]])))
+            open_ = shapely.distance(self.gap, shapely.linestrings(np.stack([points[:-1], points[1:]], 1))) < 0.1 if self.deck.any() else np.zeros(count, bool)
+            for run in np.split(np.arange(count), np.flatnonzero(np.diff(open_.astype(int))) + 1):
+                if not open_[run[0]]:
+                    self.add_solid("barrier_walls", sheet(rows[np.r_[run, run[-1] + 1]], np.zeros((len(run) + 1, 2, 2))))
+            hidden = (shapely.distance(self.garages, shapely.points(middle)) < 1.6) | open_
+            _, near = self.tree.query(middle)
+            metre, side = near * STEP, np.sign(((middle - self.path[near]) * self.right[near]).sum(1))
+            foam = shapely.contains(beds, shapely.points(middle + inward[:-1] * 1.0)) & ~hidden
+            rows = np.zeros(count, bool)
+            for b in self.spec["banners"]:
+                if b["kind"] == "row":
+                    a, z = b["from"] % self.length, b["to"] % self.length
+                    rows |= ((metre >= a) & (metre <= z) if a <= z else (metre >= a) | (metre <= z)) & (side == b["side"])
+            watched = shapely.contains(stands, shapely.points(middle))
+            close = np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("wall_within", 7.5)
+            wall = (watched | rows | close) & ~foam & ~hidden
+            wall = tidy(wall, 4) & ~foam & ~hidden
+            self.rail(points, inward, ground, np.flatnonzero(~hidden & ~wall & ~foam))
+            self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, 1.1, 0.0), "used": hidden})
+            strips = lambda run: np.r_[run, run[-1] + 1]
+            for run in pieces_of(foam):
+                run = strips(run)
+                at = np.arange(len(run)) * 4 / 6
+                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.1, 1.1), (1.2, 1.1), (1.2, -0.1))], 1)
+                self.add("TECPRO", sheet(rows[:, :2], np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 0.0])[None]), -1)))
+                self.add("TECPRO", sheet(rows[:, 1:], np.stack(np.broadcast_arrays(at[:, None], np.array([0.12, 0.2])[None]), -1)))
                 self.add_solid("barrier_tyres", sheet(rows[:, :2], np.zeros((len(run), 2, 2))))
-            fenced = (shapely.contains(stands, shapely.points(middle)) | tyres) & ~hidden
-            for run in runs(fenced) if fenced.any() else []:
-                if len(run) < 3:
-                    continue
-                run = np.r_[run, run[-1] + 1] if run[-1] + 1 <= count else run
-                self.fence(points[run] - inward[run] * 0.85, ground[run])
+            for run in pieces_of(wall):
+                run = strips(run)
+                at = np.arange(len(run)) * 4 / 8
+                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, -0.4), (-0.3, -0.45))], 1)
+                self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
+            fenced = tidy(wall | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
+            for run in pieces_of(fenced):
+                run = strips(run)
+                for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run]).items():
+                    for part in parts:
+                        self.add(name, part)
+
+    def build_bridge(self):
+        """The road over the road: shoulders, side beams, underside, parapets and the walls it rests on."""
+        if not self.deck.any():
+            return
+        half, (end, begin) = self.half, self.over
+        index = self.span(begin, end)
+        along = np.arange(len(index)) * STEP / 4
+        rows = lambda index, profile: np.stack([self.offset(index, np.full(len(index), o), y) for o, y in profile], 1)
+        uv = lambda along, across: np.stack(np.broadcast_arrays(along[:, None], np.array(across, float)[None]), -1)
+        for side in (-1, 1):
+            shoulder = rows(index, [(side * half, -0.005), (side * (half + 1.2), -0.005)])
+            self.add("STAND_CONCRETE", upright(sheet(shoulder, uv(along, (0, 0.3)))))
+            self.add_solid("asphalt_deck", upright(sheet(shoulder, uv(along, (0, 0.3)))))
+            self.add("STAND_CONCRETE", sheet(rows(index, [(side * (half + 1.2), 0), (side * (half + 1.2), -1.3)]), uv(along, (0, 0.35))))
+            far = self.span(begin - 14, end + 14)
+            step = np.arange(len(far)) * STEP / 4
+            self.add("STAND_CONCRETE", sheet(rows(far, [(side * (half + 0.8), -0.6), (side * (half + 0.8), 1.0), (side * (half + 1.15), 1.0), (side * (half + 1.15), -0.6)]), uv(step, (0, 0.4, 0.5, 0.9))))
+            self.add_solid("barrier_walls", sheet(rows(far, [(side * (half + 0.8), -0.6), (side * (half + 0.8), 3.0)]), uv(step, (0, 1))))
+            line = self.offset(far, np.full(len(far), side * (half + 1.0)))
+            self.fence(line[:, [0, 2]], line[:, 1], 1.0, 3.6)
+        self.add("STAND_CONCRETE", sheet(rows(index, [(-half - 1.2, -1.3), (half + 1.2, -1.3)]), uv(along, (0, 3))))
+        # The walls it rests on.
+        for m in (begin + 3, end - 3):
+            i = self.at(m)
+            yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
+            self.drop({"STAND_CONCRETE": [sc.block([-0.6, -9, -half - 1.2], [0.6, -1.25, half + 1.2])]}, *self.path[i], yaw, self.heights[i])
 
     def fence(self, points, ground, low=0.0, high=4.2):
         rows = np.stack([np.c_[points[:, 0], ground + y, points[:, 1]] for y in (low, high)], 1)
@@ -620,25 +753,34 @@ class RealCircuit(Circuit):
     def build_pits(self):
         g, side = self.spec["garages"], self.side
         width, y = g["bays"] * g["bay"], lambda x: x * self.grade
-        building, self.pit_top = sc.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 5.0))
+        building, self.pit_top = vn.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 6.5))
         self.drop(building, self.pit_x, side * self.front, 0 if side > 0 else np.pi, y(self.pit_x), self.grade * side)
         # Pit wall between the lane and the road, with a fence.
         z = side * (self.half + (self.lane_z - 3.2 - self.half) * 0.5)
         x = np.arange(self.pit_x - width / 2 - 14, self.pit_x + width / 2 + 14.1, 4.0)
         wall = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (1.05, 0.25), (1.05, -0.25), (-0.5, -0.25))] for a in x])
-        uv = np.stack(np.broadcast_arrays((x / 4)[:, None], np.array([0, 0.4, 0.55, 0.95])[None]), -1)
-        self.add("STAND_CONCRETE", sheet(wall, uv))
+        uv = np.stack(np.broadcast_arrays((x / 8)[:, None], np.array([1.0, 0.03, 0.0, 0.7])[None]), -1)
+        self.add("WALL_PAINT", sheet(wall, uv))
+        if g.get("tower", 1):
+            tower = g.get("tower", 1)
+            spots = [(self.pit_x + t * (width / 2 + 10), side * (self.front + back)) for t in (tower, -tower) for back in range(8, 30, 3)]
+            spot = next((p for p in spots if not self.free.buffer(1).intersects(box(p[0] - 8.5, p[1] - 8.5, p[0] + 8.5, p[1] + 8.5))), None)
+            if spot:
+                self.drop(vn.control_tower(g["floors"] + 4), *spot, 0, y(spot[0]))
+                self.tower = box(spot[0] - 9, spot[1] - 9, spot[0] + 9, spot[1] + 9)
+            else:
+                print("  no room for the control tower")
         solid = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (3.0, 0.25), (3.0, -0.25), (-0.5, -0.25))] for a in x])
         self.add_solid("barrier_pit", sheet(solid, np.zeros(solid.shape[:2] + (2,))))
-        self.fence(np.c_[x, np.full(len(x), z)], y(x), 1.05, 3.4)
-        for a in self.boxes():
-            self.drop({"STAND_STEEL": [sc.block([-2.2, 2.5, -0.9], [2.2, 2.62, 1.0], bottom=True), sc.block([-2.1, 0, 0.2], [-2.0, 2.5, 0.3]), sc.block([2.0, 0, 0.2], [2.1, 2.5, 0.3])],
-                       "STAND_CONCRETE": [sc.block([-1.8, 0, 0.0], [1.8, 1.0, 0.5])]}, a, z + side * 0.9, 0 if side > 0 else np.pi, y(a))
+        for name, parts in vn.catch_fence(np.c_[x, np.full(len(x), z)], y(x), np.tile([0.0, -float(side)], (len(x), 1)), 3.3, 1.05).items():
+            for part in parts:
+                self.add(name, part)
+        for k, a in enumerate(np.linspace(self.pit_x - width / 2 + 12, self.pit_x + width / 2 - 12, 10)):
+            self.drop(vn.perch(k), a, z + side * 0.55, 0 if side > 0 else np.pi, y(a))
         # Start gantry.
         start = self.spec["start"] + 12
         lights = centred([k for k in KIT if k.startswith(("STARTLIGHTS", "Semaphore"))])
-        span = 2 * self.half + 5
-        self.drop(sc.gantry(span, 6.4, 1.6, 1.4), start, 0, 0, y(start))
+        self.drop(vn.portal(2 * self.half + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
         self.put(lights, start - 1.0, 0, y=y(start) + 5.0)
         # Paddock: lorries, campers and cars in rows.
         cars, big = self.small_cars(), variants("TRUCK_") + variants("MOTORHOME_")
@@ -652,7 +794,7 @@ class RealCircuit(Circuit):
                     part = group[self.rng.integers(len(group))]
                     self.put(part if isinstance(part, list) else centred([part]), *spot, self.rng.uniform(-0.05, 0.05), y=y(a))
         for a in np.arange(self.pit_x - width / 2, self.pit_x + width / 2 + 1, 45):
-            self.put(centred(["FLOODLIGHT001"]), a, side * (back + 36), y=y(a))
+            self.drop(vn.mast(12, 3), a, side * (back + 36), 0, y(a))
 
     def small_cars(self):
         if not hasattr(self, "_cars"):
@@ -675,10 +817,13 @@ class RealCircuit(Circuit):
                 yaw = np.arctan2(s["look"][0], s["look"][1])
                 length = np.hypot(*(b - a))
                 grade = (hb - ha) / length if ground is None else 0.0
-                self.drop(sc.stand(length - 0.4, s["depth"], s["roof"]), *((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
+                parts, place = vn.stand(length - 0.4, s["depth"], s["roof"] is True), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
+                self.drop(parts, *place)
+                if s["roof"] == "tents":
+                    self.drop(sc.tents(length, s["depth"], 6.5 + s["depth"] * 0.45), *place)
 
     def build_houses(self):
-        off = unary_union([self.free.buffer(2.5), self.garages.buffer(3)] + [s["shape"].buffer(2) for s in self.stands])
+        off = unary_union([self.free.buffer(2.5), self.tower, self.bridge.buffer(4), self.garages.buffer(3)] + [s["shape"].buffer(2) for s in self.stands])
         count = 0
         self.built = []
         for kind, high, floors, ring in self.map["buildings"]:
@@ -700,6 +845,10 @@ class RealCircuit(Circuit):
                 continue
             walls, roof = sc.house(ring, float(self.land.height(ring).min()), high, "pitched" if pitched else "flat")
             style = "SHED_WALL" if small or shape.area > 700 or kind in ("hangar", "industrial", "cowshed", "stable", "farm") else ("HOUSE_WALL", "HOUSE_WALL_B")[count % 3 == 0]
+            glass = [h for p, h in self.spec.get("glass", {}).items() if shape.contains(Point(p))]
+            if glass:
+                high, pitched, style = glass[0], False, "GLASS_FRONT"
+                walls, roof = sc.house(np.array(simple.exterior.coords), float(self.land.height(ring).min()), high, "flat", 4.0)
             for w in walls:
                 self.add(style, w)
             if roof is None:
@@ -723,7 +872,7 @@ class RealCircuit(Circuit):
     def build_props(self):
         """Marshal towers, distance boards, floodlights and parked cars."""
         towers = variants("MARSHALL_TOWER")
-        taken = unary_union([s["shape"].buffer(3) for s in self.stands] + [self.garages.buffer(3)] + [b.buffer(-4) for b in self.built])
+        taken = unary_union([s["shape"].buffer(3) for s in self.stands] + [self.garages.buffer(3), self.tower] + [b.buffer(-4) for b in self.built])
         self.spots = []
         for k, m in enumerate(self.spec.get("marshals", np.arange(120, self.length - 100, 230))):
             i = self.at(m)
@@ -736,13 +885,42 @@ class RealCircuit(Circuit):
                 continue
             self.put(centred([towers[k % len(towers)]]), *p, np.arctan2(-self.ahead[i, 1], self.ahead[i, 0]))
             self.spots.append((p, 6))
+        self.build_lights(taken)
+        self.signals = []
+        count = round(self.length / 260)
+        for m in self.spec.get("panels", np.arange(count) * self.length / count + 20):
+            i = self.at(m)
+            side = -np.sign(self.bend[self.at(m + 60)]) or 1
+            sides = [(self.edge_of_track(m, s)[1] or 99, s) for s in (side, -side)]
+            d, side = sides[0] if sides[0][0] < 24 else min(sides)
+            if d > 60:
+                continue
+            p = self.path[i] + self.right[i] * side * d
+            look = -self.ahead[i] - self.right[i] * side * 0.25
+            look /= np.hypot(*look)
+            y = self.land.height([p])[0]
+            self.drop(vn.flag_panel(), *p, np.arctan2(*look), y)
+            at = p + look * 0.1
+            self.signals.append([round(float(v), 3) for v in (m, at[0], y + 3.1, at[1], look[0], 0.0, look[1])])
         for m, side in self.spec.get("brake_boards", []):
-            for k, back in enumerate((100, 200, 300) if False else (50, 100, 150)):
+            for k, back in enumerate((50, 100, 150)):
                 i = self.at(m - back)
-                p = self.path[i] + self.right[i] * side * (self.half + 3.4)
+                d = min(self.edge_of_track(m - back, side)[1] or 99, self.half + 5.5)
+                p = self.path[i] + self.right[i] * side * (d - 0.1)
                 look = np.arctan2(-self.ahead[i, 0], -self.ahead[i, 1])
-                self.drop({"BRAKE_BOARD": [sc.quads([[[-0.55, 0.5, 0], [0.55, 0.5, 0], [0.55, 1.6, 0], [-0.55, 1.6, 0]]], [[[k / 4, 1], [k / 4 + 0.25, 1], [k / 4 + 0.25, 0], [k / 4, 0]]])],
-                           "STAND_STEEL": [sc.block([-0.04, 0, -0.08], [0.04, 0.6, -0.02])]}, *p, look)
+                front = [[[-0.36, 1.25, 0], [0.36, 1.25, 0], [0.36, 3.75, 0], [-0.36, 3.75, 0]]]
+                self.drop({"DISTANCE_BOARD": [sc.quads(front, [[[k / 4, 1], [k / 4 + 0.25, 1], [k / 4 + 0.25, 0], [k / 4, 0]]])],
+                           "DARK_STEEL": [sc.block([-0.38, 1.22, -0.14], [0.38, 3.78, -0.02], bottom=True), sc.block([-0.05, -0.3, -0.12], [0.05, 1.25, -0.04])]}, *p, look)
+        for m, side, *more in self.spec.get("screens", []):
+            wide, away = (*more, 11.0, 7.0)[:2] if len(more) < 2 else more[:2]
+            p, d = self.edge_of_track(m, side)
+            p = p + self.right[self.at(m)] * side * away
+            if taken.distance(Point(p)) < wide / 2:
+                print(f"  screen at {m} stands in a building")
+            back = more[2] if len(more) > 2 else 60
+            look = self.path[self.at(m - back)] - p
+            self.drop(vn.screen(wide), *p, np.arctan2(*look))
+            self.spots.append((p, wide))
         cars = self.small_cars()
         spots = []
         for g in lines_of(self.parking):
@@ -765,13 +943,54 @@ class RealCircuit(Circuit):
             self.put(cars[self.rng.integers(len(cars))], x, z, yaw + (np.pi if self.rng.random() < 0.5 else 0))
         print(f"  {min(len(spots), self.spec.get('cars', 220))} parked cars")
 
+    def build_lights(self, taken):
+        """Floodlights: masts round the lap, and one long girder above the wall opposite the pits."""
+        self.heads = []
+
+        def head(p, yaw, y):
+            self.heads.append(sc.moved(vn.lamp_head(), p[0], y, p[1], yaw))
+        a, b = self.spec["pit_straight"]
+        x0, x1 = max(a, self.pit_x - self.spec["garages"]["bays"] * self.spec["garages"]["bay"] / 2), b - 15
+        s, y = -self.side, lambda x: x * self.grade
+        run = np.arange(x0, x1 + 1, 24.0)
+        z = [self.edge_of_track(self.tree.query([x, 0])[1] * STEP, 1 if self.right[self.tree.query([x, 0])[1], 1] * s > 0 else -1)[1] or 12 for x in run]
+        z = s * (np.median(z) + 0.75)
+        for k, x in enumerate(run):
+            self.drop({"DARK_STEEL": [sc.block([-0.22, -1, -0.22], [0.22, 11.2, 0.22])]}, x, z, 0, y(x))
+            if k:
+                self.drop({"TRUSS": [vn.truss([run[k - 1], y(run[k - 1]) + 11, z], [x, y(x) + 11, z], 1.0)]}, 0, 0, 0, 0)
+                for t in (0.25, 0.75):
+                    q = run[k - 1] + 24 * t
+                    self.drop({"DARK_STEEL": [vn.beam([0, 10.6, 0], [0, 10.6, -s * 2.0], 0.14)]}, q, z, 0, y(q))
+                    head((q, z - s * 2.0), 0, y(q) + 10.3)
+        for m in np.arange(0, self.length, self.spec.get("lamp_gap", 46)):
+            i = self.at(m)
+            if x0 - 20 < self.path[i, 0] < x1 + 20 and abs(self.path[i, 1]) < 3:
+                continue
+            for side in ((1, -1) if self.bend[i] < 0 else (-1, 1)):
+                p, d = self.edge_of_track(m, side)
+                if p is not None and d < self.half + 26 and not taken.contains(Point(p + self.right[i] * side * 1.4)) and self.free.distance(Point(p + self.right[i] * side * 1.4)) > 0.7:
+                    break
+            else:
+                continue
+            p = p + self.right[i] * side * 1.4
+            inner = -self.right[i] * side
+            yaw, reach = np.arctan2(*inner), min(5.5, d - self.half + 1)
+            y0 = self.land.height([p])[0]
+            self.drop(vn.mast(13.0, reach), *p, yaw, y0)
+            head(p + inner * (reach + 0.3), yaw, y0 + 12.2)
+            self.spots.append((p, 4))
+        self.add("LAMP_FACE", self.heads.pop())
+        print(f"  {len(self.heads)} floodlights")
+
     def build_trees(self):
         """Single trees along the edges of the woods, in the scrub and on their own."""
         wood = self.spec["trees"]
-        off = unary_union([self.free.buffer(4), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
+        off = unary_union([self.free.buffer(4), self.bridge.buffer(5), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
         if wood.get("clear"):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
-        names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"]}
+        names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"] if k != "PALM"}
+        palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
         r = self.land.radius - 12
         pool = self.rng.uniform(-r, r, (260000, 2))
         pool = pool[np.hypot(*pool.T) < r] + self.land.centre
@@ -798,9 +1017,34 @@ class RealCircuit(Circuit):
         spots = np.array(spots)[np.argsort(distance)[: wood["count"]]]
         spots = np.vstack([spots] + [np.array(wood["extra"], float)]) if wood.get("extra") else spots
         kinds = self.rng.choice(list(wood["mix"]), len(spots), p=np.array(list(wood["mix"].values())) / sum(wood["mix"].values()))
+        rows = [np.array(row, float) for row in wood.get("rows", [])]
+        rows = [p for a, b in rows for p in np.linspace(a, b, max(2, round(np.hypot(*(b - a)) / 11))) if not off.contains(Point(p)) or self.streets.contains(Point(p))]
+        if rows:
+            spots, kinds = np.vstack([spots, rows]), np.r_[kinds, ["PALM"] * len(rows)]
         for p, kind, y in zip(spots, kinds, self.land.height(spots) - 0.15):
+            if kind == "PALM":
+                self.drop(palms[self.rng.integers(len(palms))], *p, self.rng.uniform(0, 6.28), y)
+                continue
             self.put(names[kind][self.rng.integers(len(names[kind]))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.75, 1.2) * wood.get("size", 1.0))
         print(f"  {len(spots)} trees")
+
+    def moor(self, inside, gap=15.0, count=60):
+        """Yachts along the quays within a rectangle."""
+        done, pool = 0, [sc.yacht(l) for l in (13.0, 18.0, 25.0)]
+        for shape, level in self.ponds:
+            for ring in [shape.exterior, *shape.interiors]:
+                for m in np.arange(0, ring.length, gap):
+                    p, q = (np.array(ring.interpolate(k % ring.length).coords[0]) for k in (m, m + 1))
+                    way = (q - p) / max(np.hypot(*(q - p)), 1e-6)
+                    face = np.array([-way[1], way[0]])
+                    face = face if shape.contains(Point(p + face)) else -face
+                    k = self.rng.integers(3)
+                    spot = p + face * (9 + 4 * k)
+                    if done >= count or not box(*inside).contains(Point(p)) or not shape.contains(Point(spot).buffer(7)) or self.rng.random() < 0.2:
+                        continue
+                    self.drop(pool[k], *spot, np.arctan2(-face[1], face[0]), level - 0.35)
+                    done += 1
+        print(f"  {done} yachts")
 
     # --- banner slots ---
     def slot(self, name, shape, place, boards):
@@ -817,7 +1061,7 @@ class RealCircuit(Circuit):
                 left, right = min(left, 22) + 0.8, min(right, 22) + 0.8
                 centre = self.path[i] + self.right[i] * (right - left) / 2
                 y = self.heights[i]
-                self.drop(sc.gantry(left + right), *centre, yaw, y)
+                self.drop(vn.portal(left + right), *centre, yaw, y)
                 wide = min(b.get("wide", 20.0), left + right)
                 nodes = []
                 shift = -(right - left) / 2      # banner stays over the road
@@ -827,31 +1071,19 @@ class RealCircuit(Circuit):
                 self.slot(b["slot"], "8:1", b["place"], nodes)
             elif kind == "row":
                 boards = []
-                wide, high = 6.0, 1.5
-                for m in np.arange(b["from"], b["to"], 2 * STEP):
-                    p, d = self.edge_of_track(m, b["side"])
-                    i = self.at(m)
-                    if p is None:
-                        continue
-                    p = p + self.right[i] * b["side"] * 0.4
-                    ring = min([self.free.exterior, *self.free.interiors], key=lambda r: r.distance(Point(p)))
-                    s = ring.project(Point(p))
-                    q0, q1 = (np.array(ring.interpolate((s + o) % ring.length).coords[0]) for o in (-3, 3))
-                    along = (q1 - q0) / max(np.hypot(*(q1 - q0)), 1e-6)
-                    face = np.array([-along[1], along[0]])
-                    if face @ (self.path[i] - p) < 0:
-                        face = -face
-                    # Left to right as the driver sees it.
-                    read = np.array([face[1], -face[0]])
-                    base = self.land.height([p])[0] + 1.2
-                    a, c = p - read * wide / 2, p + read * wide / 2
-                    corner = lambda q, y: [q[0], y, q[1]]
-                    front = np.array([corner(a, base), corner(c, base), corner(c, base + high), corner(a, base + high)])
-                    boards.append(sc.quads([front], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
-                    rear = front - [face[0] * 0.05, 0, face[1] * 0.05]
-                    self.add("STAND_STEEL", sc.quads([rear[::-1]], [[[0, 0], [1.5, 0], [1.5, .4], [0, .4]]]))
-                    for q in (a + read * 0.6, c - read * 0.6):
-                        self.drop({"STAND_STEEL": [sc.block([-0.05, -0.3, -0.05], [0.05, 1.3 + high * 0.6, 0.05])]}, *(q - face * 0.12), y=base - 1.2)
+                a, z = b["from"] % self.length, b["to"] % self.length
+                for e in self.edges:
+                    fits = (e["metre"] >= a) & (e["metre"] <= z) if a <= z else (e["metre"] >= a) | (e["metre"] <= z)
+                    for i in np.flatnonzero(fits & (e["side"] == b["side"]) & ~e["used"]):
+                        e["used"][i] = True
+                        ends = e["points"][[i, i + 1]] + e["inward"][[i, i + 1]] * (e["front"][i] + 0.03)
+                        face = e["inward"][i]
+                        order = [0, 1] if (ends[1] - ends[0]) @ [face[1], -face[0]] > 0 else [1, 0]
+                        (p, q), (g, h) = ends[order], e["ground"][[i, i + 1]][order]
+                        front = [[p[0], g + 0.07, p[1]], [q[0], h + 0.07, q[1]], [q[0], h + 1.07, q[1]], [p[0], g + 1.07, p[1]]]
+                        boards.append(sc.quads([front], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
+                if not boards:
+                    print("  no boards for", b["slot"])
                 nodes = [merge(boards[i:i + 14]) for i in range(0, len(boards), 14)]
                 if nodes:
                     self.slot(b["slot"], "4:1", b["place"], nodes)
@@ -864,7 +1096,7 @@ class RealCircuit(Circuit):
                     p = p + self.right[i] * np.sign((p - self.path[i]) @ self.right[i])
                 size, foot = b.get("size", 6.0), b.get("foot", 7.0)
                 y = self.land.height([p])[0]
-                self.drop({"STAND_STEEL": [sc.block([-0.35, -2, -0.9], [0.35, foot + 1, -0.3]), sc.block([-size / 2 - 0.15, foot - 0.15, -0.5], [size / 2 + 0.15, foot + size + 0.15, -0.02], bottom=True)]}, *p, look, y)
+                self.drop({"TRUSS": [vn.truss([x, -2, -1.0], [x, foot + size * 0.8, -1.0], 0.7) for x in (-size * 0.3, size * 0.3)], "DARK_STEEL": [sc.block([-size / 2 - 0.15, foot - 0.15, -0.6], [size / 2 + 0.15, foot + size + 0.15, -0.02], bottom=True)]}, *p, look, y)
                 front = [[-size / 2, foot, 0.01], [size / 2, foot, 0.01], [size / 2, foot + size, 0.01], [-size / 2, foot + size, 0.01]]
                 self.slot(b["slot"], "1:1", b["place"], [sc.moved(sc.quads([front], [[[0, 1], [1, 1], [1, 0], [0, 0]]]), p[0], y, p[1], look)])
 
@@ -878,6 +1110,11 @@ class RealCircuit(Circuit):
             for i, part in enumerate(s["nodes"]):
                 writer.mesh(f"CarraceBanner_{name}_{i}", part, len(writer.doc["materials"]) - 1)
                 total += len(part["faces"])
+        # One node for each floodlight: the game places its lamps by them.
+        lamp = next(i for i, m in enumerate(writer.doc["materials"]) if m["name"] == "LAMP_FACE")
+        for i, part in enumerate(self.heads):
+            writer.mesh(f"FLOODLIGHT_LED_{i}", part, lamp)
+            total += len(part["faces"])
         return total
 
     def facts(self):
@@ -895,8 +1132,25 @@ class RealCircuit(Circuit):
             "spawn": spot(start, start * self.grade, 2.6 * self.spec.get("pole", 1)),
             "pit": {"line": [spot(a, b, c) for (a, c), b in zip(lane, high)], "box": spot(lane[middle, 0], high[middle], lane[middle, 1]), "half_width": 3.5,
                     "boxes": [spot(a, a * self.grade, self.side * self.box_z) for a in x]},
+            "signals": {"panels": self.signals},
             "banners": [{"slot": k, "shape": s["shape"], "place": s["place"]} for k, s in self.slots.items()],
         }
+
+
+def pieces_of(mask):
+    """Runs of True in an open row."""
+    cut = np.flatnonzero(np.diff(mask.astype(int))) + 1
+    return [run for run in np.split(np.arange(len(mask)), cut) if len(run) and mask[run[0]]]
+
+
+def tidy(mask, short):
+    """Close gaps and drop pieces shorter than `short`."""
+    mask = mask.copy()
+    for value in (False, True):
+        for run in pieces_of(mask == value):
+            if len(run) < short and run[0] > 0 and run[-1] < len(mask) - 1:
+                mask[run] = not value
+    return mask
 
 
 def depth_of(frame, along):
@@ -924,7 +1178,7 @@ def main():
         c = RealCircuit(key, REAL[key])
         c.own["BRAKE_BOARD"] = (brake_picture(), None, 0.8, 400)
         c.plan(output / (key + ".png"))
-        for step in (c.build_road, c.build_land, c.build_horizon, c.build_barriers, c.build_pits, c.build_stands, c.build_houses, c.build_props, c.build_trees, c.build_banners):
+        for step in (c.build_road, c.build_land, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_props, c.build_trees, c.build_banners):
             step()
         for landmark in c.spec.get("landmarks", []):
             landmark(c)
