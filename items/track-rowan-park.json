@@ -1,0 +1,10 @@
+{
+  "key": "track-rowan-park",
+  "kind": "tracks",
+  "title": "Rowan Park",
+  "author": "RCC Design",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+  "changes": "Full layout. Racing line, pit lane and driving surfaces added, asphalt darkened, two advertising boards replaced, simplified for phones.",
+  "min_version": 1
+}

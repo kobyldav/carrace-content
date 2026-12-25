@@ -1,0 +1,9 @@
+"Race Car 01" by toddeppe (https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes: Renamed. Tyre maker and race event names removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.
+
+The author does not endorse this game or these changes. The work is provided
+as is, without warranties.

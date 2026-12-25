@@ -1,4 +1,5 @@
 """Shared helpers: flatten a GLB and write it again as a car for the game."""
+import ctypes
 import io
 import json
 import struct
@@ -145,3 +146,72 @@ class Writer:
         text = json.dumps(self.doc, separators=(",", ":"), ensure_ascii=False).encode()
         text += b" " * (-len(text) % 4)
         return struct.pack("<4sIIII", b"glTF", 2, 28 + len(text) + len(body), len(text), 0x4E4F534A) + text + struct.pack("<II", len(body), 0x004E4942) + body
+
+
+def weld(part):
+    """Merge corners that are the same point with the same normal and UV."""
+    rows = np.round(part["vertices"], 5)
+    _, first, index = np.unique(rows, axis=0, return_index=True, return_inverse=True)
+    return {**part, "vertices": part["vertices"][first], "faces": index.reshape(-1)[part["faces"]]}
+
+
+def pieces(part, gap=1e-5):
+    """Loose pieces of a part as (face mask, low corner, high corner)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    points, index = np.unique(np.round(part["vertices"][:, :3] / gap), axis=0, return_inverse=True)
+    faces = index.reshape(-1)[part["faces"]]
+    links = np.vstack([faces[:, :2], faces[:, 1:]])
+    count, label = connected_components(coo_matrix((np.ones(len(links)), links.T), (len(points),) * 2), False)
+    low, high = np.full((count, 3), np.inf), np.full((count, 3), -np.inf)
+    np.minimum.at(low, label, points * gap)
+    np.maximum.at(high, label, points * gap)
+    return label[faces[:, 0]], low, high
+
+
+def simplify(part, error, normal_weight=0.004, uv_weight=0.4):
+    """Fewer triangles; the surface moves by about `error` metres at most."""
+    import meshoptimizer.simplifier as meshopt
+    # The Python package leaves this call undeclared, so floats would be refused.
+    size, pointer = ctypes.c_size_t, ctypes.c_void_p
+    meshopt.lib.meshopt_simplifyWithAttributes.argtypes = [
+        pointer, pointer, size, pointer, size, size, pointer, size, pointer, size, pointer, size, ctypes.c_float, ctypes.c_uint, pointer]
+    meshopt.lib.meshopt_simplifyWithAttributes.restype = size
+    vertices = part["vertices"].astype(np.float32)
+    indices = part["faces"].astype(np.uint32).reshape(-1)
+    out = np.zeros_like(indices)
+    weights = np.array([normal_weight] * 3 + [uv_weight] * 2, np.float32)
+    # 4: the error is in metres, 8: drop loose pieces smaller than the error.
+    count = meshopt.simplify_with_attributes(
+        out, indices, np.ascontiguousarray(vertices[:, :3]), np.ascontiguousarray(vertices[:, 3:8]), weights,
+        target_index_count=0, target_error=error, options=4 | 8)
+    faces = out[:count].reshape(-1, 3)
+    used, index = np.unique(faces, return_inverse=True)
+    return {**part, "vertices": part["vertices"][used], "faces": index.reshape(-1, 3)}
+
+
+def coarse(part, triangles):
+    """For broken surfaces: an approximation with about this many triangles."""
+    import meshoptimizer
+    vertices = part["vertices"].astype(np.float32)
+    indices = part["faces"].astype(np.uint32).reshape(-1)
+    out = np.zeros_like(indices)
+    count = meshoptimizer.simplify_sloppy(out, indices, np.ascontiguousarray(vertices[:, :3]), target_index_count=triangles * 3, target_error=1.0)
+    used, index = np.unique(out[:count], return_inverse=True)
+    return {**part, "vertices": part["vertices"][used], "faces": index.reshape(-1, 3)}
+
+
+def fit_budget(parts, budget, scale=lambda part: 1.0, limit=0.03):
+    """Simplify all parts with one error, the smallest that meets the triangle budget."""
+    parts = [weld(p) for p in parts]
+    low, high = 1e-5, limit
+    best = [simplify(p, limit * scale(p)) for p in parts]
+    for _ in range(9):
+        middle = (low * high) ** 0.5
+        result = [simplify(p, middle * scale(p)) for p in parts]
+        if sum(len(p["faces"]) for p in result) > budget:
+            low = middle
+        else:
+            high, best = middle, result
+    print("  error %.2f mm, %d triangles" % (high * 1000, sum(len(p["faces"]) for p in best)))
+    return [p for p in best if len(p["faces"])]

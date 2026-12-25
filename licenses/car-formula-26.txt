@@ -1,0 +1,9 @@
+"2026 Formula 1 Car" by Abu Saif (https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes: Renamed. New livery and steering wheel, simplified for phones, scaled to race size, wheels split off so they move, live mirrors and display added. Drives like the game's own formula car.
+
+The author does not endorse this game or these changes. The work is provided
+as is, without warranties.

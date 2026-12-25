@@ -1,0 +1,10 @@
+{
+  "key": "car-gt3-race-car-01",
+  "kind": "cars",
+  "title": "GT3 Race Car 01",
+  "author": "toddeppe",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238",
+  "changes": "Renamed. Tyre maker and race event names removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+  "min_version": 1
+}
