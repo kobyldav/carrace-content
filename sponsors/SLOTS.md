@@ -3,6 +3,35 @@
 Written by `tools/publish_sponsors.py`, do not edit by hand. Put the name in the first column into `where` in `list.json`.
 A board without its own sponsor shows whoever has the whole circuit or `all`, otherwise a neutral picture.
 
+## Singapore, built into the game (`singapore`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `singapore/bridge_01` | 8:1 | Long boards and bridges, 0 to 310 m into the lap |  |
+| `singapore/bridge_04` | 8:1 | Long boards and bridges, 940 to 1250 m into the lap |  |
+| `singapore/bridge_12` | 8:1 | Long boards and bridges, 3440 to 3750 m into the lap |  |
+| `singapore/bridge_13` | 8:1 | Long boards and bridges, 3750 to 4060 m into the lap |  |
+| `singapore/bridge_16` | 8:1 | Long boards and bridges, 4690 to 5000 m into the lap |  |
+| `singapore/tower_01` | 1:1 | Square boards, 0 to 310 m into the lap |  |
+| `singapore/tower_10` | 1:1 | Square boards, 2810 to 3120 m into the lap |  |
+| `singapore/tower_12` | 1:1 | Square boards, 3440 to 3750 m into the lap |  |
+| `singapore/wall_01` | 4:1 | Boards beside the track, 0 to 310 m into the lap |  |
+| `singapore/wall_02` | 4:1 | Boards beside the track, 310 to 620 m into the lap |  |
+| `singapore/wall_03` | 4:1 | Boards beside the track, 620 to 940 m into the lap |  |
+| `singapore/wall_04` | 4:1 | Boards beside the track, 940 to 1250 m into the lap |  |
+| `singapore/wall_05` | 4:1 | Boards beside the track, 1250 to 1560 m into the lap |  |
+| `singapore/wall_06` | 4:1 | Boards beside the track, 1560 to 1870 m into the lap |  |
+| `singapore/wall_07` | 4:1 | Boards beside the track, 1870 to 2190 m into the lap |  |
+| `singapore/wall_08` | 4:1 | Boards beside the track, 2190 to 2500 m into the lap |  |
+| `singapore/wall_09` | 4:1 | Boards beside the track, 2500 to 2810 m into the lap |  |
+| `singapore/wall_10` | 4:1 | Boards beside the track, 2810 to 3120 m into the lap |  |
+| `singapore/wall_11` | 4:1 | Boards beside the track, 3120 to 3440 m into the lap |  |
+| `singapore/wall_12` | 4:1 | Boards beside the track, 3440 to 3750 m into the lap |  |
+| `singapore/wall_13` | 4:1 | Boards beside the track, 3750 to 4060 m into the lap |  |
+| `singapore/wall_14` | 4:1 | Boards beside the track, 4060 to 4370 m into the lap |  |
+| `singapore/wall_15` | 4:1 | Boards beside the track, 4370 to 4690 m into the lap |  |
+| `singapore/wall_16` | 4:1 | Boards beside the track, 4690 to 5000 m into the lap |  |
+
 ## Amber Forest (`track-amber-forest`)
 
 | Board | Shape | Place | Sold to |

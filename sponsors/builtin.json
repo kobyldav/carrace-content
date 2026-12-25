@@ -1,0 +1,127 @@
+{
+  "singapore": {
+    "title": "Singapore, built into the game",
+    "boards": [
+      {
+        "place": "Boards beside the track, 0 to 310 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_01"
+      },
+      {
+        "place": "Boards beside the track, 310 to 620 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_02"
+      },
+      {
+        "place": "Boards beside the track, 620 to 940 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_03"
+      },
+      {
+        "place": "Boards beside the track, 940 to 1250 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_04"
+      },
+      {
+        "place": "Boards beside the track, 1250 to 1560 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_05"
+      },
+      {
+        "place": "Boards beside the track, 1560 to 1870 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_06"
+      },
+      {
+        "place": "Boards beside the track, 1870 to 2190 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_07"
+      },
+      {
+        "place": "Boards beside the track, 2190 to 2500 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_08"
+      },
+      {
+        "place": "Boards beside the track, 2500 to 2810 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_09"
+      },
+      {
+        "place": "Boards beside the track, 2810 to 3120 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_10"
+      },
+      {
+        "place": "Boards beside the track, 3120 to 3440 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_11"
+      },
+      {
+        "place": "Boards beside the track, 3440 to 3750 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_12"
+      },
+      {
+        "place": "Boards beside the track, 3750 to 4060 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_13"
+      },
+      {
+        "place": "Boards beside the track, 4060 to 4370 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_14"
+      },
+      {
+        "place": "Boards beside the track, 4370 to 4690 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_15"
+      },
+      {
+        "place": "Boards beside the track, 4690 to 5000 m into the lap",
+        "shape": "4:1",
+        "slot": "wall_16"
+      },
+      {
+        "place": "Long boards and bridges, 0 to 310 m into the lap",
+        "shape": "8:1",
+        "slot": "bridge_01"
+      },
+      {
+        "place": "Long boards and bridges, 940 to 1250 m into the lap",
+        "shape": "8:1",
+        "slot": "bridge_04"
+      },
+      {
+        "place": "Long boards and bridges, 3440 to 3750 m into the lap",
+        "shape": "8:1",
+        "slot": "bridge_12"
+      },
+      {
+        "place": "Long boards and bridges, 3750 to 4060 m into the lap",
+        "shape": "8:1",
+        "slot": "bridge_13"
+      },
+      {
+        "place": "Long boards and bridges, 4690 to 5000 m into the lap",
+        "shape": "8:1",
+        "slot": "bridge_16"
+      },
+      {
+        "place": "Square boards, 0 to 310 m into the lap",
+        "shape": "1:1",
+        "slot": "tower_01"
+      },
+      {
+        "place": "Square boards, 2810 to 3120 m into the lap",
+        "shape": "1:1",
+        "slot": "tower_10"
+      },
+      {
+        "place": "Square boards, 3440 to 3750 m into the lap",
+        "shape": "1:1",
+        "slot": "tower_12"
+      }
+    ]
+  }
+}

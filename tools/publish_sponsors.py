@@ -38,6 +38,9 @@ def read_circuits():
             meta = json.loads(package.read("track.json"))
         boards = {b["slot"]: b for b in meta.get("banners", []) if SLOT.fullmatch(b["slot"]) and b["shape"] in SHAPES}
         circuits[item["key"]] = {"title": item["title"], "boards": boards, "ready": meta.get("key") == item["key"]}
+    # Circuits inside the game have no package here, their boards are listed by hand.
+    for key, circuit in json.loads((FOLDER / "builtin.json").read_text("utf-8")).items():
+        circuits[key] = {"title": circuit["title"], "boards": {b["slot"]: b for b in circuit["boards"]}, "ready": True}
     return circuits
 
 

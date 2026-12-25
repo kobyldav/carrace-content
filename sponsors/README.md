@@ -30,7 +30,7 @@ The game shows these pictures on boards beside its circuits. Installed games rea
    }
    ```
 
-   - `where`: `"all"` is every circuit, `"track-rowan-park"` one whole circuit, `"track-rowan-park/bridge_1"` a single board. `SLOTS.md` lists the boards and who has them.
+   - `where`: `"all"` is every circuit, `"track-rowan-park"` one whole circuit, `"track-rowan-park/bridge_1"` a single board. `"singapore"` is the circuit inside the game. `SLOTS.md` lists the boards and who has them.
    - `from` and `until` are optional, both days count. A sponsor disappears by itself after `until`, also on phones that are offline.
    - A single board beats a whole circuit, and a circuit beats `all`. Sponsors with an equal claim share the boards and swap every day.
    - Separate sponsors with a comma, no comma after the last one.
