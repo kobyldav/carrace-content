@@ -1,0 +1,10 @@
+{
+  "key": "car-selva",
+  "kind": "cars",
+  "title": "Selva",
+  "author": "Max Hordin",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05",
+  "changes": "New colour, number plate removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+  "min_version": 1
+}

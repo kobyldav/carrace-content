@@ -44,6 +44,62 @@
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gt3-race-car-01.jpg"
     },
     {
+      "key": "car-kestra-c4",
+      "kind": "cars",
+      "title": "Kestra C4 Sport",
+      "author": "Mpgs Studios",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423",
+      "changes": "Renamed. Badges and lettering replaced with our own, new colours, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+      "min_version": 1,
+      "bytes": 1462498,
+      "sha256": "cd9b876cc3fa4197894d1af21eb8b2c2c0a0d6ab41e19004a78a5ddfd2862d34",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c4-cd9b876cc3fa.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c4.jpg"
+    },
+    {
+      "key": "car-norden-turbo",
+      "kind": "cars",
+      "title": "Norden Turbo 75",
+      "author": "Lionsharp Studios",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e",
+      "changes": "Renamed. Badges, lettering and stickers removed or replaced with our own, new colour, new steering wheel and gauges, simplified for phones, wheels split off so they move, live mirrors and display added.",
+      "min_version": 1,
+      "bytes": 1558455,
+      "sha256": "513b7227a2c463847e19f54ccea7a3e488b9373189b00c4f2170297356ae002f",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-turbo-513b7227a2c4.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-turbo.jpg"
+    },
+    {
+      "key": "car-selva",
+      "kind": "cars",
+      "title": "Selva",
+      "author": "Max Hordin",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05",
+      "changes": "New colour, number plate removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+      "min_version": 1,
+      "bytes": 1573061,
+      "sha256": "42f733ce94029b166c301b1d90846305d3005d411f20db42c78054480fcdac99",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-selva-42f733ce9402.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-selva.jpg"
+    },
+    {
+      "key": "track-amber-forest",
+      "kind": "tracks",
+      "title": "Amber Forest",
+      "author": "RCC Design",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+      "changes": "A new circuit in an autumn forest with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
+      "min_version": 1,
+      "bytes": 12427275,
+      "sha256": "90bddd80b90ea83301774b6f713e4bad42354c045eaaac7f7f8acac1ebd0550e",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-amber-forest-90bddd80b90e.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-amber-forest.jpg"
+    },
+    {
       "key": "track-hanoi",
       "kind": "tracks",
       "title": "Hanoi Street Circuit",
@@ -58,6 +114,48 @@
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-hanoi.jpg"
     },
     {
+      "key": "track-kestrel-ridge",
+      "kind": "tracks",
+      "title": "Kestrel Ridge",
+      "author": "RCC Design",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+      "changes": "A new alpine circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
+      "min_version": 1,
+      "bytes": 11516569,
+      "sha256": "53837400b071c38a97eb5af9759bbd1f8f0e6ba08497c1dbc10d9464173a452e",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-kestrel-ridge-53837400b071.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-kestrel-ridge.jpg"
+    },
+    {
+      "key": "track-longacre",
+      "kind": "tracks",
+      "title": "Longacre Raceway",
+      "author": "RCC Design",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+      "changes": "A new fast parkland circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
+      "min_version": 1,
+      "bytes": 10676867,
+      "sha256": "1519b32d1181083a9ab077272de350f3550d1ba97ca23380fa28aba7d9c5321b",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-longacre-1519b32d1181.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-longacre.jpg"
+    },
+    {
+      "key": "track-red-mesa",
+      "kind": "tracks",
+      "title": "Red Mesa",
+      "author": "RCC Design",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+      "changes": "A new desert circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
+      "min_version": 1,
+      "bytes": 10157804,
+      "sha256": "ee1828118421c4cfe7c113d54cd7b9b1cee61e0d56f72be89fa6b1ba1615aac1",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-red-mesa-ee1828118421.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-red-mesa.jpg"
+    },
+    {
       "key": "track-rowan-park",
       "kind": "tracks",
       "title": "Rowan Park",
@@ -70,6 +168,20 @@
       "sha256": "16f7eccb585e3a088a0d903eb60507e29947c295d1749b90cc84ba196b3f583f",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rowan-park-16f7eccb585e.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rowan-park.jpg"
+    },
+    {
+      "key": "track-saltmarsh-bay",
+      "kind": "tracks",
+      "title": "Saltmarsh Bay",
+      "author": "RCC Design",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
+      "changes": "A new circuit on an island with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
+      "min_version": 1,
+      "bytes": 10749760,
+      "sha256": "cd3429d3259ccf5f94a701007314a2651721d22edd2964208f74c27bab4c401c",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-saltmarsh-bay-cd3429d3259c.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-saltmarsh-bay.jpg"
     }
   ]
 }

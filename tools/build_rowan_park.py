@@ -104,17 +104,20 @@ def shrink(image, longest):
     return image.resize([max(4, round(s * ratio)) for s in image.size], Image.LANCZOS) if ratio < 1 else image
 
 
-def boards(image):
+def boards(image, name="Rowan Park"):
     """Two boards imitate well-known liveries. They get the name of the circuit instead."""
+    name = name.upper()
     image = image.convert("RGB").transpose(Image.FLIP_TOP_BOTTOM)
     w, h = image.size
     draw = ImageDraw.Draw(image)
     for (x0, y0, x1, y1), back, front, lines in [
-        ((0.5, 0.3215, 1.0, 0.6415), "#17324d", "#ffffff", ["ROWAN", "PARK"]),
-        ((0.0, 0.7945, 1.0, 0.8955), "#c8641e", "#ffffff", ["ROWAN PARK"]),
+        ((0.5, 0.3215, 1.0, 0.6415), "#17324d", "#ffffff", name.split()),
+        ((0.0, 0.7945, 1.0, 0.8955), "#c8641e", "#ffffff", [name]),
     ]:
         draw.rectangle((x0 * w, y0 * h, x1 * w, y1 * h), fill=back)
         size = (y1 - y0) * h / len(lines) * (0.6 if len(lines) == 1 else 0.5)
+        # Long names are set smaller, so they stay on the board.
+        size *= min(1, 0.9 * (x1 - x0) * w / max(ImageFont.load_default(size).getlength(line) for line in lines))
         font = ImageFont.load_default(size)
         for i, line in enumerate(lines):
             draw.text(((x0 + x1) / 2 * w, (y0 + (y1 - y0) * (i + 0.5) / len(lines)) * h), line, font=font, fill=front, anchor="mm")

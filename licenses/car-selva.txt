@@ -1,0 +1,9 @@
+"Selva Hypercar concept by Max Hordin 2019" by Max Hordin (https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes: New colour, number plate removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.
+
+The author does not endorse this game or these changes. The work is provided
+as is, without warranties.

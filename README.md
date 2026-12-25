@@ -14,6 +14,14 @@ If you own something here and disagree with how it is used, open an issue and it
 | --- | --- | --- | --- |
 | GT3 Race Car 01 | [toddeppe](https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238) | CC BY 4.0 | Renamed. Tyre maker and race event names removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added |
 | Formula 26 | [Abu Saif](https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287) | CC BY 4.0 | Renamed. New livery and steering wheel, simplified for phones, scaled to race size, wheels split off so they move, live mirrors and display added. Drives like the game's own formula car |
+| Kestra C4 Sport | [Mpgs Studios](https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423) | CC BY 4.0 | Renamed. Badges and lettering replaced with our own, new colours, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added |
+| Norden Turbo 75 | [Lionsharp Studios](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e) | CC BY 4.0 | Renamed. Badges, lettering and stickers removed or replaced with our own, new colour, new steering wheel and gauges, simplified for phones, wheels split off so they move, live mirrors and display added |
+| Selva | [Max Hordin](https://sketchfab.com/3d-models/selva-hypercar-concept-by-max-hordin-2019-e426a6e57b364b3fa6c29775c72cac05) | CC BY 4.0 | New colour, number plate removed, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added |
+| Kestrel Ridge | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new alpine circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
+| Saltmarsh Bay | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new circuit on an island with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
+| Red Mesa | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new desert circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
+| Amber Forest | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new circuit in an autumn forest with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
+| Longacre Raceway | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new fast parkland circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
 | Rowan Park | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | Full layout. Racing line, pit lane and driving surfaces added, asphalt darkened, two advertising boards replaced, simplified for phones |
 | Classic Racer | [Devekros](https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289) | CC BY 4.0 | Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed |
 | Hanoi Street Circuit | [nothke](https://github.com/nothke/hanoi-track-ac) | MIT | Racing line, run-off surfaces, fence, kerb, barrier and ground textures |
@@ -30,3 +38,7 @@ If you own something here and disagree with how it is used, open an issue and it
 `tools/build_sketchfab_cars.py` rebuilds Classic Racer. It needs `numpy` and `Pillow`.
 
 `tools/build_detailed_cars.py` rebuilds GT3 Race Car 01 and Formula 26, `tools/build_rowan_park.py` rebuilds Rowan Park, each from the author's GLB. They need `numpy`, `scipy`, `Pillow` and `meshoptimizer`, the track also `networkx`.
+
+`tools/build_road_cars.py` rebuilds Kestra C4 Sport, Norden Turbo 75 and Selva from the authors' GLBs. It needs `numpy`, `scipy`, `Pillow` and `meshoptimizer`.
+
+`tools/build_circuits.py` builds our own circuits from the parts of Rowan Park; their layouts are in `tools/circuits.py`. It needs the same packages as Rowan Park and also `shapely` and `triangle`.

@@ -1,0 +1,10 @@
+{
+  "key": "car-norden-turbo",
+  "kind": "cars",
+  "title": "Norden Turbo 75",
+  "author": "Lionsharp Studios",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e",
+  "changes": "Renamed. Badges, lettering and stickers removed or replaced with our own, new colour, new steering wheel and gauges, simplified for phones, wheels split off so they move, live mirrors and display added.",
+  "min_version": 1
+}

@@ -1,0 +1,10 @@
+{
+  "key": "car-kestra-c4",
+  "kind": "cars",
+  "title": "Kestra C4 Sport",
+  "author": "Mpgs Studios",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423",
+  "changes": "Renamed. Badges and lettering replaced with our own, new colours, simplified for phones, wheels and steering wheel split off so they move, live mirrors and display added.",
+  "min_version": 1
+}

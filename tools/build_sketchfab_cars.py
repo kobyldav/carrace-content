@@ -1,8 +1,8 @@
-"""Turn two Sketchfab race cars into car packages for the game.
+"""Turn a Sketchfab race car into a car package for the game.
 
 Usage: python tools/build_sketchfab_cars.py <folder with the downloaded .glb files> <output folder>
 
-Both are CC BY 4.0. The files carry the author, licence and source in their
+It is CC BY 4.0. The file carries the author, licence and source in its
 glTF header, which this script checks. Copies with that header are in the
 Objaverse data set (https://huggingface.co/datasets/allenai/objaverse).
 Needs numpy and Pillow.
@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from glb_car import Source, Writer, subset
 
@@ -21,31 +21,7 @@ WHEELS = ("WHEEL_LF", "WHEEL_RF", "WHEEL_LR", "WHEEL_RR")
 FIXED_TIME = (2020, 1, 1, 0, 0, 0)
 
 
-def plain_tyres(image):
-    """The tyre walls carry a tyre maker's name. Paint that strip one colour."""
-    image = image.convert("RGB")
-    ImageDraw.Draw(image).rectangle([362, 388, 822, 982], fill=image.getpixel((600, 400)))
-    return image
-
-
 CARS = {
-    "car-gp-formula": {
-        "file": "9e0e706bb5344830b34c560f8819d636.glb",
-        "name": "GP Formula",
-        "scale": 1.0,
-        "hub": 0.243,
-        # The sponsor names are separate stickers with a material of their own.
-        "drop_material": "Decals",
-        "wheels": ("AlloysBack_low", "AlloysFront_low", "AlloysBackCovers_low", "AlloysFrontCovers_low", "Back_Tire_Rubber_low", "Front_Tire_Rubber_low"),
-        "tyres": ("Back_Tire_Rubber_low", "Front_Tire_Rubber_low"),
-        "steering": ("SteeringWheel_low", "Buttons_low", "BottomPads_low", "TopPads_low", "SCREEN_low", "Padels_low", "Launchnob_low"),
-        "steering_axis": None,
-        "eye": (0.0, 0.17, 0.52),
-        "opaque": ("F1_Base",),
-        "images": {0: plain_tyres},
-        # Everything not listed here is the game's own formula car.
-        "physics": {},
-    },
     "car-classic-racer": {
         "file": "9d1d8218772f402e8f928b0d516b5289.glb",
         "name": "Classic Racer",

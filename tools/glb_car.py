@@ -155,6 +155,30 @@ def weld(part):
     return {**part, "vertices": part["vertices"][first], "faces": index.reshape(-1)[part["faces"]]}
 
 
+def smooth(part, angle=40, keep_uv=False):
+    """New normals: soft up to `angle` degrees between faces, hard above. Joins faceted surfaces so they can be simplified."""
+    points, index = np.unique(np.round(part["vertices"][:, :3], 5), axis=0, return_inverse=True)
+    faces = index.reshape(-1)[part["faces"]]
+    good = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])
+    faces, old = faces[good], part["faces"][good]
+    area = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])
+    flat = area / np.maximum(np.linalg.norm(area, axis=1, keepdims=True), 1e-15)
+    corners = faces.reshape(-1)
+    owner = np.repeat(np.arange(len(faces)), 3)
+    order = np.argsort(corners, kind="stable")
+    count = np.bincount(corners, minlength=len(points))
+    start = np.r_[0, np.cumsum(count)][:-1]
+    normal = np.zeros((len(corners), 3))
+    for shift in range(count.max() if len(count) else 0):
+        some = np.flatnonzero(count[corners] > shift)
+        other = owner[order[start[corners[some]] + shift]]
+        near = (flat[owner[some]] * flat[other]).sum(1) > np.cos(np.radians(angle))
+        normal[some[near]] += area[other[near]]
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-15)
+    uv = part["vertices"][old.reshape(-1), 6:8] if keep_uv else np.zeros((len(corners), 2))
+    return weld({**part, "vertices": np.hstack([points[corners], np.round(normal, 3), uv]), "faces": np.arange(len(corners)).reshape(-1, 3)})
+
+
 def pieces(part, gap=1e-5):
     """Loose pieces of a part as (face mask, low corner, high corner)."""
     from scipy.sparse import coo_matrix
