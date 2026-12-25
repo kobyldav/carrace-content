@@ -6,7 +6,7 @@ All are CC BY 4.0 and carry the author, licence and source in their glTF
 header, which is checked. Four of them are modelled after real cars: they
 get our own names, and every maker's and sponsor's badge and lettering is
 replaced with our own.
-Needs numpy, scipy, Pillow and meshoptimizer.
+Needs numpy, scipy, Pillow, meshoptimizer and embreex.
 """
 import sys
 from pathlib import Path
