@@ -1,4 +1,27 @@
 {
   "schema": 1,
-  "sponsors": []
+  "sponsors": [
+    {
+      "name": "TEST",
+      "from": "2026-12-24",
+      "until": "2027-01-25",
+      "where": [
+        "all"
+      ],
+      "pictures": {
+        "8:1": {
+          "sha256": "34329d3816e30c1870ba3eb37e504df7f4b82ec6a3f81b4994a38d367b85bc7f",
+          "bytes": 99376
+        },
+        "4:1": {
+          "sha256": "68b689297b84cf290edea6b467600e4bb1ea059a2ac4f410ac24523af28537a7",
+          "bytes": 60692
+        },
+        "1:1": {
+          "sha256": "63a7f1dcd2e46f05db776fe30b5d3f320fc797797d706d59470e41264c41f408",
+          "bytes": 74570
+        }
+      }
+    }
+  ]
 }
