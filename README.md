@@ -24,6 +24,7 @@ If you own something here and disagree with how it is used, open an issue and it
 | Red Mesa | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new desert circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
 | Amber Forest | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new circuit in an autumn forest with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
 | Longacre Raceway | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | A new fast parkland circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park |
+| Steinfeld Ring | kobyldav, [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | CC BY 4.0 | Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design |
 | Rowan Park | [RCC Design](https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3) | CC BY 4.0 | Full layout. Racing line, pit lane and driving surfaces added, asphalt darkened, two advertising boards replaced, simplified for phones |
 | Classic Racer | [Devekros](https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289) | CC BY 4.0 | Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed |
 | Hanoi Street Circuit | [nothke](https://github.com/nothke/hanoi-track-ac) | MIT | Racing line, run-off surfaces, fence, kerb, barrier and ground textures |
@@ -46,3 +47,7 @@ If you own something here and disagree with how it is used, open an issue and it
 The game takes cars of up to 100 000 triangles. Both car tools first remove what nobody can see, then give wheels a fixed share and spend the rest where the shading bends, so that paint stays free of dents.
 
 `tools/build_circuits.py` builds our own circuits from the parts of Rowan Park; their layouts are in `tools/circuits.py`. It needs the same packages as Rowan Park and also `shapely` and `triangle`.
+
+`tools/build_real_circuits.py` builds circuits from the open map data in `maps/` (© OpenStreetMap contributors, ODbL, and Overture Maps; heights from Terrain Tiles). `tools/pack_map.py` cuts that data out of the downloads; what a map does not show is in `tools/real_circuits.py`.
+
+`tools/add_slots.py` puts sponsor boards into a finished circuit package.

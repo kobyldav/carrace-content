@@ -614,6 +614,16 @@ class Circuit:
         print(f"  {len(spots)} trees")
 
     # --- output ---
+    own = {}
+
+    def extra(self, writer):
+        """More nodes from a subclass; returns their triangle count."""
+        return 0
+
+    def facts(self):
+        """Fields of track.json that a subclass changes."""
+        return {}
+
     def line(self):
         return np.c_[self.path[:, 0], self.heights, self.path[:, 1]]
 
@@ -623,7 +633,9 @@ class Circuit:
         paint = self.spec.get("paint", {})
         for name, parts in self.visual.items():
             alpha, rough, longest, cell = None, 1.0, 1024, 250
-            if name in ("ASPHALT", "KERB"):
+            if name in self.own:
+                image, alpha, rough, cell = self.own[name]
+            elif name in ("ASPHALT", "KERB"):
                 index = kinds["ASPHALT"][0]
                 image = source_image(source, index).convert("RGB")
                 image = asphalt(image) if name == "ASPHALT" else image
@@ -650,6 +662,7 @@ class Circuit:
             for key, piece in cells(merge(parts), min(cell, 6000)):
                 writer.mesh(f"{label}_{key}", piece, len(writer.doc["materials"]) - 1)
                 total += len(piece["faces"])
+        total += self.extra(writer)
         solid = TrackWriter()
         for tag, parts in self.solid.items():
             part = merge(parts)
@@ -671,6 +684,7 @@ class Circuit:
                     "half_width": 3.5, "boxes": [[float(x), RIDE, PIT_BOX_Z] for x in self.boxes()]},
             "mobile_profile": "static-1024-hd-v1", "texture_max_px": 1024, "visual_triangles": total,
         }
+        info.update(self.facts())
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             z.writestr("track.json", json.dumps(info, indent=1))
             z.writestr("visual.glb", writer.data())

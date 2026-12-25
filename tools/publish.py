@@ -37,7 +37,7 @@ def main():
             sys.exit("Not a converted package: " + ", ".join(files))
         if kind == "tracks":
             meta = json.loads(files["track.json"])
-            meta.update(name=item["title"], author=item["author"], source=item["source"], source_rights=item["license"])
+            meta.update(key=key, name=item["title"], author=item["author"], source=item["source"], source_rights=item["license"])
             files["track.json"] = json.dumps(meta, sort_keys=True).encode()
         staged = output / (key + ".tmp")
         with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

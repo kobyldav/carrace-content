@@ -122,9 +122,9 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "A new circuit in an autumn forest with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
       "min_version": 1,
-      "bytes": 12427275,
-      "sha256": "90bddd80b90ea83301774b6f713e4bad42354c045eaaac7f7f8acac1ebd0550e",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-amber-forest-90bddd80b90e.zip",
+      "bytes": 12507990,
+      "sha256": "1a715607ca712dab6f278db89891f6c5af2b3c4c4c964b90bc23dedb8e7094de",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-amber-forest-1a715607ca71.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-amber-forest.jpg"
     },
     {
@@ -136,9 +136,9 @@
       "source": "https://github.com/nothke/hanoi-track-ac",
       "changes": "Racing line, run-off surfaces and fence, kerb, barrier and ground textures added; converted for phones.",
       "min_version": 1,
-      "bytes": 7930567,
-      "sha256": "cd832b49027f5f7611d9d6fe7f5671e7c40d71f8002efb9bc25d714bd5a0e34a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-hanoi-cd832b49027f.zip",
+      "bytes": 8050461,
+      "sha256": "832a44c2b9400d4a8427ae7a65501f17c40721d2a0da0f9830556eeebb940993",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-hanoi-832a44c2b940.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-hanoi.jpg"
     },
     {
@@ -150,9 +150,9 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "A new alpine circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
       "min_version": 1,
-      "bytes": 11516569,
-      "sha256": "53837400b071c38a97eb5af9759bbd1f8f0e6ba08497c1dbc10d9464173a452e",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-kestrel-ridge-53837400b071.zip",
+      "bytes": 11615963,
+      "sha256": "2ad7e4e9d11c8335bfde5aaa680bb10e910797c90fb0f43c9ff4397b5e13f693",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-kestrel-ridge-2ad7e4e9d11c.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-kestrel-ridge.jpg"
     },
     {
@@ -164,9 +164,9 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "A new fast parkland circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
       "min_version": 1,
-      "bytes": 10676867,
-      "sha256": "1519b32d1181083a9ab077272de350f3550d1ba97ca23380fa28aba7d9c5321b",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-longacre-1519b32d1181.zip",
+      "bytes": 10777122,
+      "sha256": "f95b160f3760f7c1c20ff0010361fe54208e71e6a9d5c5c423cb548c1c161ad2",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-longacre-f95b160f3760.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-longacre.jpg"
     },
     {
@@ -178,9 +178,9 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "A new desert circuit with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
       "min_version": 1,
-      "bytes": 10157804,
-      "sha256": "ee1828118421c4cfe7c113d54cd7b9b1cee61e0d56f72be89fa6b1ba1615aac1",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-red-mesa-ee1828118421.zip",
+      "bytes": 10251967,
+      "sha256": "6e676fe57f0eff985341cc9fe042fed82b7c9c3bae113a00b0db77896fb54a8c",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-red-mesa-6e676fe57f0e.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-red-mesa.jpg"
     },
     {
@@ -192,9 +192,9 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "Full layout. Racing line, pit lane and driving surfaces added, asphalt darkened, two advertising boards replaced, simplified for phones.",
       "min_version": 1,
-      "bytes": 21587336,
-      "sha256": "16f7eccb585e3a088a0d903eb60507e29947c295d1749b90cc84ba196b3f583f",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rowan-park-16f7eccb585e.zip",
+      "bytes": 21699291,
+      "sha256": "118ecb1d109889bbd35a0be471bc07fcf5f6c308767d7bc622ae7fea6445a007",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rowan-park-118ecb1d1098.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rowan-park.jpg"
     },
     {
@@ -206,10 +206,24 @@
       "source": "https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3",
       "changes": "A new circuit on an island with its own layout, landscape, racing line and pit lane, built from the buildings, barriers and textures of Rowan Park.",
       "min_version": 1,
-      "bytes": 10749760,
-      "sha256": "cd3429d3259ccf5f94a701007314a2651721d22edd2964208f74c27bab4c401c",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-saltmarsh-bay-cd3429d3259c.zip",
+      "bytes": 10845324,
+      "sha256": "b64499a64ae20b82705d016cc9b0194b8374d5eaf9fe928a5e2248b232ee283d",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-saltmarsh-bay-b64499a64ae2.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-saltmarsh-bay.jpg"
+    },
+    {
+      "key": "track-steinfeld",
+      "kind": "tracks",
+      "title": "Steinfeld Ring",
+      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
+      "license": "CC-BY-4.0",
+      "source": "https://www.openstreetmap.org/copyright",
+      "changes": "Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "min_version": 1,
+      "bytes": 20690447,
+      "sha256": "ea29f4033a3ec6b25278a90ad9a0480f6bd0810c7da444a363ac4a64a5881f43",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-ea29f4033a3e.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg"
     }
   ]
 }
