@@ -539,6 +539,12 @@ class RealCircuit(dt.Details, Circuit):
                 if not rect.intersects(clear.buffer(1.0)):
                     break
                 edge = edge - look
+            else:
+                print("  no room for a stand at", centre.round())
+                continue
+            if rect.buffer(3).intersects(self.road):          # pushed across to another part of the lap
+                print("  a stand would reach the road at", centre.round())
+                continue
             self.stands.append({"edge": edge, "along": along, "look": look, "length": length, "depth": depth, "roof": options["roof"], "shape": rect, "upper": options.get("upper", 0), "canopies": options.get("canopies")})
 
     # --- road ---
@@ -586,7 +592,7 @@ class RealCircuit(dt.Details, Circuit):
             keep = ~shapely.contains(self.road.buffer(0.3), shapely.points(edge)) & ~((np.abs(edge[:, 0] - self.pit_x) < width / 2 + 8) & (np.abs(edge[:, 1]) > self.lane_z))
             for run in np.split(np.arange(len(edge)), np.flatnonzero(np.diff(keep.astype(int))) + 1):
                 if len(run) > 2 and keep[run[0]]:
-                    self.line_on(edge[run], self.lane_height[at[run]])
+                    self.lane_lines = getattr(self, "lane_lines", []) + [(edge[run], self.lane_height[at[run]])]
         quad = lambda x0, x1, z0, z1, uv: self.add("WHITELINE_MARKINGS", upright(sheet(
             np.array([[[x0, y(x0) + 0.024, z0], [x0, y(x0) + 0.024, z1]], [[x1, y(x1) + 0.024, z0], [x1, y(x1) + 0.024, z1]]]), np.array(uv, float))))
         start, pole = self.spec["start"], self.spec.get("pole", 1)
@@ -634,6 +640,13 @@ class RealCircuit(dt.Details, Circuit):
 
     def lay_strips(self):
         """Lay paint, turf and worn edges on the finished ground, with enough corners to follow it on a slope."""
+        for points, heights in getattr(self, "lane_lines", []):          # on the pit lane as it is built, in a tunnel at the height of the lane
+            n = len(points)
+            fine = np.linspace(0, n - 1, (n - 1) * 3 + 1)
+            points = np.c_[np.interp(fine, np.arange(n), points[:, 0]), np.interp(fine, np.arange(n), points[:, 1])]
+            heights = np.interp(fine, np.arange(n), heights)
+            built = self.surface(points)
+            self.line_on(points, np.where(np.abs(built - heights) < 0.5, np.maximum(built, heights - 0.02) + 0.006, heights))
         for material, rows, uv, lift, more in self.laid:
             for axis, times in enumerate(more):
                 n = rows.shape[axis]
