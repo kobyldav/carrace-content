@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
+import shapely.affinity
 import triangle
 from PIL import Image
 from scipy import sparse
@@ -1340,6 +1341,7 @@ class RealCircuit(Circuit):
             look = self.path[self.at(m - back)] - p
             self.drop(vn.screen(wide), *p, np.arctan2(*look))
             self.spots.append((p, wide))
+            self.spots += [(p + look / np.hypot(*look) * t, 6.5) for t in (9, 18, 27, 36)]          # nothing grows in front of it
         cars = self.small_cars()
         spots = []
         for g in lines_of(self.parking):
@@ -1656,6 +1658,7 @@ class RealCircuit(Circuit):
         """Single trees along the edges of the woods, in the scrub and on their own."""
         wood = self.spec["trees"]
         off = unary_union([self.free.buffer(4), self.bridge.buffer(5), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
+        off = off.union(unary_union([shapely.affinity.translate(s["shape"], *(s["look"] * t)).buffer(2) for s in self.stands for t in (9, 18, 27)]))
         if wood.get("clear"):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
