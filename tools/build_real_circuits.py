@@ -269,6 +269,8 @@ class RealCircuit(Circuit):
         if wide := spec.get("hard_verge"):          # asphalt instead of grass along the whole lap
             lap_ = (0, self.length - 1)
             self.tarmac = whole(unary_union([self.tarmac] + [self.strip(*lap_, s, half - 0.5, half + wide) for s in (-1, 1)]).difference(keep))
+        if spec.get("hard"):          # and in places, mostly between the main straight and its walls
+            self.tarmac = whole(unary_union([self.tarmac] + [self.strip(m0, m1, where, half - 0.5, half + wide) for m0, m1, where, wide in spec["hard"]]).difference(keep))
         self.gravel = whole(unary_union(gravel).difference(self.road.buffer(2.2)).difference(self.pit.buffer(3)).difference(self.tarmac.buffer(0.3)).buffer(-1).buffer(1))
 
         # The space inside the barriers.
