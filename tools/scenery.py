@@ -615,7 +615,7 @@ def leaves(seed=61):
         sheet_ = np.zeros((size * 2, size * 2, 4), np.uint8)
         for row in range(2):
             for column in range(2):
-                hue = ((82, 104, 50), (104, 116, 54))[column]
+                hue = ((74, 98, 50), (92, 108, 54))[column]
                 image = Image.new("RGBA", (size * big, size * big), (*[int(c * 0.6) for c in hue], 0))
                 pen = ImageDraw.Draw(image)
                 if row == 0:          # a crown out of many boughs, lit from above
@@ -662,7 +662,7 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         faces.append(corners)
         uv.append(square)
         for c in corners:
-            n = (np.array(c) - middle) / half + [0, 0.55, 0]
+            n = (np.array(c) - middle) / half + [0, 0.3, 0]
             normals.append(n / max(np.linalg.norm(n), 1e-6))
 
     lobes = np.c_[rng.uniform(-0.3, 0.3, 4), [0.22, -0.1, -0.22, 0.05], rng.uniform(-0.3, 0.3, 4)]          # no crown is a ball
@@ -673,12 +673,13 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         across = np.array([np.cos(a), 0, np.sin(a)]) * half[0] * size
         for flip in (False, True):
             card(middle, across, np.array([0, half[1] * size, 0]), 0, flip)
-    for k in range(cards):
-        y = 1 - 1.75 * (k + 0.5) / cards
+    boughs = max(1, round(cards * 0.62))
+    for k in range(boughs if cards else 0):          # each bough is a pair of crossed pictures: seen on edge, one alone is a streak
+        y = 1 - 1.75 * (k + 0.5) / boughs
         a = k * 2.399963 + rng.uniform(-0.3, 0.3)
         out_ = np.array([np.sqrt(max(0, 1 - y * y)) * np.cos(a), y, np.sqrt(max(0, 1 - y * y)) * np.sin(a)])
         centre = middle + (out_ * rng.uniform(0.6, 0.82) + lobes[k % 4] * (cards > 8)) * half
-        centre[1] = min(centre[1], middle[1] + half[1] * 0.74)          # no bough floats above the crown
+        centre[1] = min(centre[1], middle[1] + half[1] * 0.8)          # no bough floats above the crown
         face = out_ * [1, 0.35, 1] + rng.normal(0, 0.22, 3)          # upright: a bough seen on edge is a streak in the sky
         face /= np.linalg.norm(face)
         across = np.cross([0, 1, 0], face)
@@ -686,8 +687,9 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         up = np.cross(face, across)
         turn = rng.uniform(-0.6, 0.6)
         across, up = across * np.cos(turn) + up * np.sin(turn), up * np.cos(turn) - across * np.sin(turn)
-        s = half[0] * rng.uniform(0.6, 0.8)
+        s = half[0] * rng.uniform(0.52, 0.7)
         card(centre, across * s, up * s, 1)
+        card(centre, (face * 0.9 + across * 0.3) * s, up * s, 1)
     crown = quads(faces, uv)
     crown["vertices"][:, 3:6] = normals
     out["TREES_LEAF"].append(crown)
