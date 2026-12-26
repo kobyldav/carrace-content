@@ -379,6 +379,35 @@ def flag_panel():
             "LED_PANEL": [quads([[[-w + 0.04, y - h + 0.04, 0.1], [w - 0.04, y - h + 0.04, 0.1], [w - 0.04, y + h - 0.04, 0.1], [-w + 0.04, y + h - 0.04, 0.1]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])]}
 
 
+LENS = 0.22
+
+
+def lens(x, y, z):
+    """Dark glass of a signal lamp, looking towards +z."""
+    turn = np.linspace(0, 2 * np.pi, 13)[:12]
+    ring = np.c_[x + np.cos(turn) * LENS / 2, y + np.sin(turn) * LENS / 2, np.full(12, z)]
+    return quads([[ring[k], ring[k + 1], ring[10 - k], ring[(11 - k) % 12]] for k in range(5)], np.zeros((5, 4, 2)) + 0.5)
+
+
+def start_lights(y=0.0):
+    """Five columns of lamps, looking towards +z. Returns the parts and the lamps by group: (x, y, z, column from the left as a driver sees it)."""
+    out, lamps = {"DARK_STEEL": [], "SIGNAL_GLASS": []}, {"red": [], "green": [], "yellow": []}
+    for k in range(5):
+        x = (k - 2) * 0.72
+        out["DARK_STEEL"] += [block([x - 0.27, y, -0.16], [x + 0.27, y + 1.42, 0.0], bottom=True)]
+        for row, group in ((0.22, "red"), (0.54, "red"), (0.88, "yellow"), (1.20, "green")):
+            out["SIGNAL_GLASS"].append(lens(x, y + row, 0.01))
+            out["DARK_STEEL"].append(block([x - 0.15, y + row + 0.125, 0.0], [x + 0.15, y + row + 0.14, 0.15], bottom=True))
+            lamps[group].append((x, y + row, 0.0, k))
+    return out, lamps
+
+
+def exit_light():
+    """Red over green on a post beside the pit exit, looking towards +z."""
+    out = {"DARK_STEEL": [block([-0.05, -0.6, -0.12], [0.05, 1.7, -0.02]), block([-0.2, 1.7, -0.16], [0.2, 2.46, 0.0], bottom=True)], "SIGNAL_GLASS": [lens(0, 2.26, 0.01), lens(0, 1.92, 0.01)]}
+    return out, [(0, 2.26, 0.0, 0), (0, 1.92, 0.0, 1)]
+
+
 def screen(wide=11.0, foot=5.0):
     """A big screen on a lattice frame, looking towards +z."""
     high, w = wide * 9 / 16, wide / 2

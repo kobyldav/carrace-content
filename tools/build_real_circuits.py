@@ -618,7 +618,7 @@ class RealCircuit(Circuit):
             "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
             "PAINTED_RUNOFF": (self.painted(look.get("paint", ((120, 26, 24), (150, 150, 147)))), None, 0.9, 300),
             # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
-            "ASPHALT": (vn.asphalt(look.get("asphalt", (48, 49, 52)))(), None, 1.0, 200),
+            "ASPHALT": (vn.asphalt(look.get("asphalt", (90, 91, 94)))(), None, 1.0, 200),
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
@@ -628,7 +628,7 @@ class RealCircuit(Circuit):
             "RUNOFF_BANDS": (vn.bands(look.get("bands", [(0, 1.6, (42, 70, 52)), (1.6, 1.8, (190, 190, 186)), (4.4, 7.4, (30, 38, 62)), (7.8, 8.6, (100, 32, 34))])), None, 0.95, 300),
             "STAND_BACK": (vn.facade(accent=look.get("accent", (30, 48, 92))), None, 0.7, 400), "STAND_FASCIA": (sc.shade(Image.new("RGB", (128, 128), look.get("fascia", (214, 216, 220))), 9, 0.02), None, 0.6, 400),
             "GLASS_CURTAIN": (vn.curtain(), None, 0.25, 400), "GARAGE_ROOM": (vn.garages(), None, 0.8, 400), "GARAGE_SIGN": (vn.headers(), None, 0.6, 400), "GARAGE_FLOOR": (sc.shade(Image.new("RGB", (128, 128), (150, 152, 156)), 10, 0.03), None, 0.5, 400),
-            "LED_PANEL": (vn.panel(), None, 0.5, 400), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
+            "LED_PANEL": (vn.panel(), None, 0.5, 400), "SIGNAL_GLASS": (Image.new("RGB", (16, 16), (26, 24, 26)), None, 0.3, 200), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
             "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (44, 78, 88))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
@@ -750,6 +750,15 @@ class RealCircuit(Circuit):
             for p in pieces:
                 self.add(name, sc.moved(p, x, y, z, yaw, grade))
 
+    def signal(self, parts, lamps, x, z, yaw, y):
+        """Lamp housings at a place; keeps where each lamp ends up for the game."""
+        self.drop(parts, x, z, yaw, y)
+        c, s = np.cos(yaw), np.sin(yaw)
+        for group, places in lamps.items():
+            for a, up, b, number in places:
+                row = [x + a * c + b * s, y + up, z - a * s + b * c, s, 0.0, c]
+                self.lamps[group].append([round(float(v), 3) for v in row] + ([number] if group in ("red", "pit_exit") else []))
+
     def build_pits(self):
         g, side = self.spec["garages"], self.side
         width, y = g["bays"] * g["bay"], lambda x: x * self.grade
@@ -779,9 +788,18 @@ class RealCircuit(Circuit):
             self.drop(vn.perch(k), a, z + side * 0.55, 0 if side > 0 else np.pi, y(a))
         # Start gantry.
         start = self.spec["start"] + 12
-        lights = centred([k for k in KIT if k.startswith(("STARTLIGHTS", "Semaphore"))])
+        lights, lamps = vn.start_lights()
         self.drop(vn.portal(2 * self.half + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
-        self.put(lights, start - 1.0, 0, y=y(start) + 5.0)
+        self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
+        self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start) + 4.75)
+        # Light at the end of the pit lane, on the far side from the road.
+        i = np.argmin(np.abs(self.lane[:, 0] - (self.pit_x + width / 2 + 22)) + (np.sign(self.lane[:, 1]) != side) * 1e6)
+        go = self.lane[min(i + 3, len(self.lane) - 1)] - self.lane[max(i - 3, 0)]
+        go = go / np.hypot(*go) * (1 if go[0] > 0 else -1)
+        out = np.array([-go[1], go[0]]) * side
+        spot = self.lane[i] + out * 4.4
+        parts, lamps = vn.exit_light()
+        self.signal(parts, {"pit_exit": lamps}, *spot, np.arctan2(*-go), self.lane_height[i])
         # Paddock: lorries, campers and cars in rows.
         cars, big = self.small_cars(), variants("TRUCK_") + variants("MOTORHOME_")
         back = self.front + g["depth"]
@@ -1132,7 +1150,8 @@ class RealCircuit(Circuit):
             "spawn": spot(start, start * self.grade, 2.6 * self.spec.get("pole", 1)),
             "pit": {"line": [spot(a, b, c) for (a, c), b in zip(lane, high)], "box": spot(lane[middle, 0], high[middle], lane[middle, 1]), "half_width": 3.5,
                     "boxes": [spot(a, a * self.grade, self.side * self.box_z) for a in x]},
-            "signals": {"panels": self.signals},
+            "signals": {**self.lamps, "panels": self.signals},
+            "lighting": {"floodlit": True},
             "banners": [{"slot": k, "shape": s["shape"], "place": s["place"]} for k, s in self.slots.items()],
         }
 
