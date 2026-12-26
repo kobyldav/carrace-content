@@ -626,6 +626,8 @@ class RealCircuit(Circuit):
         height = self.land.height(flat)
         edge = shapely.distance(self.road.boundary, shapely.points(flat)) < 0.06
         height[edge] = self.near_heights[: self.road_points][cKDTree(self.near_points[: self.road_points]).query(flat[edge])[1]]
+        self.ground_mesh = np.c_[flat, height][faces]
+        self.ground_tree = shapely.STRtree(shapely.polygons(flat[faces]))
         slope = [(self.land.height(flat + d) - self.land.height(flat - d)) / 4 for d in ([2.0, 0], [0, 2.0])]
         normal = np.c_[-slope[0], np.ones(len(flat)), -slope[1]]
         normal /= np.linalg.norm(normal, axis=1, keepdims=True)
@@ -741,7 +743,7 @@ class RealCircuit(Circuit):
             face = out * np.cos(turn) + np.array([-out[1], out[0]]) * np.sin(turn)
             right = np.array([face[1], -face[0]])          # as seen from outside
             pine = self.rng.random() < pines
-            y = self.land.height([p])[0] - 0.4
+            y = self.surface([p])[0] - 0.4
             c = int(self.rng.integers(2))
             if pine:
                 high = tall * self.rng.uniform(1.0, 1.55)
@@ -1027,9 +1029,24 @@ class RealCircuit(Circuit):
         self.add("DEBRIS_FENCE", sheet(rows, np.stack(np.broadcast_arrays(np.arange(len(points), dtype=float)[:, None], np.array([1.0, 0.0])[None]), -1)))
 
     # --- buildings ---
+    def surface(self, points):
+        """Height of the ground as it is built: between its corners it can lie lower or higher than the land it follows."""
+        points = np.atleast_2d(np.asarray(points, float))
+        height = self.land.height(points)
+        if not hasattr(self, "ground_tree"):
+            return height
+        at, face = self.ground_tree.query(shapely.points(points), predicate="intersects")
+        a, b, c = (self.ground_mesh[face, k] for k in range(3))
+        p = points[at]
+        det = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+        u = ((b[:, 1] - c[:, 1]) * (p[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (p[:, 1] - c[:, 1])) / det
+        v = ((c[:, 1] - a[:, 1]) * (p[:, 0] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (p[:, 1] - c[:, 1])) / det
+        height[at] = u * a[:, 2] + v * b[:, 2] + (1 - u - v) * c[:, 2]
+        return height
+
     def drop(self, parts, x, z, yaw=0.0, y=None, grade=0.0):
         """Parts by material at a place on the ground."""
-        y = self.land.height([[x, z]])[0] if y is None else y
+        y = self.surface([[x, z]])[0] if y is None else y
         for name, pieces in parts.items():
             for p in pieces:
                 self.add(name, sc.moved(p, x, y, z, yaw, grade))
@@ -1527,7 +1544,7 @@ class RealCircuit(Circuit):
                             if kind == "PALM":
                                 self.drop(palms[self.rng.integers(6)], *p, self.rng.uniform(0, 6.28))
                             else:
-                                y = self.land.height([p])[0] - 0.15
+                                y = self.surface([p])[0] - 0.15
                                 self.drop(self.broadleaf(kind, True), *p, self.rng.uniform(0, 6.28), y)
                             self.spots.append((p, 3))
                 elif kind == "cabins":
@@ -1610,7 +1627,7 @@ class RealCircuit(Circuit):
             p = p + self.right[i] * side * 1.4
             inner = -self.right[i] * side
             yaw, reach = np.arctan2(*inner), min(5.5, d - self.half + 1)
-            y0 = self.land.height([p])[0]
+            y0 = self.surface([p])[0]
             if any(np.hypot(*(p - q)) < 16 for q in posts):
                 continue
             posts.append(p)
@@ -1673,7 +1690,7 @@ class RealCircuit(Circuit):
         rows = [p for a, b in rows for p in np.linspace(a, b, max(2, round(np.hypot(*(b - a)) / 11))) if not off.contains(Point(p)) or self.streets.contains(Point(p))]
         if rows:
             spots, kinds = np.vstack([spots, rows]), np.r_[kinds, [wood.get("row_kind", "PALM")] * len(rows)]
-        for p, kind, y in zip(spots, kinds, self.land.height(spots) - 0.15):
+        for p, kind, y in zip(spots, kinds, self.surface(spots) - 0.15):
             if kind == "PALM":
                 group = palms if self.near_tree.query(p)[0] < 85 else far_palms
                 self.drop(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), y)
