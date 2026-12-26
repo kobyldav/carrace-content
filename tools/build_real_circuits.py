@@ -394,6 +394,7 @@ class RealCircuit(Circuit):
                 self.add_solid("curb_kerbs", part)
         self.build_bands()
         self.build_turf()
+        self.build_marks()
         # Pit lane edges, grid, start line and boxes.
         side, y = self.side, lambda x: x * self.grade
         g = self.spec["garages"]
@@ -437,6 +438,59 @@ class RealCircuit(Circuit):
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.03
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
                 self.add("RUNOFF_BANDS", upright(sheet(rows, uv)))
+
+    def mark(self, metres, across, kind, wide=0.15, lift=0.012):
+        """One pair of tyre marks. across: distance to the right of the middle of the road, for each metre."""
+        i = np.floor(metres / STEP).astype(int)
+        t = (metres / STEP - i)[:, None]
+        i, j = i % len(self.path), (i + 1) % len(self.path)
+        p, r, h = (a[i] * (1 - t) + a[j] * t for a in (self.path, self.right, self.heights[:, None]))
+        for wheel in (-0.8, 0.8):
+            rows = np.stack([p + r * (across + wheel + o)[:, None] for o in (-wide, wide)], 1)
+            y = np.repeat(h, 2, 1)
+            off = np.abs(across + wheel) > self.half - 0.1
+            if off.any():
+                y[off] = self.land.height(rows[off].reshape(-1, 2)).reshape(-1, 2) + 0.03
+            uv = np.stack(np.broadcast_arrays(np.linspace(0, 1, len(metres))[:, None], np.array([kind * 0.25 + 0.01, kind * 0.25 + 0.24])[None]), -1)
+            self.add("TYRE_MARKS", upright(sheet(np.stack([rows[..., 0], y + lift, rows[..., 1]], -1), uv)))
+
+    def build_marks(self):
+        """Tyre marks where cars brake, slide and start."""
+        rng = np.random.default_rng(self.spec["seed"] + 500)
+        line, room = self.racing_line(), self.half - 1.2
+        bend = gaussian_filter1d(self.bend, 2, mode="wrap")
+        lateral = lambda m: np.interp(m / STEP, np.arange(-len(line), 2 * len(line)), np.tile(line, 3))
+        for turn in (-1, 1):
+            for run in runs(bend * turn > 1 / 110):
+                sharp = np.max(np.abs(bend[run]))
+                if len(run) < 3 or self.deck[run].any():
+                    continue
+                entry = run[0] * STEP
+                for _ in range(int(np.clip(sharp * 600, 6, 18))):          # locked wheels on the way in
+                    long = rng.uniform(14, 62)
+                    end = entry + rng.normal(-6, 16)
+                    m = np.arange(end - long, end + 0.1, 3.0)
+                    across = lateral(m) + rng.normal(0, 1.1) + rng.normal(0, 0.5) * np.linspace(0, 1, len(m))
+                    self.mark(m, np.clip(across, -room, room), rng.integers(4), rng.uniform(0.11, 0.17))
+                for _ in range(rng.integers(1, 4)):                        # and one or two that ran wide onto the asphalt
+                    m0 = entry + rng.uniform(-20, len(run) * STEP * 0.4)
+                    m = np.arange(m0, m0 + rng.uniform(26, 50), 2.0)
+                    across = lateral(m) - turn * np.linspace(0, 1, len(m)) ** 1.7 * rng.uniform(10, 20)
+                    i = (m / STEP).astype(int) % len(self.path)
+                    where = self.path[i] + self.right[i] * across[:, None]
+                    fine = shapely.contains(self.tarmac.union(self.road).buffer(-0.9), shapely.points(where)) | (np.abs(np.abs(across) - self.half) < 1.8)
+                    stop = np.argmin(fine) if not fine.all() else len(fine)
+                    if stop > 6 and abs(across[stop - 1]) > self.half + 2.5:
+                        self.mark(m[:stop], across[:stop], rng.integers(4), 0.13)
+        start, pole = self.spec["start"], self.spec.get("pole", 1)
+        for i in range(self.spec["grid"]):                                 # black stripes in front of every starting place
+            x, z = start - 8 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
+            y = lambda q: q * self.grade
+            for wheel in (-0.75, 0.75):
+                rows = np.array([[[q, y(q) + 0.014, z + wheel + o] for o in (-0.16, 0.16)] for q in np.linspace(x, x + rng.uniform(9, 17), 5)])
+                kind = rng.integers(4)
+                uv = np.stack(np.broadcast_arrays(np.linspace(1, 0, 5)[:, None], np.array([kind * 0.25 + 0.01, kind * 0.25 + 0.24])[None]), -1)
+                self.add("TYRE_MARKS", upright(sheet(rows, uv)))
 
     SERVICE = (5.6, 9.4)
 
@@ -716,6 +770,7 @@ class RealCircuit(Circuit):
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
             "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78))), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
             "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
+            "TYRE_MARKS": (vn.tyre_marks(), "BLEND", 0.8, 160),
             "KERB_BLOCKS": (vn.kerb(*look.get("kerb", ((176, 22, 26), (214, 214, 210)))), None, 0.9, 250),
             "RUNOFF_BANDS": (vn.bands(look.get("bands", [(0, 1.6, (42, 70, 52)), (1.6, 1.8, (190, 190, 186)), (4.4, 7.4, (30, 38, 62)), (7.8, 8.6, (100, 32, 34))])), None, 0.95, 300),
             "STAND_BACK": (vn.facade(accent=look.get("accent", (30, 48, 92))), None, 0.7, 400), "STAND_FASCIA": (sc.shade(Image.new("RGB", (128, 128), look.get("fascia", (214, 216, 220))), 9, 0.02), None, 0.6, 400),

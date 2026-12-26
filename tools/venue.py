@@ -386,11 +386,34 @@ def lamp_post(high=13.5, reach=4.0):
 
 
 def lamp_head(wide=2.2, deep=0.75):
-    """The luminaire itself. The game looks for its name and lights the road from it at night."""
-    body = block([-wide / 2, 0.06, -deep / 2], [wide / 2, 0.3, deep / 2])
-    face = quads([[[-wide / 2, 0.05, -deep / 2], [wide / 2, 0.05, -deep / 2], [wide / 2, 0.05, deep / 2], [-wide / 2, 0.05, deep / 2]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])
-    body["vertices"][:, 6:8] = 0.02
-    return {"vertices": np.vstack([body["vertices"], face["vertices"]]), "faces": np.vstack([body["faces"], face["faces"] + len(body["vertices"])])}
+    """The luminaire itself: three slim bars, so that its shadow on the road stays thin. The game looks for its name and lights the road from it at night."""
+    parts = []
+    for k in (-1, 0, 1):
+        z0, z1 = k * deep * 0.42 - 0.09, k * deep * 0.42 + 0.09
+        body = block([-wide / 2, 0.06, z0], [wide / 2, 0.2, z1])
+        body["vertices"][:, 6:8] = 0.02
+        v0, v1 = (k + 1) / 3, (k + 2) / 3
+        parts += [body, quads([[[-wide / 2, 0.05, z0], [wide / 2, 0.05, z0], [wide / 2, 0.05, z1], [-wide / 2, 0.05, z1]]], [[[0, v1], [1, v1], [1, v0], [0, v0]]])]
+    first = np.cumsum([0] + [len(q["vertices"]) for q in parts])
+    return {"vertices": np.vstack([q["vertices"] for q in parts]), "faces": np.vstack([q["faces"] + n for q, n in zip(parts, first)])}
+
+
+def tyre_marks():
+    """Black marks left by locked and spinning tyres, four kinds side by side. u runs along the mark, v across the four."""
+    rng = np.random.default_rng(77)
+    alpha = np.zeros((128, 512))
+    u, v = np.arange(512) / 511, (np.arange(32) - 15.5) / 16
+    for k in range(4):
+        edge = np.clip((1 - np.abs(v)) * 3.2, 0, 1) * (0.75 + 0.25 * np.abs(v))
+        fade = np.clip(u / (0.25 + 0.1 * k), 0, 1) ** 1.4 * np.clip((1 - u) / (0.06 + 0.05 * k), 0, 1)
+        along = gaussian_filter(rng.normal(0, 1, (1, 512)), (0, 7))[0]
+        ribs = gaussian_filter(rng.normal(0, 1, (32, 512)), (0.7, 26))
+        tone = 1 + 0.22 * along / along.std() + 0.2 * ribs / ribs.std()
+        alpha[k * 32: k * 32 + 32] = np.clip(edge[:, None] * fade * tone, 0, 1.2) * (0.62, 0.5, 0.42, 0.34)[k]
+    image = np.zeros((128, 512, 4), np.uint8)
+    image[..., :3] = (17, 17, 18)
+    image[..., 3] = np.uint8(np.clip(alpha, 0, 1) * 255)
+    return Image.fromarray(image, "RGBA")
 
 
 def flag_panel():
