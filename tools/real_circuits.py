@@ -4,33 +4,13 @@ import numpy as np
 
 from circuits import ground
 from scenery import arch, big_wheel, grid_shell, round_tower
-
-
-def old_bus_stop(lap):
-    """The road ran straight on to the pits here, with a lay-by chicane on its left."""
-    at = np.r_[0, np.cumsum(np.hypot(*np.diff(lap, axis=0).T))]
-    line = np.array([(-430, -143), (-342, -101), (-255, -57), (-185, -18), (-145, -4), (-110, 0), (-60, 0)], float)
-    far = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]
-    along = np.arange(0, far[-1], 3.0)
-    path = np.c_[np.interp(along, far, line[:, 0]), np.interp(along, far, line[:, 1])]
-    way = np.gradient(path, axis=0)
-    way /= np.hypot(*way.T)[:, None]
-    ease = lambda a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((along - a) / (b - a), 0, 1))
-    aside = 27 * ease(84, 110) * (1 - ease(196, 226))
-    path -= np.c_[-way[:, 1], way[:, 0]] * aside[:, None]
-    rest = lap[(at > 290) & (at < 6790)]
-    return np.vstack([path, rest])
+from venue import wing_bridge
 
 
 def exit_beside_turn_1(lane):
     """The real exit dives under the road; here it runs outside the first corner and joins after it."""
     tail = [(215, 14.5), (238, 11), (252, -4), (257, -30), (254, -60), (248, -90), (240, -116), (233, -135)]
     return np.vstack([lane[(lane[:, 0] < 205) & (lane[:, 1] > -6) & (np.arange(len(lane)) < 40)], tail])
-
-
-def old_pit_entry(lane):
-    lead = [(-172, -10), (-155, -1), (-140, 6), (-120, 12), (-100, 14)]
-    return np.vstack([lead, lane[(lane[:, 0] > -90) & (np.arange(len(lane)) > 5)]])
 
 
 REAL = {
@@ -75,7 +55,7 @@ REAL = {
         "code": "spa", "origin": (5.9685, 50.4375), "height_limits": (200, 800), "near": 1650,
         "shift": (738, 158.7), "straight": ((5.96722, 50.4418), (5.96381, 50.44558)), "middle": (-810, -400),
         "lap": [613486590, 126807099, 175178443, 175178448, 126807110, 126835639, 126835637, 126835638, 1430527230, 24449918, 126807113, 175195997, 126807111, 126807112, 1359025268, 126807106, 1359025267, 126807103, 126807101, 126807109, 126807116, 175371353, 175371365, 126807100, 176133746, 126807114, 176133745, 178964809, 126807105, 637268672],
-        "pit": [323851541], "lap_fix": old_bus_stop, "pit_fix": old_pit_entry,
+        "pit": [323851541], 
         "name": "Valbrume", "seed": 52, "width": 11.6, "radius": 1630, "verge": 7, "start": 60, "grid": 20, "pit_straight": (-100, 200), "pit_ease": 25, "tightest": 14, "smooth": 5,
         "garages": {"front": 21.5, "depth": 21, "bays": 40, "bay": 7.0, "middle": 12, "lane": 14.0, "floors": 2, "boxes": 13, "yard": 55},
         "remove": [],
@@ -222,6 +202,46 @@ REAL = {
             {"slot": "last_corner", "kind": "row", "from": 4870, "to": 4990, "side": -1, "place": "Boards outside the last corner"},
             {"slot": "tower_1", "kind": "tower", "position": (275, 20), "face": (120, 0), "place": "Tower at turn 1"},
             {"slot": "tower_2", "kind": "tower", "position": (-500, 90), "face": (-420, 0), "place": "Tower at turn 6"},
+        ],
+    },
+    "track-jinlin": {
+        "code": "shanghai", "raceways": "shanghai.pkl", "origin": (121.2212, 31.3374), "height_limits": (-4, 40), "near": 1450, "blur": (2.5, 7),
+        "shift": (40, 4.15), "straight": ((121.2226646, 31.337732700000004), (121.21864110000001, 31.336924300000003)), "middle": (-40, 330),
+        "lap": [156328670], "pit": [107371147, 107371138],
+        "name": "Jinlin", "seed": 96, "width": 14.0, "radius": 1230, "verge": 8, "start": 80, "grid": 20, "pit_straight": (-330, 230), "pit_ease": 60, "tightest": 13,
+        "garages": {"front": 27, "depth": 32, "bays": 44, "bay": 7.4, "middle": 0, "lane": 14.5, "floors": 3, "boxes": 13, "yard": 18, "roof_reach": 9},
+        "remove": [(0, 43)], "glass": {},
+        "tarmac": [(270, 480, -1, 26, {"lead": 0.5}), (560, 740, 1, 16, {}), (1290, 1430, -1, 34, {"lead": 0.5}), (1690, 1960, 1, 16, {}), (1990, 2230, -1, 16, {}), (2270, 2400, 1, 14, {}), (2400, 2500, 1, 14, {}), (2880, 2980, 1, 16, {}),
+                   (3080, 3330, -1, 20, {}), (4530, 4690, -1, 48, {"lead": 0.55}), (4900, 5010, 1, 14, {})],
+        "gravel": [(330, 480, -1, 12, {"gap": 29}), (580, 720, 1, 11, {"gap": 19}), (1330, 1420, -1, 12, {"gap": 37}), (1730, 1930, 1, 14, {"gap": 19}), (2030, 2210, -1, 14, {"gap": 19}), (3110, 3310, -1, 16, {"gap": 23}), (4580, 4680, -1, 12, {"gap": 50})],
+        "paint": [], "verges": [(0, 250, -1, 5), (5060, 5450, -1, 5)],
+        "stand_options": {(0, 0): {"skip": True}, (-483, -214): {"skip": True}, (-601, -166): {"skip": True}, (362, -40): {"depth": 26, "roof": True}, (495, -33): {"depth": 26, "roof": True}, (535, 92): {"depth": 28, "length": 180}},
+        "stands": [([(-131, -64), (131, -64), (131, -17), (-131, -17)], {"roof": True, "depth": 24, "upper": 22}),
+                   ([(-543, -335), (-515, -345), (-418, -83), (-446, -72)], {"depth": 24, "canopies": (15.5, 17, 27)}),
+                   ([(-652, -302), (-624, -312), (-532, -30), (-560, -20)], {"depth": 24, "canopies": (15.5, 17, 27)})],
+        "brake_boards": [(250, -1), (1300, -1), (2880, 1), (4560, -1)],
+        "screens": [(330, -1, 13, 34), (1380, -1, 11, 9), (3000, 1, 11, 8), (4480, 1, 13, 8)],
+        "bank": (12, 60), "height_smooth": 20, "cars": 320,
+        "trees": {"count": 3600, "space": 5.5, "canopy": 9, "loose": 0.0032, "size": 0.8, "mix": {"TREE_OAK": 4, "TREE_ROWAN": 3, "TREE_BUSH": 3}, "row_kind": "TREE_OAK",
+                  "rows": [((-230, -110), (250, -110)), ((-230, -128), (250, -128)), ((-560, 60), (-400, 500)), ((-575, 66), (-415, 506)), ((560, 220), (640, 640)), ((-400, 540), (-260, 900))]},
+        "far": 8600, "far_look": {"wood": (66, 80, 54), "open": (112, 114, 92), "wood_slope": (0.05, 0.15)},
+        "look": {"seats": [(176, 34, 38), (206, 206, 204), (176, 34, 38)], "tent": (226, 228, 228), "house": (214, 216, 218), "house_b": (176, 180, 186), "roof": (196, 200, 204), "wall": (120, 22, 28), "accent": (150, 30, 34), "bands": [(0, 1.8, (40, 78, 58)), (1.8, 2.0, (190, 190, 186)), (4.6, 7.6, (120, 32, 34)), (8.0, 8.8, (150, 128, 60))]},
+        "landmarks": [lambda c: [c.drop(wing_bridge(150, 34, 20, 15, (-46, 52)), x, 2, 0, 0) for x in (-178, 178)]],
+        "banners": [
+            {"slot": "bridge_1", "kind": "bridge", "at": 5380, "place": "Bridge over the main straight"},
+            {"slot": "bridge_2", "kind": "bridge", "at": 900, "place": "Bridge on the run to the hairpin"},
+            {"slot": "bridge_3", "kind": "bridge", "at": 2640, "place": "Bridge in the infield"},
+            {"slot": "bridge_4", "kind": "bridge", "at": 3900, "place": "Bridge on the long back straight"},
+            {"slot": "straight_1", "kind": "row", "from": 5180, "to": 5420, "side": -1, "place": "Boards along the main straight"},
+            {"slot": "turn_1", "kind": "row", "from": 290, "to": 470, "side": -1, "place": "Boards outside turn 1"},
+            {"slot": "turn_3", "kind": "row", "from": 580, "to": 720, "side": 1, "place": "Boards outside turn 3"},
+            {"slot": "turn_6", "kind": "row", "from": 1320, "to": 1420, "side": -1, "place": "Boards outside turn 6"},
+            {"slot": "turn_7", "kind": "row", "from": 1730, "to": 1930, "side": 1, "place": "Boards outside turn 7"},
+            {"slot": "turn_8", "kind": "row", "from": 2030, "to": 2200, "side": -1, "place": "Boards outside turn 8"},
+            {"slot": "turn_13", "kind": "row", "from": 3100, "to": 3300, "side": -1, "place": "Boards outside the long right"},
+            {"slot": "hairpin", "kind": "row", "from": 4560, "to": 4680, "side": -1, "place": "Boards outside the hairpin"},
+            {"slot": "last_corner", "kind": "row", "from": 4910, "to": 5000, "side": 1, "place": "Boards outside the last corner"},
+            {"slot": "tower_1", "kind": "tower", "position": (400, -8), "face": (250, 0), "place": "Tower at turn 1"},
         ],
     },
 }

@@ -518,6 +518,64 @@ def stand(length, depth, roof, first=2.1, pitch=0.85, rise=0.46):
     return out
 
 
+def ellipse_shell(length, wide, high, floor, bulge=0.12, turns=28, along=16):
+    """A long building with an oval section that tapers at both ends; its axis is z. Returns skin quads by band: glass belt and light shell."""
+    t = np.linspace(-1, 1, along + 1)
+    size = (1 - np.abs(t) ** 3.2) ** 0.5 * (1 - bulge) + bulge
+    a = np.linspace(0, 2 * np.pi, turns + 1)
+    ring = np.stack([np.cos(a), np.sin(a)], -1)
+    ring = np.sign(ring) * np.abs(ring) ** 0.8
+    points = np.stack([np.outer(size, ring[:, 0]) * wide / 2, floor + high / 2 + np.outer(size ** 0.5, ring[:, 1]) * high / 2, np.repeat(t[:, None] * length / 2, turns + 1, 1)], -1)
+    out = {"GLASS_CURTAIN": [], "STAND_FASCIA": [], "STAND_ROOF": []}
+    for k in range(turns):
+        name = "GLASS_CURTAIN" if abs(np.sin((a[k] + a[k + 1]) / 2)) < 0.55 else "STAND_ROOF" if np.sin((a[k] + a[k + 1]) / 2) > 0 else "STAND_FASCIA"
+        for j in range(along):
+            q = [points[j, k], points[j, k + 1], points[j + 1, k + 1], points[j + 1, k]]
+            u0, u1 = points[j, k, 2] / 6, points[j + 1, k, 2] / 6
+            v0, v1 = (k % 3) / 3, (k % 3 + 1) / 3
+            out[name].append(quads([q], [[[u0, v0], [u0, v1], [u1, v1], [u1, v0]]]))
+    return out, points
+
+
+def wing_bridge(length=140.0, wide=30.0, floor=22.0, high=13.0, legs=()):
+    """A long oval building across the road (axis z) with a lattice around it, carried by towers at z in `legs`."""
+    out, points = ellipse_shell(length, wide, high, floor)
+    out.update({"TRUSS": [], "STAND_CONCRETE": [], "STAND_STEEL": []})
+    n = points.shape[1] - 1
+    for k in range(0, n, 2):
+        for j in range(0, points.shape[0] - 1, 2):
+            m = min(j + 2, points.shape[0] - 1)
+            grow = lambda p: p * [1.05, 1, 1] + [0, 0.0 if p[1] < floor + high / 2 else 0.35, 0]
+            out["STAND_STEEL"].append(beam(grow(points[j, k]), grow(points[m, (k + 2) % n]), 0.28, sides=3))
+            out["STAND_STEEL"].append(beam(grow(points[j, (k + 2) % n]), grow(points[m, k]), 0.28, sides=3))
+    for z in legs:
+        for x in (-wide * 0.27, wide * 0.27):
+            out["STAND_CONCRETE"].append(block([x - 1.8, -3, z - 3.2], [x + 1.8, floor + 2.5, z + 3.2]))
+        out["GLASS_CURTAIN"].append(block([-wide * 0.27 + 1.8, 0, z - 2.4], [wide * 0.27 - 1.8, floor + 2.5, z + 2.4]))
+    return out
+
+
+def lotus(radius=14.0, high=17.0, turns=18):
+    """A membrane roof like a leaf on a stalk: the edge is scalloped and higher than the middle."""
+    out = {"TENT": [], "STAND_STEEL": []}
+    a = np.linspace(0, 2 * np.pi, turns + 1)
+    edge = 1 + 0.07 * np.cos(a * turns / 2)
+    rings = []
+    for share, up in ((0.06, -2.6), (0.35, -1.3), (0.7, -0.3), (1.0, 0.5)):
+        r = radius * share * (edge if share > 0.6 else 1)
+        rings.append(np.c_[np.cos(a) * r, high + up + 0.35 * np.cos(a * turns / 2) * (share > 0.6), np.sin(a) * r])
+    for p, q in zip(rings, rings[1:]):
+        for k in range(turns):
+            top = [p[k], p[k + 1], q[k + 1], q[k]]
+            for order in (top, top[::-1]):
+                out["TENT"].append(quads([order], [[[v[0] / 8, v[2] / 8] for v in order]]))
+    out["STAND_STEEL"].append(beam([0, -2, 0], [0, high + 2.5, 0], 0.7, sides=6))
+    for k in range(0, turns, 3):
+        out["STAND_STEEL"].append(beam([0, high * 0.55, 0], rings[2][k] - [0, 0.2, 0], 0.16, sides=3))
+        out["STAND_STEEL"].append(beam([0, high + 2.4, 0], rings[3][k], 0.07, sides=3))
+    return out
+
+
 # --- pits ---
 def pit_building(bays, bay, depth, floors, roof_reach=6.5):
     """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""

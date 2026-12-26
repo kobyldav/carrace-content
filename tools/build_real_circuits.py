@@ -322,7 +322,8 @@ class RealCircuit(Circuit):
             frame = np.array(shape.minimum_rotated_rectangle.exterior.coords)[:4]
             u, v = frame[1] - frame[0], frame[2] - frame[1]
             along, length, depth = (u, np.hypot(*u), np.hypot(*v)) if np.hypot(*u) > np.hypot(*v) else (v, np.hypot(*v), np.hypot(*u))
-            depth = min(options.get("depth", shape.area / length + 1), 34)
+            length = options.get("length", length)
+            depth = min(options.get("depth", shape.area / length + 1), 34) + options.get("upper", 0)
             along = along / length
             centre = frame.mean(0)
             look = np.array([-along[1], along[0]])
@@ -338,7 +339,7 @@ class RealCircuit(Circuit):
                 if not rect.intersects(clear.buffer(1.0)):
                     break
                 edge = edge - look
-            self.stands.append({"edge": edge, "along": along, "look": look, "length": length, "depth": depth, "roof": options["roof"], "shape": rect})
+            self.stands.append({"edge": edge, "along": along, "look": look, "length": length, "depth": depth, "roof": options["roof"], "shape": rect, "upper": options.get("upper", 0), "canopies": options.get("canopies")})
 
     # --- road ---
     def ribbon(self, index, low, high, lift, material, uv_u, uv_v, across=2, solid=None):
@@ -835,8 +836,17 @@ class RealCircuit(Circuit):
                 yaw = np.arctan2(s["look"][0], s["look"][1])
                 length = np.hypot(*(b - a))
                 grade = (hb - ha) / length if ground is None else 0.0
-                parts, place = vn.stand(length - 0.4, s["depth"], s["roof"] is True), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
+                lower = s["depth"] - s["upper"]
+                parts, place = vn.stand(length - 0.4, lower, s["roof"] is True and not s["upper"]), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
                 self.drop(parts, *place)
+                if s["upper"]:       # a second tier behind and above the first
+                    behind = (a + b) / 2 - s["look"] * (lower - 2.0)
+                    self.drop(vn.stand(length - 0.4, s["upper"] + 2.0, s["roof"] is True, first=2.1 + (lower - 3.0) / 0.85 * 0.46 + 3.6), *behind, *place[2:])
+                if s["canopies"]:    # membrane roofs in a row, one every `gap` metres
+                    radius, high, gap = s["canopies"]
+                    for at in np.arange(gap / 2, length, gap):
+                        spot = a + (b - a) * at / length - s["look"] * lower * 0.55
+                        self.drop(vn.lotus(radius, high), *spot, self.rng.uniform(0, 0.3), place[3])
                 if s["roof"] == "tents":
                     self.drop(sc.tents(length, s["depth"], 6.5 + s["depth"] * 0.45), *place)
 
@@ -1038,7 +1048,7 @@ class RealCircuit(Circuit):
         rows = [np.array(row, float) for row in wood.get("rows", [])]
         rows = [p for a, b in rows for p in np.linspace(a, b, max(2, round(np.hypot(*(b - a)) / 11))) if not off.contains(Point(p)) or self.streets.contains(Point(p))]
         if rows:
-            spots, kinds = np.vstack([spots, rows]), np.r_[kinds, ["PALM"] * len(rows)]
+            spots, kinds = np.vstack([spots, rows]), np.r_[kinds, [wood.get("row_kind", "PALM")] * len(rows)]
         for p, kind, y in zip(spots, kinds, self.land.height(spots) - 0.15):
             if kind == "PALM":
                 self.drop(palms[self.rng.integers(len(palms))], *p, self.rng.uniform(0, 6.28), y)
