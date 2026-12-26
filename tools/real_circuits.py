@@ -7,12 +7,6 @@ from scenery import arch, big_wheel, church, grid_shell, pagoda, round_tower, st
 from venue import bull, coaster, pipeline, pump_jack, wing_bridge
 
 
-def exit_beside_turn_1(lane):
-    """The real exit dives under the road; here it runs outside the first corner and joins after it."""
-    tail = [(215, 14.5), (239, 12), (256, -4), (261.5, -30), (259.5, -60), (253, -90), (243, -116), (233, -138)]
-    return np.vstack([lane[(lane[:, 0] < 205) & (lane[:, 1] > -6) & (np.arange(len(lane)) < 40)], tail])
-
-
 REAL = {
     "track-steinfeld": {
         "tones": {"GRASS_A": (77, 101, 46), "GRASS_B": (78, 102, 47)}, "dry": 0.4,
@@ -209,7 +203,7 @@ REAL = {
         "skyline": [(200, 300, 3200, 26, 260), (20, 60, 4000, 18, 330), (100, 160, 2600, 16, 120)], "lattice": True,
         "code": "yas", "origin": (54.6053, 24.4693), "height_limits": (-4, 60), "near": 1300, "blur": (2.2, 9), "sea": 0.6,
         "shift": (61, -71.2), "straight": ((54.6038851, 24.4697621), (54.6078325, 24.4702766)), "middle": (-91, -89),
-        "lap": [1255169703, 1255169704, 168477013, 1469184731, 1469184732, 188337196], "pit": [176695254, 176695255, 176695253], "pit_fix": exit_beside_turn_1,
+        "lap": [1255169703, 1255169704, 168477013, 1469184731, 1469184732, 188337196], "pit": [176695254, 176695255, 176695253], "underpass": {"near": (150, 260), "down": 116, "up": 160, "cover": 42, "depth": 5.0},
         "name": "Azure Marina", "banked": [(2400, 2560, -0.015), (3390, 3730, 0.087), (4140, 4960, -0.02)], "widths": [(1150, 1310, 1.22), (2400, 2560, 1.05), (3380, 3740, 1.12), (3850, 4960, 0.94)], "seed": 85, "width": 13.4, "radius": 1130, "verge": 5, "start": 59, "grid": 20, "pit_straight": (-270, 180), "pit_ease": 30, "tightest": 13, "smooth": 5,
         "garages": {"style": "wave", "front": 25.5, "depth": 24, "bays": 48, "bay": 7.4, "middle": 0, "lane": 14.5, "floors": 3, "boxes": 13, "yard": 0, "roof_reach": 8},
         "remove": [(0, 40)],
@@ -231,7 +225,7 @@ REAL = {
         "far": 8600, "far_look": {"wood": (92, 98, 64), "open": (136, 122, 92), "wood_slope": (0.02, 0.09)},
         "look": {"waves": ((52, 158, 170), (28, 74, 132)), "scrim": ((22, 104, 132), (240, 240, 238), (40, 58, 110)), "flags": [("h", [(20, 116, 66), (236, 236, 232), (26, 26, 28)]), (24, 118, 150), (236, 236, 232)], "band": (24, 104, 130), "wall": (214, 217, 220), "seats": [(60, 110, 160), (206, 210, 214), (60, 150, 180)], "tent": (224, 226, 228), "house": (216, 210, 198), "house_b": (196, 184, 160), "shed": (196, 198, 200), "roof": (228, 230, 233), "runoff": (38, 62, 94),
                  "paint": ((40, 74, 140), (120, 164, 196)), "dirt": (124, 112, 90), "palm": (76, 98, 52), "water": (12, 56, 70)},
-        "landmarks": [lambda c: c.drop(grid_shell(300, 104, 47), -45, 288), lambda c: c.moor((-60, 40, 330, 640)), lambda c: c.pit_tunnel(165, 60),
+        "landmarks": [lambda c: c.drop(grid_shell(300, 104, 47), -45, 288), lambda c: c.moor((-60, 40, 330, 640)),
                       lambda c: c.far_landmark(star_roof(), 210, -1640, 0.6)],
         "banners": [
             {"slot": "bridge_1", "kind": "bridge", "at": 5210, "place": "Bridge at the start of the main straight"},

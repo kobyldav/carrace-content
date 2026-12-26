@@ -241,6 +241,75 @@ class RealCircuit(Circuit):
         shape = np.sqrt(np.clip(np.minimum(t / max(lead, 1e-3), (1 - t) / max(tail, 1e-3)), 0, 1))
         return self.strip(m0, m1, side, self.half + gap, self.half + gap + 1 + depth * shape)
 
+    # --- the pit exit below the road ---
+    TRENCH = 3.9
+
+    def find_underpass(self, under):
+        """Where the pit lane crosses the lap: how deep it runs, and which part of the cutting lies open."""
+        line = LineString(self.lane)
+        t = np.r_[0, np.cumsum(np.hypot(*np.diff(self.lane, axis=0).T))]
+        a, b = under["near"]
+        cross = line.intersection(LineString(self.path[self.span(a, b)]))
+        middle = line.project(cross if cross.geom_type == "Point" else cross.geoms[0])
+        steps = np.arange(middle - under["down"], middle + under["up"] + 0.1, 2.0)
+        points = np.array([line.interpolate(v).coords[0] for v in steps])
+        close = np.flatnonzero(shapely.distance(self.road, shapely.points(points)) < self.TRENCH + 2.6)
+        close = close[np.abs(steps[close] - middle) < 40]
+        first, last = steps[close[0]] - 2, max(steps[close[-1]] + 2, middle + under["cover"])
+        dip = lambda v: under["depth"] * smoothstep(steps[0], first - 4, v) * smoothstep(steps[-1], last + 4, v)
+        self.dip = dip(t)
+        go = np.gradient(points, axis=0)
+        go /= np.linalg.norm(go, axis=1, keepdims=True)
+        self.cutting = {"points": points, "out": np.c_[-go[:, 1], go[:, 0]], "dip": dip(steps), "covered": (steps >= first) & (steps <= last), "along": steps}
+        part = lambda run: Polygon(np.vstack([points[run] + self.cutting["out"][run] * self.TRENCH, (points[run] - self.cutting["out"][run] * self.TRENCH)[::-1]])).buffer(0)
+        i, j = np.flatnonzero(self.cutting["covered"])[[0, -1]]
+        self.dig = unary_union([part(np.arange(0, i + 1)), part(np.arange(j, len(steps)))])
+        lid = part(np.arange(i, j + 1))
+        self.pit = self.pit.difference(lid.buffer(0.02)).union(self.dig)
+        print(f"  pit exit below the road at {middle:.0f} m of the lane, covered for {last - first:.0f} m, {self.dig.intersection(self.road).area:.1f} m2 of road cut")
+
+    def build_underpass(self):
+        c = self.cutting
+        p, out, covered = c["points"], c["out"], c["covered"]
+        half, high, n = self.TRENCH, 4.25, len(p)
+        level = self.lane_height[cKDTree(self.lane).query(p)[1]]
+        level = gaussian_filter1d(level, 1.5, mode="nearest")
+        rim = {s: self.land.height(p + out * s * (half + 0.2)) for s in (-1, 1)}
+        u = (c["along"] - c["along"][0])
+        def skin(material, run, profile, v, scale=8.0, solid=None):
+            rows = np.stack([np.c_[p[run, 0] + out[run, 0] * o, y[run] if np.ndim(y) else np.full(len(run), y), p[run, 1] + out[run, 1] * o] for o, y in profile], 1)
+            sheet_ = sheet(rows, np.stack(np.broadcast_arrays((u[run] / scale)[:, None], np.array(v, float)[None]), -1))
+            if material:
+                self.add(material, sheet_)
+            if solid:
+                self.add_solid(solid, sheet_)
+        whole_ = np.arange(n)
+        floor = np.stack([np.c_[p[:, 0] + out[:, 0] * o, level, p[:, 1] + out[:, 1] * o] for o in (-half, half)], 1)
+        floor = upright(sheet(floor, floor[:, :, [0, 2]] * 0.33))
+        self.add("ASPHALT_PLAIN", floor)
+        self.add_solid("asphalt_pit", floor)
+        inside = np.flatnonzero(covered)
+        for s in (-1, 1):
+            skin("STAND_CONCRETE", inside, [(s * half, level - 0.2), (s * half, level + high)], [0, 1.2], 4)
+            skin("WALL_PAINT", inside, [(s * (half - 0.02), level), (s * (half - 0.02), level + 1.0)], [1.0, 0.03])
+            skin(None, inside, [(s * half, level - 0.4), (s * half, level + high)], [0, 1], solid="barrier_walls")
+            skin("TUNNEL_LIGHT", inside, [(s * 2.5 - 0.16, level + high - 0.05), (s * 2.5 + 0.16, level + high - 0.05)], [0, 1], 4)
+            for run in (np.arange(0, inside[0] + 1), np.arange(inside[-1], n)):          # open cutting: a wall with a parapet
+                edge = rim[s]
+                skin("STAND_CONCRETE", run, [(s * half, np.minimum(level, edge) - 0.2), (s * half, edge + 0.02)], [0, 1.2], 4)
+                skin("WALL_PAINT", run, [(s * half, edge), (s * half, edge + 1.05), (s * (half + 0.35), edge + 1.05), (s * (half + 0.4), edge - 0.4)], [1.0, 0.03, 0.0, 0.7])
+                skin(None, run, [(s * half, np.minimum(level, edge) - 0.4), (s * half, edge + 3.0)], [0, 1], solid="barrier_walls")
+                for name, parts in vn.catch_fence(p[run] + out[run] * s * (half + 0.2), edge[run], out[run] * -s, 2.4, 1.0).items():
+                    for part in parts:
+                        self.add(name, part)
+        skin("STAND_CONCRETE", inside, [(-half, level + high), (half, level + high)], [0, 2], 4)
+        for i in inside[[0, -1]]:          # portals
+            yaw = np.arctan2(-c["out"][i, 0], -c["out"][i, 1])
+            deep, lid = level[i], self.land.height(p[i:i + 1])[0]
+            self.drop({"WALL_PAINT": [sc.block([-0.3, high, -half - 0.4], [0.3, lid - deep + 1.05, half + 0.4])]}, *p[i], yaw, deep)
+            ends = np.array([[[*(p[i] + out[i] * o)[:1], y, (p[i] + out[i] * o)[1]] for y in (deep + high, lid + 3.0)] for o in (-half, half)])
+            self.add_solid("barrier_walls", sheet(ends, np.zeros((2, 2, 2))))
+
     # --- what lies where ---
     def shape_ground(self):
         spec, half, n = self.spec, self.half, len(self.path)
@@ -264,14 +333,20 @@ class RealCircuit(Circuit):
             lane = fix(lane)
         lane = np.array(LineString(lane).segmentize(3).coords)
         near = smoothstep(self.pit_x - width / 2 - 70, self.pit_x - width / 2 - 20, lane[:, 0]) * smoothstep(self.pit_x + width / 2 + 70, self.pit_x + width / 2 + 20, lane[:, 0]) * (np.abs(lane[:, 1]) < 45)
+        if spec.get("underpass"):          # beyond the first corner the lane bends back: leave that part as it is
+            near[np.argmax(lane[:, 0] > self.pit_x + width / 2 + 45):] = 0
         lane[:, 1] = lane[:, 1] * (1 - near) + side * self.lane_z * near
         self.lane = gaussian_filter1d(lane, 3, axis=0, mode="nearest")
         apron = box(self.pit_x - width / 2 - 8, min(side * self.lane_z, side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * self.lane_z, side * (self.front + 8)))
         self.pit = whole(LineString(self.lane).buffer(3.4, cap_style="flat").union(apron).difference(self.road))
+        self.dig = Polygon()
+        self.dip = np.zeros(len(self.lane))
+        if under := spec.get("underpass"):
+            self.find_underpass(under)
         # Concrete in front of the garages, asphalt between the pit lane and the main straight.
         self.slabs = box(self.pit_x - width / 2 - 8, min(side * (self.box_z - 2.0), side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * (self.box_z - 2.0), side * (self.front + 8)))
         self.strip_ = box(self.pit_x - width / 2 - 14, min(side * half, side * self.lane_z), self.pit_x + width / 2 + 14, max(side * half, side * self.lane_z)).difference(self.road)
-        self.pit = max(lines_of(self.pit), key=lambda g: g.area).buffer(0)
+        self.pit = (max(lines_of(self.pit), key=lambda g: g.area) if self.dig.is_empty else self.pit).buffer(0)
         # Heights near the road and the pit lane.
         tree = cKDTree(self.path)
         d, i = tree.query(self.lane)
@@ -284,6 +359,7 @@ class RealCircuit(Circuit):
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
         self.near_heights = np.r_[np.concatenate([(self.heights + self.tilt * o)[~self.deck] for o in offsets]), self.lane_height]
+        self.lane_height = self.lane_height - self.dip
         self.road_points = 5 * (~self.deck).sum()
         self.near_tree = cKDTree(self.near_points)
         self.tree = tree
@@ -662,7 +738,7 @@ class RealCircuit(Circuit):
 
     # --- ground ---
     def build_land(self):
-        shapes = {"road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit, "inner": self.strip_.difference(self.pit), "paint": self.paint, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
+        shapes = {"road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit.difference(self.dig), "dig": self.dig, "inner": self.strip_.difference(self.pit), "paint": self.paint, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
         rims += [s.simplify(4).segmentize(30).boundary for s in (self.fields, self.woods) if not s.is_empty] + [p.boundary for p, _ in self.ponds]
         web = unary_union([shapely.set_precision(r, 0.02) for r in rims])
@@ -693,6 +769,9 @@ class RealCircuit(Circuit):
         normal /= np.linalg.norm(normal, axis=1, keepdims=True)
         middle = shapely.points(flat[faces].mean(1))
         left = np.ones(len(faces), bool)
+        if not self.dig.is_empty:          # the cutting has its own floor
+            left &= ~shapely.contains(self.dig, middle)
+            self.build_underpass()
         distance = self.near_tree.query(flat[faces].mean(1))[0]
         pond = unary_union([p for p, _ in self.ponds]) if self.ponds else Polygon()
         layers = [("road", None, None, 1)]
@@ -839,7 +918,12 @@ class RealCircuit(Circuit):
         self.add("FAR_LAND", upright(sheet(np.stack([near[..., 0], height * shrink, near[..., 1]], -1), uv)))
         if spec["sea"] is not None:
             rows = np.array([[[self.land.centre[0] + x, spec["sea"] - 0.7 - self.base, self.land.centre[1] + z] for z in (-size, size)] for x in (-size, size)])
-            self.add("SEA", upright(sheet(rows, np.array([[[0, 0], [0, 160]], [[160, 0], [160, 160]]], float))))
+            if self.dig.is_empty:
+                self.add("SEA", upright(sheet(rows, np.array([[[0, 0], [0, 160]], [[160, 0], [160, 160]]], float))))
+            else:          # the cutting is deeper than the sea
+                c, w = self.cutting, self.TRENCH + 1.5
+                ditch = Polygon(np.vstack([c["points"] + c["out"] * w, (c["points"] - c["out"] * w)[::-1]])).buffer(0)
+                self.flat_shape(Polygon(rows[[0, 0, 1, 1], [0, 1, 1, 0]][:, [0, 2]]).difference(ditch), float(rows[0, 0, 1]), "SEA", 160 / max(float(np.ptp(rows[:, :, 0])), 1.0))
 
     def far_picture(self):
         """Colours of the distant land, by height and slope."""
@@ -1171,7 +1255,7 @@ class RealCircuit(Circuit):
         out = np.array([-go[1], go[0]]) * side
         spot = self.lane[i] + out * 4.4
         parts, lamps = vn.exit_light()
-        self.signal(parts, {"pit_exit": lamps}, *spot, np.arctan2(*-go), self.lane_height[i])
+        self.signal(parts, {"pit_exit": lamps}, *spot, np.arctan2(*-go), self.lane_height[i] + self.dip[i])
         # Paddock: transporters behind the garages, the teams' guest houses facing them, then cars.
         cars, back, turn = self.small_cars(), self.front + g["depth"], 0 if side > 0 else np.pi
         teams = [(5, 11), (0, 8), (8, 1), (1, 9), (9, 11), (10, 5), (11, 4), (6, 0), (5, 8), (3, 1)]
@@ -1200,35 +1284,6 @@ class RealCircuit(Circuit):
             for q in pieces:
                 q["vertices"][:, :3] *= shrink[0]
         self.drop(parts, *spot[0], yaw, y)
-
-    def pit_tunnel(self, m0, m1, half=4.7, high=4.5):
-        """A covered way over the pit exit, m0 to m1 metres before the end of the lane, with a lit ceiling."""
-        line = LineString(self.lane)
-        at = np.arange(line.length - m0, line.length - m1, 4.0)
-        p = np.array([line.interpolate(a).coords[0] for a in at])
-        clear = shapely.distance(self.road, shapely.points(p)) > half + 2.6          # nothing of it may stand on the kerb
-        at, p = at[clear], p[clear]
-        print("  cover over the pit exit", len(p), "of", len(clear))
-        y = self.lane_height[cKDTree(self.lane).query(p)[1]]
-        go = np.gradient(p, axis=0)
-        go /= np.linalg.norm(go, axis=1, keepdims=True)
-        out = np.c_[-go[:, 1], go[:, 0]]
-        row = lambda *profile: np.stack([np.c_[p[:, 0] + out[:, 0] * o, y + h, p[:, 1] + out[:, 1] * o] for o, h in profile], 1)
-        u = (at - at[0]) / 4
-        skin = lambda rows: self.add("STAND_CONCRETE", sheet(rows, np.stack(np.broadcast_arrays(u[:, None], np.arange(rows.shape[1])[None] * 0.7), -1)))
-        skin(row((-half, high), (half, high)))
-        skin(row((half, high + 0.9), (-half, high + 0.9)))
-        for s in (-1, 1):
-            skin(row((s * half, high), (s * half, high + 0.9)))
-            skin(row((s * half, -0.3), (s * half, 1.0), (s * (half + 0.4), 1.0), (s * (half + 0.4), -0.3)))
-            self.add_solid("barrier_walls", sheet(row((s * half, -0.4), (s * half, 2.5)), np.zeros((len(p), 2, 2))))
-            for i in range(0, len(p), 2):          # columns
-                x, z = p[i] + out[i] * s * (half + 0.15)
-                self.drop({"STAND_CONCRETE": [sc.block([-0.28, -0.5, -0.28], [0.28, high + 0.05, 0.28])]}, x, z, np.arctan2(-go[i, 1], go[i, 0]), y[i])
-            self.add("TUNNEL_LIGHT", sheet(row((s * 2.4 - 0.18, high - 0.06), (s * 2.4 + 0.18, high - 0.06)), np.stack(np.broadcast_arrays(u[:, None], np.array([[0.0, 1.0]])), -1)))
-        for i in (0, -1):          # portals
-            yaw = np.arctan2(-go[i, 1], go[i, 0])
-            self.drop({"WALL_PAINT": [sc.block([-0.5, high - 0.1, -half - 1.1], [0.5, high + 1.7, half + 1.1])], "STAND_CONCRETE": [sc.block([-0.5, -0.6, s * (half + 0.75) - 0.35], [0.5, high, s * (half + 0.75) + 0.35]) for s in (-1, 1)]}, *p[i], yaw, y[i])
 
     def small_cars(self, plain=False):
         if not hasattr(self, "_cars"):
@@ -1921,10 +1976,23 @@ class RealCircuit(Circuit):
 
     def facts(self):
         lane = np.array(LineString(np.c_[self.lane]).segmentize(4).coords)
-        keep = ~shapely.contains(self.road.buffer(-1.0), shapely.points(self.lane))
+        keep = ~shapely.contains(self.road.buffer(-1.0), shapely.points(self.lane)) | (self.dip > 1)
         lane, high = self.lane[keep], self.lane_height[keep]
-        step = max(1, len(lane) // 80)
-        lane, high = lane[::step], high[::step]
+        if self.dig.is_empty:
+            step = max(1, len(lane) // 80)
+            lane, high = lane[::step], high[::step]
+        else:          # a longer lane with tight bends: close points where it turns or dips
+            points, kept = np.c_[lane, high * 5], [0]
+            while kept[-1] < len(points) - 1:
+                i = kept[-1]
+                for j in range(min(i + 6, len(points) - 1), i, -1):
+                    way = points[j] - points[i]
+                    share = (points[i:j + 1] - points[i]) @ way / (way @ way)
+                    if j <= i + 1 or np.linalg.norm(points[i:j + 1] - points[i] - share[:, None] * way, axis=1).max() < 0.2:
+                        break
+                kept.append(j)
+            lane, high = lane[kept], high[kept]
+            print("  pit lane points", len(lane))
         spot = lambda x, y, z: [round(float(x), 2), round(float(y) + RIDE, 2), round(float(z), 2)]
         x = self.boxes()
         middle = np.argmin(np.abs(lane[:, 0] - self.pit_x) + (np.abs(lane[:, 1]) > 45) * 1e6)
