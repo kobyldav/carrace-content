@@ -10,6 +10,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 ## Albrecht GT3 (`car-albrecht-gt3`)
 
+![Numbered places on the Albrecht GT3](cars/car-albrecht-gt3.jpg)
+
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
 | 1 | `car-albrecht-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
@@ -44,6 +46,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 30 | `car-albrecht-gt3/mirror` | 4:1 | door mirrors, both sides |  |
 
 ## Falke G8 Sport (`car-falke-g8-sport`)
+
+![Numbered places on the Falke G8 Sport](cars/car-falke-g8-sport.jpg)
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
@@ -80,6 +84,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 ## Harlan S500 (`car-harlan-s500`)
 
+![Numbered places on the Harlan S500](cars/car-harlan-s500.jpg)
+
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
 | 1 | `car-harlan-s500/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
@@ -114,6 +120,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 30 | `car-harlan-s500/door-rear` | 4:1 | door, second row, both sides |  |
 
 ## Kaido GX-R (`car-kaido-gx-r`)
+
+![Numbered places on the Kaido GX-R](cars/car-kaido-gx-r.jpg)
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
@@ -150,6 +158,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 ## Kestra C3 CS (`car-kestra-c3-cs`)
 
+![Numbered places on the Kestra C3 CS](cars/car-kestra-c3-cs.jpg)
+
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
 | 1 | `car-kestra-c3-cs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
@@ -183,6 +193,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-kestra-c3-cs/door-rear` | 4:1 | door, second row, both sides |  |
 
 ## Meridian S65 GT3 (`car-meridian-s65-gt3`)
+
+![Numbered places on the Meridian S65 GT3](cars/car-meridian-s65-gt3.jpg)
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
@@ -219,6 +231,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 ## Norden RS (`car-norden-rs`)
 
+![Numbered places on the Norden RS](cars/car-norden-rs.jpg)
+
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
 | 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
@@ -253,6 +267,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
 
 ## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
+
+![Numbered places on the Rosetti R48 GT3](cars/car-rosetti-r48-gt3.jpg)
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
@@ -289,6 +305,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 ## Tensho Sora 3.0 (`car-tensho-sora`)
 
+![Numbered places on the Tensho Sora 3.0](cars/car-tensho-sora.jpg)
+
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
 | 1 | `car-tensho-sora/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
@@ -322,6 +340,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-tensho-sora/lip` | 8:1 | front bumper, below the outer openings, both sides |  |
 
 ## Vantero V10 GT3 (`car-vantero-v10-gt3`)
+
+![Numbered places on the Vantero V10 GT3](cars/car-vantero-v10-gt3.jpg)
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |

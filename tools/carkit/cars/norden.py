@@ -400,6 +400,8 @@ def lathe_up(profile, material, at):
 
 
 NAME, KEY, SOUND = "Norden RS", "norden-rs", "flat6"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 13.3
 PICTURES = {
     "tread": "semi", "tyre": ("VARGO", "275/35 R20  335/30 R21"), "ceramic": True,
     "gauge": textures.dial(10000, 1000, 250, 9000, "1/min x 1000", digits=1000, face=(232, 184, 20), ink=(18, 18, 18), name="RS"),

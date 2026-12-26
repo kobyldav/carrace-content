@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, floor_plate, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Albrecht GT3", "albrecht-gt3", "v8race"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 12.5
 FZ, RZ = -1.335, 1.335
 FR, RR = .345, .355
 FT, RT = .850, .830

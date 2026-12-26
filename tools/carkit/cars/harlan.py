@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, floor_plate, handle, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Harlan S500", "harlan-s500", "v8super"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 16
 FZ, RZ = -1.360, 1.360
 FR = RR = .355
 FT, RT = .795, .785

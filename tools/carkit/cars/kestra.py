@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, handle, lamp_unit, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Kestra C3 CS", "kestra-c3-cs", "six_race"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 15.4
 FZ, RZ = -1.365, 1.365
 FR = RR = .332
 FT, RT = .748, .742

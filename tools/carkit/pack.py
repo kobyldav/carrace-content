@@ -220,6 +220,7 @@ def write(car, path, cell=.006, budget=92000, test_slots=False, looks=None):
         doc["sponsor_places"] = places
         print("  sponsor places: %d, %d triangles" % (len(slots), len(decals["faces"])))
     doc["engine_sound"] = car.SOUND
+    doc["steering_ratio"] = car.RATIO
     doc["instruments"] = dials
     doc["physics"] = car.PHYSICS
     data = out.data()

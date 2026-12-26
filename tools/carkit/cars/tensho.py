@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, handle, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Tensho Sora 3.0", "tensho-sora", "sixturbo"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 15.1
 FZ, RZ = -1.235, 1.235
 FR, RR = .334, .338
 FT, RT = .792, .790

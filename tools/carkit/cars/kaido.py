@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, handle, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Kaido GX-R", "kaido-gx-r", "v6turbo"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 15
 FZ, RZ = -1.390, 1.390
 FR = RR = .356
 FT, RT = .800, .800

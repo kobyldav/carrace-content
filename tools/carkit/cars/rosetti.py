@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, floor_plate, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Rosetti R48 GT3", "rosetti-r48-gt3", "v8turbo_flat"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 12
 FZ, RZ = -1.355, 1.355
 FR, RR = .345, .355
 FT, RT = .850, .835

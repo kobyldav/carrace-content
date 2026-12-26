@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, floor_plate, mirror_unit, pipe, side_plate, slats, wing, wiper
 
 NAME, KEY, SOUND = "Meridian S65 GT3", "meridian-s65-gt3", "v8turbo"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 12
 FZ, RZ = -1.335, 1.335
 FR, RR = .340, .355
 FT, RT = .845, .825

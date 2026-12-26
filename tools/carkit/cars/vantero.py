@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, floor_plate, mirror_unit, pipe, side_plate, slats, wiper
 
 NAME, KEY, SOUND = "Vantero V10 GT3", "vantero-v10-gt3", "v10race"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 12
 FZ, RZ = -1.320, 1.325
 FR, RR = .345, .355
 FT, RT = .850, .835

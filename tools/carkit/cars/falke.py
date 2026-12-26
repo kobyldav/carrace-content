@@ -6,6 +6,8 @@ from ..build import *  # noqa: F403
 from ..fittings import block, handle, mirror_unit, pipe, side_plate, slats, wing, wiper
 
 NAME, KEY, SOUND = "Falke G8 Sport", "falke-g8-sport", "fourturbo"
+# Degrees of the steering wheel for one degree of the front wheels.
+RATIO = 14
 FZ, RZ = -1.315, 1.315
 FR = RR = .326
 FT, RT = .765, .755
