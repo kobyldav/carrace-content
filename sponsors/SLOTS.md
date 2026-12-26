@@ -32,45 +32,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `singapore/wall_15` | 4:1 | Boards beside the track, 4370 to 4690 m into the lap |  |
 | `singapore/wall_16` | 4:1 | Boards beside the track, 4690 to 5000 m into the lap |  |
 
-## Amber Forest (`track-amber-forest`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-amber-forest/boards_1` | 4:1 | Boards outside the corner 2550 m after the start |  |
-| `track-amber-forest/boards_2` | 4:1 | Boards outside the corner 820 m after the start |  |
-| `track-amber-forest/boards_3` | 4:1 | Boards outside the corner 1900 m after the start |  |
-| `track-amber-forest/boards_4` | 4:1 | Boards outside the corner 2880 m after the start |  |
-| `track-amber-forest/boards_5` | 4:1 | Boards outside the corner 3530 m after the start |  |
-| `track-amber-forest/boards_6` | 4:1 | Boards outside the corner 1180 m after the start |  |
-| `track-amber-forest/boards_7` | 4:1 | Boards outside the corner 550 m after the start |  |
-| `track-amber-forest/boards_8` | 4:1 | Boards outside the corner 1550 m after the start |  |
-| `track-amber-forest/boards_9` | 4:1 | Boards outside the corner 2240 m after the start |  |
-| `track-amber-forest/bridge_1` | 8:1 | Bridge 90 m after the start |  |
-| `track-amber-forest/bridge_2` | 8:1 | Bridge 1110 m after the start |  |
-| `track-amber-forest/bridge_3` | 8:1 | Bridge 1770 m after the start |  |
-| `track-amber-forest/bridge_4` | 8:1 | Bridge 2450 m after the start |  |
-
-## Hanoi Street Circuit (`track-hanoi`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-hanoi/boards_1` | 4:1 | Boards outside the corner 440 m after the start |  |
-| `track-hanoi/boards_2` | 4:1 | Boards outside the corner 1420 m after the start |  |
-| `track-hanoi/boards_3` | 4:1 | Boards outside the corner 4690 m after the start |  |
-| `track-hanoi/boards_4` | 4:1 | Boards outside the corner 1970 m after the start |  |
-| `track-hanoi/boards_5` | 4:1 | Boards outside the corner 1820 m after the start |  |
-| `track-hanoi/boards_6` | 4:1 | Boards outside the corner 2110 m after the start |  |
-| `track-hanoi/boards_7` | 4:1 | Boards outside the corner 2490 m after the start |  |
-| `track-hanoi/boards_8` | 4:1 | Boards outside the corner 1690 m after the start |  |
-| `track-hanoi/boards_9` | 4:1 | Boards outside the corner 770 m after the start |  |
-| `track-hanoi/bridge_1` | 8:1 | Bridge 970 m after the start |  |
-| `track-hanoi/bridge_2` | 8:1 | Bridge 4260 m after the start |  |
-| `track-hanoi/bridge_3` | 8:1 | Bridge 3170 m after the start |  |
-| `track-hanoi/bridge_4` | 8:1 | Bridge 5190 m after the start |  |
-| `track-hanoi/tower_1` | 1:1 | Tower at the corner 4930 m after the start |  |
-| `track-hanoi/tower_2` | 1:1 | Tower at the corner 2570 m after the start |  |
-
-## Jinlin (`track-jinlin`)
+## Jinlin, China (`track-jinlin`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
@@ -89,27 +51,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-jinlin/turn_7` | 4:1 | Boards outside turn 7 |  |
 | `track-jinlin/turn_8` | 4:1 | Boards outside turn 8 |  |
 
-## Kestrel Ridge (`track-kestrel-ridge`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-kestrel-ridge/boards_1` | 4:1 | Boards outside the corner 2600 m after the start |  |
-| `track-kestrel-ridge/boards_2` | 4:1 | Boards outside the corner 490 m after the start |  |
-| `track-kestrel-ridge/boards_3` | 4:1 | Boards outside the corner 3140 m after the start |  |
-| `track-kestrel-ridge/boards_4` | 4:1 | Boards outside the corner 2880 m after the start |  |
-| `track-kestrel-ridge/boards_5` | 4:1 | Boards outside the corner 1120 m after the start |  |
-| `track-kestrel-ridge/boards_6` | 4:1 | Boards outside the corner 1990 m after the start |  |
-| `track-kestrel-ridge/boards_7` | 4:1 | Boards outside the corner 2240 m after the start |  |
-| `track-kestrel-ridge/boards_8` | 4:1 | Boards outside the corner 820 m after the start |  |
-| `track-kestrel-ridge/boards_9` | 4:1 | Boards outside the corner 230 m after the start |  |
-| `track-kestrel-ridge/bridge_1` | 8:1 | Bridge 90 m after the start |  |
-| `track-kestrel-ridge/bridge_2` | 8:1 | Bridge 730 m after the start |  |
-| `track-kestrel-ridge/bridge_3` | 8:1 | Bridge 1340 m after the start |  |
-| `track-kestrel-ridge/bridge_4` | 8:1 | Bridge 1920 m after the start |  |
-| `track-kestrel-ridge/tower_1` | 1:1 | Tower at the corner 320 m after the start |  |
-| `track-kestrel-ridge/tower_2` | 1:1 | Tower at the corner 1770 m after the start |  |
-
-## Azure Marina (`track-lagoon`)
+## Azure Marina, Abu Dhabi (`track-lagoon`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
@@ -128,47 +70,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-lagoon/turn_6` | 4:1 | Boards outside turn 6 |  |
 | `track-lagoon/turn_9` | 4:1 | Boards outside the long left |  |
 
-## Longacre Raceway (`track-longacre`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-longacre/boards_1` | 4:1 | Boards outside the corner 2430 m after the start |  |
-| `track-longacre/boards_2` | 4:1 | Boards outside the corner 710 m after the start |  |
-| `track-longacre/boards_3` | 4:1 | Boards outside the corner 2820 m after the start |  |
-| `track-longacre/boards_4` | 4:1 | Boards outside the corner 340 m after the start |  |
-| `track-longacre/boards_5` | 4:1 | Boards outside the corner 1960 m after the start |  |
-| `track-longacre/boards_6` | 4:1 | Boards outside the corner 1120 m after the start |  |
-| `track-longacre/boards_7` | 4:1 | Boards outside the corner 1700 m after the start |  |
-| `track-longacre/boards_8` | 4:1 | Boards outside the corner 1510 m after the start |  |
-| `track-longacre/boards_9` | 4:1 | Boards outside the corner 2240 m after the start |  |
-| `track-longacre/bridge_1` | 8:1 | Bridge 90 m after the start |  |
-| `track-longacre/bridge_2` | 8:1 | Bridge 1050 m after the start |  |
-| `track-longacre/bridge_3` | 8:1 | Bridge 1870 m after the start |  |
-| `track-longacre/bridge_4` | 8:1 | Bridge 3150 m after the start |  |
-| `track-longacre/tower_1` | 1:1 | Tower at the corner 1580 m after the start |  |
-| `track-longacre/tower_2` | 1:1 | Tower at the corner 1190 m after the start |  |
-
-## Red Mesa (`track-red-mesa`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-red-mesa/boards_1` | 4:1 | Boards outside the corner 1180 m after the start |  |
-| `track-red-mesa/boards_2` | 4:1 | Boards outside the corner 2930 m after the start |  |
-| `track-red-mesa/boards_3` | 4:1 | Boards outside the corner 2430 m after the start |  |
-| `track-red-mesa/boards_4` | 4:1 | Boards outside the corner 960 m after the start |  |
-| `track-red-mesa/boards_5` | 4:1 | Boards outside the corner 540 m after the start |  |
-| `track-red-mesa/boards_6` | 4:1 | Boards outside the corner 2670 m after the start |  |
-| `track-red-mesa/boards_7` | 4:1 | Boards outside the corner 1680 m after the start |  |
-| `track-red-mesa/boards_8` | 4:1 | Boards outside the corner 2190 m after the start |  |
-| `track-red-mesa/boards_9` | 4:1 | Boards outside the corner 210 m after the start |  |
-| `track-red-mesa/bridge_1` | 8:1 | Bridge 90 m after the start |  |
-| `track-red-mesa/bridge_2` | 8:1 | Bridge 910 m after the start |  |
-| `track-red-mesa/bridge_3` | 8:1 | Bridge 1880 m after the start |  |
-| `track-red-mesa/bridge_4` | 8:1 | Bridge 2630 m after the start |  |
-| `track-red-mesa/tower_1` | 1:1 | Tower at the corner 460 m after the start |  |
-| `track-red-mesa/tower_2` | 1:1 | Tower at the corner 1550 m after the start |  |
-
-## Rimal Sands (`track-rimal`)
+## Rimal Sands, Bahrain (`track-rimal`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
@@ -187,45 +89,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-rimal/turn_4` | 4:1 | Boards outside turn 4 |  |
 | `track-rimal/turn_8` | 4:1 | Boards outside the hairpin |  |
 
-## Rowan Park (`track-rowan-park`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-rowan-park/boards_1` | 4:1 | Boards outside the corner 190 m after the start |  |
-| `track-rowan-park/boards_2` | 4:1 | Boards outside the corner 1490 m after the start |  |
-| `track-rowan-park/boards_3` | 4:1 | Boards outside the corner 1040 m after the start |  |
-| `track-rowan-park/boards_4` | 4:1 | Boards outside the corner 3610 m after the start |  |
-| `track-rowan-park/boards_5` | 4:1 | Boards outside the corner 3360 m after the start |  |
-| `track-rowan-park/boards_6` | 4:1 | Boards outside the corner 2140 m after the start |  |
-| `track-rowan-park/boards_7` | 4:1 | Boards outside the corner 2520 m after the start |  |
-| `track-rowan-park/boards_8` | 4:1 | Boards outside the corner 760 m after the start |  |
-| `track-rowan-park/boards_9` | 4:1 | Boards outside the corner 2370 m after the start |  |
-| `track-rowan-park/bridge_1` | 8:1 | Bridge 620 m after the start |  |
-| `track-rowan-park/bridge_2` | 8:1 | Bridge 1400 m after the start |  |
-| `track-rowan-park/bridge_3` | 8:1 | Bridge 3860 m after the start |  |
-| `track-rowan-park/tower_1` | 1:1 | Tower at the corner 100 m after the start |  |
-
-## Saltmarsh Bay (`track-saltmarsh-bay`)
-
-| Board | Shape | Place | Sold to |
-| --- | --- | --- | --- |
-| `track-saltmarsh-bay/boards_1` | 4:1 | Boards outside the corner 2660 m after the start |  |
-| `track-saltmarsh-bay/boards_2` | 4:1 | Boards outside the corner 3020 m after the start |  |
-| `track-saltmarsh-bay/boards_3` | 4:1 | Boards outside the corner 810 m after the start |  |
-| `track-saltmarsh-bay/boards_4` | 4:1 | Boards outside the corner 1670 m after the start |  |
-| `track-saltmarsh-bay/boards_5` | 4:1 | Boards outside the corner 1060 m after the start |  |
-| `track-saltmarsh-bay/boards_6` | 4:1 | Boards outside the corner 3410 m after the start |  |
-| `track-saltmarsh-bay/boards_7` | 4:1 | Boards outside the corner 1350 m after the start |  |
-| `track-saltmarsh-bay/boards_8` | 4:1 | Boards outside the corner 380 m after the start |  |
-| `track-saltmarsh-bay/boards_9` | 4:1 | Boards outside the corner 2000 m after the start |  |
-| `track-saltmarsh-bay/bridge_1` | 8:1 | Bridge 90 m after the start |  |
-| `track-saltmarsh-bay/bridge_2` | 8:1 | Bridge 760 m after the start |  |
-| `track-saltmarsh-bay/bridge_3` | 8:1 | Bridge 1560 m after the start |  |
-| `track-saltmarsh-bay/bridge_4` | 8:1 | Bridge 2180 m after the start |  |
-| `track-saltmarsh-bay/tower_1` | 1:1 | Tower at the corner 2070 m after the start |  |
-| `track-saltmarsh-bay/tower_2` | 1:1 | Tower at the corner 1140 m after the start |  |
-
-## Steinfeld Ring (`track-steinfeld`)
+## Steinfeld Ring, Austria (`track-steinfeld`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
@@ -244,7 +108,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-steinfeld/turn_6` | 4:1 | Boards outside turn 6 |  |
 | `track-steinfeld/turn_9` | 4:1 | Boards outside the second last corner |  |
 
-## Tsubaki (`track-tsubaki`)
+## Tsubaki, Japan (`track-tsubaki`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
@@ -263,7 +127,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-tsubaki/turn_6` | 4:1 | Boards outside the last snake curve |  |
 | `track-tsubaki/turn_8` | 4:1 | Boards outside turn 8 |  |
 
-## Valbrume (`track-valbrume`)
+## Valbrume, Belgium (`track-valbrume`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
