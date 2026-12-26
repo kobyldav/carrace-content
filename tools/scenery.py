@@ -716,3 +716,90 @@ def rock(rng, size=1.0):
         faces.append([ring[2, (k + 2) % 6], ring[2, k + 1], ring[2, k], top])
         uv.append([[0.6, 0.1], [0.4, 0], [0.2, 0.1], [0.4, 0.4]])
     return quads(faces, uv)
+
+
+def star_roof(radius=330.0, high=44.0, points=3, n=72, m=9):
+    """A huge low roof with drawn-out tips, as over an indoor park."""
+    a, r = np.linspace(0, 2 * np.pi, n + 1), np.linspace(0, 1, m + 1)
+    reach = radius * (0.40 + 0.60 * ((1 + np.cos(points * a)) / 2) ** 2.6)
+    dip = 1 - 0.30 * ((1 - np.cos(points * a)) / 2)
+    x, z = r[:, None] * reach * np.cos(a), r[:, None] * reach * np.sin(a)
+    y = 5 + (high - 5) * (1 - r[:, None] ** 1.7) * (1 - (1 - dip) * r[:, None])
+    p = np.stack([x, y, z], -1)
+    shape = np.stack([p[:-1, 1:], p[1:, 1:], p[1:, :-1], p[:-1, :-1]], 2).reshape(-1, 4, 3)
+    uv = np.stack([np.broadcast_to(a / (2 * np.pi) * 24, y.shape), np.broadcast_to(r[:, None] * 6, y.shape)], -1)
+    uv = np.stack([uv[:-1, 1:], uv[1:, 1:], uv[1:, :-1], uv[:-1, :-1]], 2).reshape(-1, 4, 2)
+    rim = p[-1] * [0.97, 1, 0.97]
+    foot = rim * [1, 0, 1] - [0, 6, 0]
+    side = np.stack([foot[1:], foot[:-1], rim[:-1], rim[1:]], 1)
+    return {"PARK_ROOF": [quads(shape, uv)], "GLASS_FRONT": [quads(side, [[[k + 1, 1], [k, 1], [k, 0], [k + 1, 0]] for k in range(n)])]}
+
+
+def hip_roof(half_x, half_z, low, high, top=0.0, tile=4.0):
+    """Four sloping sides from the eaves to a ridge or a small flat top (share of the size)."""
+    a = [[-half_x, low, half_z], [half_x, low, half_z], [half_x, low, -half_z], [-half_x, low, -half_z]]
+    b = [[-half_x * top, high, half_z * top], [half_x * top, high, half_z * top], [half_x * top, high, -half_z * top], [-half_x * top, high, -half_z * top]]
+    faces = [[a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]] for k in range(4)]
+    faces.append([a[3], a[2], a[1], a[0]])          # the underside of the eaves
+    long_ = [2 * half_x, 2 * half_z] * 2
+    uv = [[[0, 1], [w / tile, 1], [w / tile * (0.5 + top / 2), 0], [w / tile * (0.5 - top / 2), 0]] for w in long_] + [[[0, 1], [1, 1], [1, 0], [0, 0]]]
+    return quads(faces, uv)
+
+
+def church(onion=False, high=30.0):
+    """A village church: a nave with a steep roof and a tower with a spire or an onion dome. The nave runs along x."""
+    wall = [block([-9, -2, -5], [11, 8, 5]), block([-15, -2, -3.2], [-8.6, high * 0.55, 3.2])]
+    ridge = quads([[[-9, 7.8, 5.6], [11.4, 7.8, 5.6], [11.4, 14.5, 0], [-9, 14.5, 0]], [[11.4, 7.8, -5.6], [-9, 7.8, -5.6], [-9, 14.5, 0], [11.4, 14.5, 0]]], [[[0, 1], [5, 1], [5, 0], [0, 0]]] * 2)
+    gable = quads([[[11, 8, 5], [11, 8, -5], [11, 14.4, 0], [11, 14.4, 0]]], [[[0, 1], [1, 1], [.5, 0], [.5, 0]]])
+    out = {"HOUSE_BOX": wall + [gable], "ROOF_TILE": [ridge], "DARK_STEEL": []}
+    base = high * 0.55
+    middle = [-11.8, 0, 0]
+    if onion:
+        a = np.linspace(0, 2 * np.pi, 9)
+        rings = [(3.6, base), (2.5, base + 1.4), (3.4, base + 3.2), (3.1, base + 5.0), (1.3, base + 7.0), (0.35, base + 8.8), (0.08, base + 12)]
+        p = np.array([[[middle[0] + r * np.cos(t), y, -r * np.sin(t)] for t in a] for r, y in rings])
+        out["ROOF_TILE"].append(quads([[p[i, k], p[i, k + 1], p[i + 1, k + 1], p[i + 1, k]] for i in range(6) for k in range(8)], [[[k / 4, 1], [k / 4 + .25, 1], [k / 4 + .25, 0], [k / 4, 0]] for i in range(6) for k in range(8)]))
+    else:
+        out["ROOF_TILE"].append(moved(hip_roof(3.7, 3.7, base, high), *middle))
+    for side in (-1, 1):          # windows and the belfry
+        for x in (-5.5, -0.5, 4.5, 8.5):
+            z = side * 5.03
+            q = [[x - .6, 2, z], [x + .6, 2, z], [x + .6, 6, z], [x - .6, 6, z]]
+            out["DARK_STEEL"].append(quads([q if side > 0 else q[::-1]], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
+        z = side * 3.23
+        q = [[-12.8, base - 4.5, z], [-10.8, base - 4.5, z], [-10.8, base - 1.2, z], [-12.8, base - 1.2, z]]
+        out["DARK_STEEL"].append(quads([q if side > 0 else q[::-1]], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
+    return out
+
+
+def pagoda(floors=5, wide=9.0):
+    """A wooden tower with wide tiled eaves on every floor."""
+    out = {"PAGODA_RED": [], "ROOF_TILE": [], "HOUSE_BOX": [block([-wide * .75, -2, -wide * .75], [wide * .75, 0.7, wide * .75])], "DARK_STEEL": []}
+    y = 0.7
+    for k in range(floors):
+        w = wide / 2 * (1 - 0.09 * k)
+        out["HOUSE_BOX"].append(block([-w * .92, y, -w * .92], [w * .92, y + 3.2, w * .92]))
+        for a in (-1, -0.33, 0.33, 1):
+            for b in (-1, 1):
+                out["PAGODA_RED"] += [block([a * w - .17, y, b * w - .17], [a * w + .17, y + 3.3, b * w + .17]), block([b * w - .17, y, a * w - .17], [b * w + .17, y + 3.3, a * w + .17])]
+        out["PAGODA_RED"].append(block([-w - .5, y + 0.05, -w - .5], [w + .5, y + 0.3, w + .5]))
+        out["ROOF_TILE"].append(hip_roof(w + 2.4, w + 2.4, y + 3.1, y + (4.9 if k < floors - 1 else 7.0), 0.55 if k < floors - 1 else 0.02, 2.5))
+        y += 4.3
+    out["DARK_STEEL"].append(block([-0.14, y + 2, -0.14], [0.14, y + 9, 0.14]))
+    return out
+
+
+def torii(high=8.0):
+    """A red gate; one walks through it along z."""
+    w = high * 0.5
+    return {"PAGODA_RED": [block([s * w - .32, -1, -.32], [s * w + .32, high, .32]) for s in (-1, 1)] + [block([-w - 1.2, high * .76, -.22], [w + 1.2, high * .84, .22]), block([-w - 2.0, high - .1, -.45], [w + 2.0, high + .5, .45])],
+            "DARK_STEEL": [block([-w - 2.4, high + .5, -.6], [w + 2.4, high + .8, .6])]}
+
+
+def temple(long=22.0, deep=13.0):
+    """A low hall with a big tiled roof and red columns."""
+    a, b = long / 2, deep / 2
+    out = {"HOUSE_BOX": [block([-a - 2, -2, -b - 2], [a + 2, 0.8, b + 2]), block([-a, .8, -b], [a, 5, b])], "PAGODA_RED": [], "ROOF_TILE": [hip_roof(a + 3.4, b + 3.4, 4.8, 11.5, 0.35, 2.5)]}
+    for x in np.linspace(-a - 1.2, a + 1.2, 8):
+        out["PAGODA_RED"] += [block([x - .22, .8, s * (b + 1.2) - .22], [x + .22, 5, s * (b + 1.2) + .22]) for s in (-1, 1)]
+    return out

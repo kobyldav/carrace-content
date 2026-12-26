@@ -681,6 +681,9 @@ class RealCircuit(Circuit):
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
             "SCRIM": (vn.scrim(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
             "ROCK": (sc.shade(Image.new("RGB", (256, 256), look.get("rock", (128, 104, 74))), 71, 0.22, (1, 4, 18)), None, 1.0, 400),
+            "PAGODA_RED": (sc.shade(Image.new("RGB", (64, 64), (168, 48, 34)), 73, 0.06), None, 0.8, 600),
+            "TUNNEL_LIGHT": (Image.new("RGB", (16, 16), (250, 246, 232)), None, 0.6, 600),
+            "PARK_ROOF": (sc.shade(Image.new("RGB", (256, 256), look.get("park", (176, 26, 30))), 72, 0.05, (1, 8, 40)), None, 0.4, 6000),
             "RAIL_BOARDS": (vn.rail_boards(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.8, 400),
             "CAR_PAINT": (vn.paints(), None, 0.35, 300),
             "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
@@ -690,7 +693,7 @@ class RealCircuit(Circuit):
             "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (26, 44, 50))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
-    glow = {"LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
+    glow = {"TUNNEL_LIGHT": 1.0, "LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
     # Windows that show light after dark: strength, size of a pane in the picture (x, y), share of lit panes.
     WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.06, 1024, 512, 1.0), "SKYLINE": (0.4, 10, 12, 0.35)}
 
@@ -927,6 +930,41 @@ class RealCircuit(Circuit):
         for a in np.arange(self.pit_x - width / 2, self.pit_x + width / 2 + 1, 45):
             self.drop(vn.mast(12, 3), a, side * (back + 36), 0, y(a))
 
+    def far_landmark(self, parts, x, z, yaw=0.0):
+        """Something big beyond the edge, pulled closer like the hills."""
+        spot, shrink = self.nearer([[x, z]])
+        y = self.land.height([[x, z]])[0] * shrink[0]
+        for pieces in parts.values():
+            for q in pieces:
+                q["vertices"][:, :3] *= shrink[0]
+        self.drop(parts, *spot[0], yaw, y)
+
+    def pit_tunnel(self, m0, m1, half=4.7, high=4.5):
+        """A covered way over the pit exit, m0 to m1 metres before the end of the lane, with a lit ceiling."""
+        line = LineString(self.lane)
+        at = np.arange(line.length - m0, line.length - m1, 4.0)
+        p = np.array([line.interpolate(a).coords[0] for a in at])
+        y = self.lane_height[cKDTree(self.lane).query(p)[1]]
+        go = np.gradient(p, axis=0)
+        go /= np.linalg.norm(go, axis=1, keepdims=True)
+        out = np.c_[-go[:, 1], go[:, 0]]
+        row = lambda *profile: np.stack([np.c_[p[:, 0] + out[:, 0] * o, y + h, p[:, 1] + out[:, 1] * o] for o, h in profile], 1)
+        u = (at - at[0]) / 4
+        skin = lambda rows: self.add("STAND_CONCRETE", sheet(rows, np.stack(np.broadcast_arrays(u[:, None], np.arange(rows.shape[1])[None] * 0.7), -1)))
+        skin(row((-half, high), (half, high)))
+        skin(row((half, high + 0.9), (-half, high + 0.9)))
+        for s in (-1, 1):
+            skin(row((s * half, high), (s * half, high + 0.9)))
+            skin(row((s * half, -0.3), (s * half, 1.0), (s * (half + 0.4), 1.0), (s * (half + 0.4), -0.3)))
+            self.add_solid("barrier_walls", sheet(row((s * half, -0.4), (s * half, 2.5)), np.zeros((len(p), 2, 2))))
+            for i in range(0, len(p), 2):          # columns
+                x, z = p[i] + out[i] * s * (half + 0.15)
+                self.drop({"STAND_CONCRETE": [sc.block([-0.28, -0.5, -0.28], [0.28, high + 0.05, 0.28])]}, x, z, np.arctan2(-go[i, 1], go[i, 0]), y[i])
+            self.add("TUNNEL_LIGHT", sheet(row((s * 2.4 - 0.18, high - 0.06), (s * 2.4 + 0.18, high - 0.06)), np.stack(np.broadcast_arrays(u[:, None], np.array([[0.0, 1.0]])), -1)))
+        for i in (0, -1):          # portals
+            yaw = np.arctan2(-go[i, 1], go[i, 0])
+            self.drop({"WALL_PAINT": [sc.block([-0.5, high - 0.1, -half - 1.1], [0.5, high + 1.7, half + 1.1])], "STAND_CONCRETE": [sc.block([-0.5, -0.6, s * (half + 0.75) - 0.35], [0.5, high, s * (half + 0.75) + 0.35]) for s in (-1, 1)]}, *p[i], yaw, y[i])
+
     def small_cars(self, plain=False):
         if not hasattr(self, "_cars"):
             self._cars = {far: [vn.small_car(kind, k, far) for kind, some in (("saloon", range(8)), ("suv", (0, 1, 2, 3, 5)), ("van", (0, 3))) for k in some] for far in (False, True)}
@@ -1009,6 +1047,26 @@ class RealCircuit(Circuit):
         print(f"  {count} buildings, {len(self.stands)} stands")
 
     # --- small things ---
+    def build_sights(self):
+        """Single buildings that belong to the place: what, metre, side, metres behind the barrier, turn, clear radius."""
+        for make, metre, side, back, turn, wide in self.spec.get("sights", []):
+            for more, along in sorted(((m, a) for m in range(0, 60, 6) for a in range(-80, 81, 16)), key=lambda q: q[0] + abs(q[1]) * 0.4):          # the nearest place where nothing is in the way
+                p, _ = self.edge_of_track(metre + along, side)
+                if p is None:
+                    continue
+                p = p + self.right[self.at(metre + along)] * side * (back + more)
+                spot = Point(p).buffer(wide)
+                if not (self.streets.intersects(spot) or not self.outline.contains(spot) or any(q.intersects(spot) for q, _ in self.ponds) or self.free.intersects(spot) or any(b.intersects(spot) for b in self.built) or any(s["shape"].intersects(spot) for s in self.stands)):
+                    break
+            else:
+                print("  no room for a sight at", metre)
+                continue
+            look = self.path[self.at(metre)] - p
+            y = self.land.height(p + np.array([[-wide, 0], [wide, 0], [0, -wide], [0, wide], [0, 0]]) * 0.6)
+            self.drop(make(), *p, np.arctan2(*look) + turn, y.max() - 0.3 if np.ptp(y) < 2 else y.mean())
+            self.built.append(spot)
+            print("  sight at", metre + along, "moved back", more)
+
     def edge_of_track(self, metre, side):
         """Where the barrier is, straight out from a point of the lap."""
         i = self.at(metre)
@@ -1548,7 +1606,7 @@ def main():
         c.own["TREES_CONIFER"] = (leafy(source_image(source, kind).resize((2048, 512))), alpha, rough, cell)
         c.own["BRAKE_BOARD"] = (brake_picture(), None, 0.8, 400)
         c.plan(output / (key + ".png"))
-        for step in (c.build_road, c.build_land, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_props, c.build_trees, c.build_banners):
+        for step in (c.build_road, c.build_land, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_sights, c.build_props, c.build_trees, c.build_banners):
             step()
         for landmark in c.spec.get("landmarks", []):
             landmark(c)

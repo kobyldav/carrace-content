@@ -3,7 +3,7 @@
 import numpy as np
 
 from circuits import ground
-from scenery import arch, big_wheel, grid_shell, round_tower
+from scenery import arch, big_wheel, church, grid_shell, pagoda, round_tower, star_roof, temple, torii
 from venue import bull, coaster, wing_bridge
 
 
@@ -15,6 +15,7 @@ def exit_beside_turn_1(lane):
 
 REAL = {
     "track-steinfeld": {
+        "sights": [(lambda: church(True, 34), 1420, -1, 60, 0.9, 17), (lambda: church(True, 34), 2900, -1, 70, 0.6, 17)],
         "belts": {"none": 4, "scrim": 3, "TREE_PINE": 2, "TREE_ROWAN": 1, "TREE_BUSH": 1, "mound": 2, "cabins": 1},
         "banks": [(1090, 1240, -1, 7, 4), (1960, 2140, -1, 7, 4), (2480, 2660, 1, 7, 4), (3480, 3660, -1, 8, 4), (500, 640, -1, 8, 3)],
         "flag_rows": [(480, 760, -1, 2.5), (3880, 3960, -1, 2.5)], "villages": [(1260, 1330, -1, 12), (2180, 2260, -1, 12)], "drs": [(3900, 1), (620, 1), (1400, 1)],
@@ -56,6 +57,7 @@ REAL = {
         ],
     },
     "track-valbrume": {
+        "sights": [(church, 760, -1, 60, 1.2, 17), (church, 3350, -1, 70, 0.5, 17)],
         "stands_at": [(245, -1, 100, 20, {}), (2240, -1, 80, 16, {}), (2960, -1, 110, 16, {}), (3780, 1, 140, 18, {}), (6640, -1, 90, 18, {})],
         "belts": {"none": 3, "TREE_PINE": 5, "TREE_ROWAN": 3, "scrim": 2, "mound": 1, "cabins": 1},
         "banks": [(1000, 1120, 1, 8, 3), (440, 800, -1, 9, 4), (1180, 1300, -1, 8, 4), (2220, 2320, -1, 8, 4), (2830, 3020, -1, 8, 4), (3700, 3930, 1, 9, 3), (6000, 6100, 1, 8, 3)],
@@ -142,6 +144,7 @@ REAL = {
         ],
     },
     "track-tsubaki": {
+        "sights": [(pagoda, 1180, 1, 34, 0, 11), (temple, 2380, 1, 26, 0, 17), (torii, 4380, 1, 14, 0, 6), (pagoda, 3420, -1, 42, 0.4, 11), (temple, 4060, 1, 30, 0.2, 17)],
         "stands_at": [(560, -1, 150, 20, {}), (1010, -1, 110, 16, {}), (1170, 1, 70, 14, {}), (1340, -1, 110, 16, {}), (2070, -1, 90, 14, {}), (2725, 1, 110, 16, {}), (3700, 1, 170, 18, {}), (5180, -1, 100, 20, {}), (5330, -1, 110, 20, {"roof": True})],
         "rows_back": (11.5, 18.0, 25.0),
         "belts": {"none": 0.6, "scrim": 2.5, "TREE_OAK": 5, "TREE_PINE": 3, "TREE_BUSH": 2, "mound": 3, "cabins": 1},
@@ -217,7 +220,8 @@ REAL = {
         "far": 8600, "far_look": {"wood": (92, 98, 64), "open": (136, 122, 92), "wood_slope": (0.02, 0.09)},
         "look": {"scrim": ((22, 104, 132), (240, 240, 238), (40, 58, 110)), "flags": [("h", [(20, 116, 66), (236, 236, 232), (26, 26, 28)]), (24, 118, 150), (236, 236, 232)], "band": (24, 104, 130), "wall": (214, 217, 220), "seats": [(60, 110, 160), (206, 210, 214), (60, 150, 180)], "tent": (224, 226, 228), "house": (216, 210, 198), "house_b": (196, 184, 160), "shed": (196, 198, 200), "roof": (228, 230, 233), "runoff": (38, 62, 94),
                  "paint": ((40, 74, 140), (120, 164, 196)), "dirt": (124, 112, 90), "palm": (76, 98, 52), "water": (12, 56, 70)},
-        "landmarks": [lambda c: c.drop(grid_shell(300, 104, 47), -45, 288), lambda c: c.moor((-60, 40, 330, 640))],
+        "landmarks": [lambda c: c.drop(grid_shell(300, 104, 47), -45, 288), lambda c: c.moor((-60, 40, 330, 640)), lambda c: c.pit_tunnel(165, 60),
+                      lambda c: c.far_landmark(star_roof(), 210, -1640, 0.6)],
         "banners": [
             {"slot": "bridge_1", "kind": "bridge", "at": 5210, "place": "Bridge at the start of the main straight"},
             {"slot": "bridge_2", "kind": "bridge", "at": 960, "place": "Bridge before the hairpin"},
