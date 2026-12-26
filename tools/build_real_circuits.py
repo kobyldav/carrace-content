@@ -610,6 +610,48 @@ class RealCircuit(Circuit):
                 side = sheet(rows, np.stack(np.broadcast_arrays((at / 48)[:, None], np.array([0, 0.22])[None]), -1))
                 side["vertices"][:, 3:6] = side["vertices"][:, 3:6] * 0.35 + [0, 0.9, 0]       # leaves catch light from above
                 self.add("CANOPY", side)
+                self.wood_edge(ring, g, tall)
+
+    def wood_edge(self, ring, inside, tall):
+        """Pictures of whole trees in front of the wall of a wood, so that it reads as trunks and crowns."""
+        mix = self.spec["trees"]["mix"]
+        pines = mix.get("TREE_PINE", 0) / max(sum(v for k, v in mix.items() if k in ("TREE_PINE", "TREE_OAK", "TREE_ROWAN")), 1e-6)
+        line = LineString(np.vstack([ring, ring[:1]]))
+        cards = {"TREES_SPRUCE": ([], []), "TREES_LEAF": ([], [])}
+        for a in np.arange(0, line.length, 3.4):
+            p, q = (np.array(line.interpolate(a + d).coords[0]) for d in (0, 1.0))
+            if self.near_tree.query(p)[0] > 230:
+                continue
+            along = (q - p) / max(np.hypot(*(q - p)), 1e-6)
+            out = np.array([along[1], -along[0]])
+            if inside.contains(Point(p + out * 0.5)):
+                out = -out
+            p = p + out * self.rng.uniform(0.6, 4.0)
+            turn = self.rng.uniform(-0.5, 0.5)
+            face = out * np.cos(turn) + np.array([-out[1], out[0]]) * np.sin(turn)
+            right = np.array([face[1], -face[0]])          # as seen from outside
+            pine = self.rng.random() < pines
+            y = self.land.height([p])[0] - 0.4
+            c = int(self.rng.integers(2))
+            if pine:
+                high = tall * self.rng.uniform(1.0, 1.55)
+                wide, low, name, uv = high * 0.2, 0, "TREES_SPRUCE", (c * .25 + .002, c * .25 + .248, 1, 0)
+            else:
+                high = tall * self.rng.uniform(0.95, 1.2)
+                wide, low, name, uv = high * 0.52, high * 0.04, "TREES_LEAF", (c * .5, c * .5 + .5, .5, 0)
+            corners = [[*(p - right * wide), y + low], [*(p + right * wide), y + low], [*(p + right * wide), y + high], [*(p - right * wide), y + high]]
+            corners = [[x, h, z] for x, z, h in corners]
+            normal = np.cross(np.subtract(corners[1], corners[0]), np.subtract(corners[3], corners[0]))
+            square = [[uv[0], uv[2]], [uv[1], uv[2]], [uv[1], uv[3]], [uv[0], uv[3]]]
+            if normal[0] * face[0] + normal[2] * face[1] < 0:
+                corners, square = corners[::-1], square[::-1]
+            cards[name][0].append(corners)
+            cards[name][1].append(square)
+        for name, (corners, square) in cards.items():
+            if corners:
+                part = sc.quads(corners, square)
+                part["vertices"][:, 3:6] = part["vertices"][:, 3:6] * 0.6 + [0, 0.7, 0]
+                self.add(name, part)
 
     def build_horizon(self):
         """The real hills around, out to the edge of the coarse map."""
