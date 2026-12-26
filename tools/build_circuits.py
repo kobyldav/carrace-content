@@ -681,7 +681,9 @@ class Circuit:
             if lit:
                 material.update(emissiveTexture=writer.texture(lit[0], 80), emissiveFactor=[lit[1]] * 3)
             writer.doc["materials"].append(material)
-            for key, piece in cells(merge(parts), min(cell * self.CELL, 6000)):
+            whole = merge(parts)
+            heavy = len(whole["faces"]) > 20000          # small pieces save triangles, big ones save draw calls
+            for key, piece in cells(whole, min(cell * (min(self.CELL, 0.9) if heavy else self.CELL), 6000)):
                 writer.mesh(f"{label}_{key}", piece, len(writer.doc["materials"]) - 1)
                 total += len(piece["faces"])
         total += self.extra(writer)

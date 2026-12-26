@@ -424,7 +424,7 @@ def arch(reach=26.0, high=19.0, thick=1.1, turns=28):
     return out
 
 
-def palm(rng, high=8.0, scale=1.0):
+def palm(rng, high=8.0, scale=1.0, leaves_=13, parts=3):
     """A date palm: a slightly bent trunk and a crown of hanging leaves."""
     out = {"PALM_TRUNK": [], "PALM_LEAF": []}
     lean, turn = rng.uniform(0.2, 0.9), rng.uniform(0, 2 * np.pi)
@@ -437,17 +437,17 @@ def palm(rng, high=8.0, scale=1.0):
     out["PALM_TRUNK"].append(quads(trunk, [[[k / 5, i + 1], [k / 5 + 0.2, i + 1], [k / 5 + 0.2, i], [k / 5, i]] for i in range(3) for k in range(5)]))
     top = middle[-1]
     leaves, uv = [], []
-    for k in range(13):
+    for k in range(leaves_):
         way = k * 2.399 + rng.uniform(-0.2, 0.2)
         start = rng.uniform(0.15, 1.15)
         reach = rng.uniform(2.6, 3.3)
-        s = np.linspace(0, 1, 4)
+        s = np.linspace(0, 1, parts + 1)
         out_, up = reach * (s - 0.18 * s ** 2), reach * (np.sin(start) * s - 0.95 * s ** 2)
         d, side = np.array([np.cos(way), 0, np.sin(way)]), np.array([-np.sin(way), 0, np.cos(way)])
         spine = top + d * out_[:, None] + np.array([0, 1.0, 0]) * up[:, None]
-        for i in range(3):
+        for i in range(parts):
             leaves.append([spine[i] - side * 0.62, spine[i] + side * 0.62, spine[i + 1] + side * 0.62, spine[i + 1] - side * 0.62])
-            uv.append([[0, 1 - i / 3], [1, 1 - i / 3], [1, 1 - (i + 1) / 3], [0, 1 - (i + 1) / 3]])
+            uv.append([[0, 1 - i / parts], [1, 1 - i / parts], [1, 1 - (i + 1) / parts], [0, 1 - (i + 1) / parts]])
     crown = quads(leaves, uv)
     crown["vertices"][:, 3:6] = [0, 1, 0]
     out["PALM_LEAF"].append(crown)

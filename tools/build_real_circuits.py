@@ -927,10 +927,10 @@ class RealCircuit(Circuit):
         for a in np.arange(self.pit_x - width / 2, self.pit_x + width / 2 + 1, 45):
             self.drop(vn.mast(12, 3), a, side * (back + 36), 0, y(a))
 
-    def small_cars(self):
+    def small_cars(self, plain=False):
         if not hasattr(self, "_cars"):
-            self._cars = [vn.small_car(kind, k) for kind, some in (("saloon", range(8)), ("suv", (0, 1, 2, 3, 5)), ("van", (0, 3))) for k in some]
-        return self._cars
+            self._cars = {far: [vn.small_car(kind, k, far) for kind, some in (("saloon", range(8)), ("suv", (0, 1, 2, 3, 5)), ("van", (0, 3))) for k in some] for far in (False, True)}
+        return self._cars[plain]
 
     def build_stands(self):
         for s in self.stands:
@@ -1088,7 +1088,8 @@ class RealCircuit(Circuit):
                     if self.rng.random() < self.spec.get("parked", 0.5) and g.contains(Point(p).buffer(2.4)):
                         spots.append((self.near_tree.query(p)[0], *p, np.arctan2(v[0], v[1])))
         spots.sort()
-        for _, x, z, yaw in spots[: self.spec.get("cars", 220)]:
+        for away, x, z, yaw in spots[: self.spec.get("cars", 220)]:
+            cars = self.small_cars(away > 85)
             self.drop(cars[self.rng.integers(len(cars))], x, z, yaw + (np.pi if self.rng.random() < 0.5 else 0))
         print(f"  {min(len(spots), self.spec.get('cars', 220))} parked cars")
 
@@ -1335,6 +1336,7 @@ class RealCircuit(Circuit):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
         names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"] if k == "TREE_PINE"}
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
+        far_palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), 1.0, 9, 2) for _ in range(8)] if palms else []
         r = self.land.radius - 12
         pool = self.rng.uniform(-r, r, (260000, 2))
         pool = pool[np.hypot(*pool.T) < r] + self.land.centre
@@ -1367,7 +1369,8 @@ class RealCircuit(Circuit):
             spots, kinds = np.vstack([spots, rows]), np.r_[kinds, [wood.get("row_kind", "PALM")] * len(rows)]
         for p, kind, y in zip(spots, kinds, self.land.height(spots) - 0.15):
             if kind == "PALM":
-                self.drop(palms[self.rng.integers(len(palms))], *p, self.rng.uniform(0, 6.28), y)
+                group = palms if self.near_tree.query(p)[0] < 85 else far_palms
+                self.drop(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), y)
                 continue
             if kind != "TREE_PINE":
                 self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 75)), *p, self.rng.uniform(0, 6.28), y)

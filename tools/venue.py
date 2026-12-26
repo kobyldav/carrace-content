@@ -942,8 +942,8 @@ def wheels(places, r=0.33):
     return out
 
 
-def small_car(kind, paint):
-    """A parked car of about 60 triangles, facing +z."""
+def small_car(kind, paint, plain=False):
+    """A parked car of about 60 triangles, facing +z; a plain one for far away has no wheels and lamps."""
     long, high, cabin, nose = {"saloon": (2.25, 1.44, (-1.65, -0.95, 0.35, 1.1), 0.72), "suv": (2.3, 1.72, (-2.1, -1.8, 0.35, 1.05), 0.92), "van": (2.6, 2.05, (-2.5, -2.4, 1.3, 1.95), 1.0)}[kind]
     belt = high * 0.62
     parts = loft([(-long, 0.38, belt * 0.92, 0.80, 0.78), (-long + 0.12, 0.24, belt, 0.90, 0.86), (cabin[3], 0.22, belt, 0.90, 0.86), (long - 0.15, 0.26, nose, 0.88, 0.80), (long, 0.38, nose - 0.14, 0.80, 0.74)], paint)
@@ -954,6 +954,8 @@ def small_car(kind, paint):
         n = (k + 1) % 4
         parts.append(patch([base[n], base[k], roof[k], roof[n]], paint if kind == "van" and k in (0, 1, 3) else GLASS_CELL))
     parts.append(patch([roof[3], roof[2], roof[1], roof[0]], paint, 0.05, 0.3))
+    if plain:
+        return {"CAR_PAINT": parts}
     parts += wheels([(x, z) for x in (-0.91, 0.91) for z in (-long * 0.62, long * 0.64)])
     y = belt * 0.78
     for x in (-0.6, 0.6):
