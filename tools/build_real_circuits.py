@@ -886,7 +886,7 @@ class RealCircuit(Circuit):
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
-            "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78))), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
+            "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78)), wave=look.get("waves"), teeth=look.get("teeth")), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
             "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
             "TEAM_KIT": (vn.kit_colours(), None, 0.4, 400), "PIT_CONCRETE": (vn.slabs(), None, 0.95, 400),
             "ASPHALT_PLAIN": (sc.shade(Image.new("RGB", (1024, 1024), look.get("streets", (86, 86, 86))), 31, 0.05, (0.7, 3, 40)), None, 1.0, 400),

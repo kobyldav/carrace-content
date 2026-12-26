@@ -74,13 +74,21 @@ def mesh():
     return image
 
 
-def wall(colour, line=(214, 216, 220)):
+def wall(colour, line=(214, 216, 220), wave=None, teeth=None):
     """Painted concrete blocks, 4 m each, on fork-lift feet. The tile is 8 m by 1.1 m."""
     image = Image.new("RGB", (1024, 144), colour)
     pen = ImageDraw.Draw(image)
     pen.rectangle([0, 0, 1023, 7], fill=(188, 190, 192))
     pen.rectangle([0, 112, 1023, 117], fill=line)
     pen.rectangle([0, 118, 1023, 143], fill=tuple(int(c * 0.55) for c in colour))
+    if wave:          # two waves run along the foot of the blocks
+        x = np.arange(1024)
+        for tone, high, low, shift in ((wave[0], 62, 24, 0.0), (wave[1], 84, 17, 2.1)):
+            top = high + low * np.sin(2 * np.pi * x / 1024 + shift) + low * 0.35 * np.sin(4 * np.pi * x / 1024 + shift)
+            pen.polygon([(0, 111), *zip(x.tolist(), top.tolist()), (1023, 111)], fill=tone)
+    if teeth:          # a serrated edge between two colours
+        for x in range(0, 1024, 64):
+            pen.polygon([(x, 111), (x, 78), (x + 32, 34), (x + 64, 78), (x + 64, 111)], fill=teeth)
     for x in (0, 512):
         pen.rectangle([x, 0, x + 4, 143], fill=(26, 27, 30))
         for q in (110, 340):
