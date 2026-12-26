@@ -28,7 +28,7 @@ import scenery as sc
 import venue as vn
 from build_circuits import KIT, LOOK, STEP, Circuit, centred, leafy, levelled, lines_of, load_kit, one_sided, runs, sheet, smoothstep, upright, variants
 from build_rowan_park import RIDE, merge
-from glb_car import coarse, fit_budget
+from glb_car import coarse
 from build_rowan_park import source_image
 from real_circuits import REAL
 
@@ -323,6 +323,10 @@ class RealCircuit(Circuit):
                 listed.append((Polygon(ring[0]).buffer(0), {}))
         for corners, extra in self.spec.get("stands", []):
             listed.append((Polygon(corners), extra))
+        for m, where, length, deep, extra in self.spec.get("stands_at", []):        # by distance along the lap
+            i = self.at(m)
+            p, along, out = self.path[i] + self.right[i] * where * (self.half + 5), self.ahead[i] * length / 2, self.right[i] * where * deep
+            listed.append((Polygon([p - along, p + along, p + along + out, p - along + out]), extra))
         for shape, extra in listed:
             centre = np.array(shape.centroid.coords[0])
             options = [o for (x, z), o in self.spec.get("stand_options", {}).items() if np.hypot(centre[0] - x, centre[1] - z) < 40]
@@ -647,7 +651,7 @@ class RealCircuit(Circuit):
             "HOUSE_WALL": (sc.house_wall(look.get("house", (226, 220, 204)))(), None, 0.95, 500), "HOUSE_WALL_B": (sc.house_wall(look.get("house_b", (214, 190, 140)), 14, (70, 84, 70))(), None, 0.95, 500),
             "SHED_WALL": (sc.cladding(look.get("shed", (170, 172, 168)))(), None, 0.8, 500), "ROOF_TILE": (sc.tiles(look.get("tiles", (134, 74, 54)))(), None, 0.95, 500),
             "ROOF_FLAT": (sc.concrete((96, 96, 95), 19)(), None, 0.95, 500), "DEBRIS_FENCE": (sc.mesh_fence(), "BLEND", 0.8, 300),
-            "CANOPY": (sc.canopy(look.get("canopy", (56, 74, 40)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
+            "CANOPY": (sc.canopy(look.get("canopy", (58, 70, 46)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
             "FIELD": (self.field_picture(look.get("field", (112, 104, 56))), None, 1.0, 500), "WOODLAND": (sc.shade(Image.new("RGB", (256, 256), look.get("floor", (58, 62, 38))), 23, 0.16, (1, 4, 14)), None, 1.0, 500),
             "DIRT": (sc.shade(Image.new("RGB", (256, 256), look.get("dirt", (96, 84, 64))), 24, 0.1, (1, 5)), None, 1.0, 400),
             "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
@@ -666,18 +670,19 @@ class RealCircuit(Circuit):
             "LED_PANEL": (vn.panel(), None, 0.5, 400), "SIGNAL_GLASS": (Image.new("RGB", (16, 16), (26, 24, 26)), None, 0.3, 200), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
             "SCRIM": (vn.scrim(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
+            "CAR_PAINT": (vn.paints(), None, 0.35, 300),
             "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
             "BULL": (sc.shade(Image.new("RGB", (256, 256), look.get("bull", (122, 74, 44))), 18, 0.16, (1, 5, 24)), None, 0.7, 600), "COASTER": (sc.shade(Image.new("RGB", (32, 32), look.get("coaster", (190, 44, 48))), 19, 0.03), None, 0.5, 500),
             "DRS_BOARD": (vn.drs_picture(), None, 0.7, 500), "SKYLINE": (vn.towers_picture(), None, 0.9, 6000),
             "TURF": (sc.shade(Image.new("RGB", (128, 128), look.get("turf") or (40, 84, 54)), 17, 0.08, (0.7, 3)), None, 1.0, 300),
-            "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (44, 78, 88))), 26, 0.12, (2, 7)), None, 0.15, 6000),
+            "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (26, 44, 50))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
     glow = {"LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "GRASS_A": (74, 98, 46), "GRASS_B": (80, 96, 50), "GRAVEL": (96, 88, 74)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
         if name in self.spec.get("ground_images", {}):
             aim = None
         if not aim:
@@ -845,28 +850,29 @@ class RealCircuit(Circuit):
         spot = self.lane[i] + out * 4.4
         parts, lamps = vn.exit_light()
         self.signal(parts, {"pit_exit": lamps}, *spot, np.arctan2(*-go), self.lane_height[i])
-        # Paddock: lorries, campers and cars in rows.
-        cars, big = self.small_cars(), variants("TRUCK_") + variants("MOTORHOME_")
-        back = self.front + g["depth"]
-        for row, group, gap, chance in ((14, big, 5.2, 0.75), (27, big, 5.2, 0.7), (44, cars, 3.1, 0.75)):
-            if row > g.get("yard", 60) - 6:
+        # Paddock: transporters behind the garages, the teams' guest houses facing them, then cars.
+        cars, back, turn = self.small_cars(), self.front + g["depth"], 0 if side > 0 else np.pi
+        teams = [(5, 11), (0, 8), (8, 1), (1, 9), (9, 11), (10, 5), (11, 4), (6, 0), (5, 8), (3, 1)]
+        for row, gap, chance in ((11, 4.2, 0.85), (33, 13.5, 0.95), (46, 3.1, 0.8)):
+            if row > g.get("yard", 60) - 7:
                 continue
             for a in np.arange(self.pit_x - width / 2 - 15, self.pit_x + width / 2 + 15, gap):
                 spot = (a, side * (back + row))
-                if self.rng.random() < chance and self.paddock.contains(Point(spot).buffer(3)):
-                    part = group[self.rng.integers(len(group))]
-                    self.put(part if isinstance(part, list) else centred([part]), *spot, self.rng.uniform(-0.05, 0.05), y=y(a))
+                if self.rng.random() > chance or not self.paddock.contains(Point(spot).buffer(3)):
+                    continue
+                team = teams[int(np.clip((a - self.pit_x + width / 2) / width * 10, 0, 9))]
+                if row == 11:
+                    self.drop(vn.transporter(*team), *spot, turn + self.rng.uniform(-0.02, 0.02), y(a))
+                elif row == 33:
+                    self.drop(vn.hospitality(*team), *spot, turn + np.pi, y(a))
+                else:
+                    self.drop(cars[self.rng.integers(len(cars))], *spot, turn, y(a))
         for a in np.arange(self.pit_x - width / 2, self.pit_x + width / 2 + 1, 45):
             self.drop(vn.mast(12, 3), a, side * (back + 36), 0, y(a))
 
     def small_cars(self):
         if not hasattr(self, "_cars"):
-            self._cars = []
-            for name in variants("CAR_H") + variants("CAR_A") + variants("CAR_D"):
-                parts = centred([name])
-                turned = np.ptp(np.vstack([p["vertices"][:, :3] for p in parts]), 0)
-                if turned[0] < 2.6:
-                    self._cars.append([dict(p, kind=o["kind"]) for p, o in zip(fit_budget(parts, 260, limit=0.6), parts)])
+            self._cars = [vn.small_car(kind, k) for kind, some in (("saloon", range(8)), ("suv", (0, 1, 2, 3, 5)), ("van", (0, 3))) for k in some]
         return self._cars
 
     def build_stands(self):
@@ -1005,14 +1011,14 @@ class RealCircuit(Circuit):
             lu, lv = np.hypot(*u), np.hypot(*v)
             u, v = u / lu, v / lv
             corner = frame[0]
-            for b in np.arange(4, lv - 2, 9.0):
+            for b in (r + o for r in np.arange(3, lv - 2, 16.5) for o in (0, 5.2) if r + o < lv - 2):
                 for a in np.arange(3, lu - 2, 2.9):
                     p = corner + u * a + v * b
                     if self.rng.random() < self.spec.get("parked", 0.5) and g.contains(Point(p).buffer(2.4)):
                         spots.append((self.near_tree.query(p)[0], *p, np.arctan2(v[0], v[1])))
         spots.sort()
         for _, x, z, yaw in spots[: self.spec.get("cars", 220)]:
-            self.put(cars[self.rng.integers(len(cars))], x, z, yaw + (np.pi if self.rng.random() < 0.5 else 0))
+            self.drop(cars[self.rng.integers(len(cars))], x, z, yaw + (np.pi if self.rng.random() < 0.5 else 0))
         print(f"  {min(len(spots), self.spec.get('cars', 220))} parked cars")
 
     def behind(self, metre, side, back, clear=2.0):
@@ -1170,7 +1176,7 @@ class RealCircuit(Circuit):
                                 y = self.land.height(at)
                                 rows = np.stack([np.c_[at[:, 0], y + h, at[:, 1]] for h in (0.1, 2.3)], 1)
                                 for turn in (1, -1):
-                                    part = sheet(rows, np.stack(np.broadcast_arrays((along / 16 * -side)[:, None], np.array([1.0, 0.0])[None]), -1))
+                                    part = sheet(rows, np.stack(np.broadcast_arrays((along / -16)[:, None], np.array([1.0, 0.0])[None]), -1))
                                     if turn < 0:
                                         part = {"vertices": part["vertices"] * ([1, 1, 1, -1, -1, -1, -1, 1]), "faces": part["faces"][:, ::-1].copy()}
                                     self.add("SCRIM", part)
@@ -1211,7 +1217,7 @@ class RealCircuit(Circuit):
                     self.drop({"DARK_STEEL": [vn.beam([0, 10.6, 0], [0, 10.6, -s * 2.0], 0.14)]}, q, z, 0, y(q))
                     head((q, z - s * 2.0), 0, y(q) + 10.3)
         posts = []
-        for m in np.arange(0, self.length, self.spec.get("lamp_gap", 46)):
+        for m in np.arange(0, self.length, self.spec.get("lamp_gap", 46 if self.spec.get("lattice") else 58)):
             i = self.at(m)
             if x0 - 20 < self.path[i, 0] < x1 + 20 and abs(self.path[i, 1]) < 3:
                 continue

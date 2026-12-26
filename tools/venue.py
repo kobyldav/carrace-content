@@ -870,6 +870,105 @@ def coaster(points, gap=9.0, rail=0.55):
     return out
 
 
+# --- vehicles: one shared picture of plain colours, sixteen cells wide ---
+PAINTS = [(214, 216, 218), (30, 32, 36), (96, 100, 106), (150, 154, 160), (134, 24, 28), (28, 52, 98), (54, 74, 60), (170, 150, 116),
+          (160, 32, 30), (18, 88, 96), (196, 92, 26), (232, 232, 230), (24, 28, 34), (16, 16, 17), (236, 236, 220), (150, 16, 18)]
+GLASS_CELL, TYRE_CELL, LIGHT_CELL, TAIL_CELL = 12, 13, 14, 15
+
+
+def paints():
+    image = Image.new("RGB", (256, 32))
+    pen = ImageDraw.Draw(image)
+    for k, c in enumerate(PAINTS):
+        pen.rectangle([k * 16, 0, k * 16 + 15, 31], fill=c)
+        pen.rectangle([k * 16, 26, k * 16 + 15, 31], fill=tuple(int(v * 0.6) for v in c))
+    return image
+
+
+def patch(corners, cell, low=0.2, high=0.6):
+    u = (cell + 0.3) / 16, (cell + 0.7) / 16
+    return quads([corners], [[[u[0], high], [u[1], high], [u[1], low], [u[0], low]]])
+
+
+def loft(stations, cell, caps=(None, None)):
+    """A body from stations (z, low, high, half width at the bottom, half width at the top)."""
+    out = []
+    for (z0, a0, b0, w0, t0), (z1, a1, b1, w1, t1) in zip(stations, stations[1:]):
+        out.append(patch([[w1, a1, z1], [w0, a0, z0], [t0, b0, z0], [t1, b1, z1]], cell, 0.3, 0.95))
+        out.append(patch([[-w0, a0, z0], [-w1, a1, z1], [-t1, b1, z1], [-t0, b0, z0]], cell, 0.3, 0.95))
+        out.append(patch([[-t1, b1, z1], [t1, b1, z1], [t0, b0, z0], [-t0, b0, z0]], cell, 0.1, 0.5))
+    for (z, a, b, w, t), turn, one in ((stations[0], -1, caps[0]), (stations[-1], 1, caps[1])):
+        out.append(patch([[-w * turn, a, z], [w * turn, a, z], [t * turn, b, z], [-t * turn, b, z]], cell if one is None else one))
+    return out
+
+
+def wheels(places, r=0.33):
+    out = []
+    a = np.linspace(0, 2 * np.pi, 7)[:-1] + 0.26
+    for x, z in places:
+        turn = np.sign(x)
+        ring = np.stack([np.full(6, x), r + r * np.sin(a), z - turn * r * np.cos(a)], 1)
+        out += [patch(ring[[0, 1, 2, 3]], TYRE_CELL), patch(ring[[0, 3, 4, 5]], TYRE_CELL)]
+    return out
+
+
+def small_car(kind, paint):
+    """A parked car of about 60 triangles, facing +z."""
+    long, high, cabin, nose = {"saloon": (2.25, 1.44, (-1.65, -0.95, 0.35, 1.1), 0.72), "suv": (2.3, 1.72, (-2.1, -1.8, 0.35, 1.05), 0.92), "van": (2.6, 2.05, (-2.5, -2.4, 1.3, 1.95), 1.0)}[kind]
+    belt = high * 0.62
+    parts = loft([(-long, 0.38, belt * 0.92, 0.80, 0.78), (-long + 0.12, 0.24, belt, 0.90, 0.86), (cabin[3], 0.22, belt, 0.90, 0.86), (long - 0.15, 0.26, nose, 0.88, 0.80), (long, 0.38, nose - 0.14, 0.80, 0.74)], paint)
+    a, b, c, d = cabin
+    w, t = 0.84, 0.66 if kind != "van" else 0.74
+    base, roof = [[-w, belt, a], [w, belt, a], [w, belt, d], [-w, belt, d]], [[-t, high, b], [t, high, b], [t, high, c], [-t, high, c]]
+    for k in range(4):
+        n = (k + 1) % 4
+        parts.append(patch([base[n], base[k], roof[k], roof[n]], paint if kind == "van" and k in (0, 1, 3) else GLASS_CELL))
+    parts.append(patch([roof[3], roof[2], roof[1], roof[0]], paint, 0.05, 0.3))
+    parts += wheels([(x, z) for x in (-0.91, 0.91) for z in (-long * 0.62, long * 0.64)])
+    y = belt * 0.78
+    for x in (-0.6, 0.6):
+        parts.append(patch([[x - .16, y - .07, long + .01], [x + .16, y - .07, long + .01], [x + .16, y + .05, long - .06], [x - .16, y + .05, long - .06]], LIGHT_CELL))
+        parts.append(patch([[x + .16, y, -long - .01], [x - .16, y, -long - .01], [x - .16, y + .12, -long - .01], [x + .16, y + .12, -long - .01]], TAIL_CELL))
+    return {"CAR_PAINT": parts}
+
+
+def transporter(paint, second):
+    """A racing team's lorry, 13 m long, cab towards +z."""
+    parts = loft([(-6.6, 0.95, 4.0, 1.25, 1.25), (3.4, 0.95, 4.0, 1.25, 1.25)], paint) + loft([(4.0, 0.5, 3.4, 1.22, 1.15), (5.9, 0.5, 3.3, 1.22, 1.12), (6.3, 0.5, 1.7, 1.2, 1.15)], second)
+    for turn in (-1, 1):
+        x = 1.26 * turn
+        q = np.array([[x, 1.3, -6.3], [x, 1.3, 3.1], [x, 1.75, 3.1], [x, 1.75, -6.3]])
+        parts.append(patch(q if turn < 0 else q[::-1], second))
+        q = np.array([[x, 0.45, -5.5], [x, 0.45, 2.9], [x, 0.95, 2.9], [x, 0.95, -5.5]])
+        parts.append(patch(q if turn < 0 else q[::-1], 1))
+        q = np.array([[x * 0.97, 1.9, 4.3], [x * 0.97, 1.9, 5.7], [x * 0.94, 2.9, 5.4], [x * 0.94, 2.9, 4.3]])
+        parts.append(patch(q if turn < 0 else q[::-1], GLASS_CELL))
+    parts.append(patch([[-1.08, 1.85, 6.31], [1.08, 1.85, 6.31], [1.02, 3.0, 6.04], [-1.02, 3.0, 6.04]], GLASS_CELL))
+    parts += wheels([(x, z) for x in (-1.27, 1.27) for z in (-5.2, -3.9, -2.6, 2.6, 5.2)], 0.48)
+    return {"CAR_PAINT": parts}
+
+
+def hospitality(paint, second, wide=11.0, deep=9.0):
+    """A team's guest house in the paddock: two glass floors, a terrace with sunshades and a coloured frame. It looks towards +z."""
+    a, b = wide / 2, deep / 2
+    out = {"GLASS_CURTAIN": [], "CAR_PAINT": [], "AWNING": [], "STAND_STEEL": [], "PEOPLE": []}
+    face = lambda y0, y1, z: quads([[[-a, y0, z], [a, y0, z], [a, y1, z], [-a, y1, z]]], [[[0, 1], [wide / 3, 1], [wide / 3, 0], [0, 0]]])
+    out["GLASS_CURTAIN"] += [face(0.3, 3.1, b), face(3.6, 6.4, b - 0.6)]
+    for y0, y1, cell in ((-0.5, 0.3, 2), (3.1, 3.6, paint), (6.4, 6.9, second)):
+        out["CAR_PAINT"] += loft([(-b, y0, y1, a, a), (b + 0.15, y0, y1, a + 0.05, a + 0.05)], cell)
+    out["CAR_PAINT"] += loft([(-b, 0.3, 6.4, a - 0.02, a - 0.02), (b - 0.7, 0.3, 6.4, a - 0.02, a - 0.02)], paint)
+    for x in (-a + 0.35, a - 0.35):
+        out["CAR_PAINT"] += [patch([[x - .35, 0, b + .2], [x + .35, 0, b + .2], [x + .35, 7.4, b + .2], [x - .35, 7.4, b + .2]], second)]
+    for x in np.arange(-a + 2, a - 1, 3.2):
+        q = np.array([[x - 1.3, 8.7, 1.3], [x + 1.3, 8.7, 1.3], [x + 1.3, 9.1, -1.3], [x - 1.3, 9.1, -1.3]])
+        uv = np.array([[0, .24], [.6, .24], [.6, .01], [0, .01]])
+        out["AWNING"] += [quads([q], [uv]), quads([q[::-1]], [uv[::-1]])]
+        out["STAND_STEEL"].append(beam([x, 6.8, 0], [x, 8.9, 0], 0.07, sides=3))
+    out["STAND_STEEL"] += [block([-a, 6.9 + h, b], [a, 6.95 + h, b + 0.06], bottom=True) for h in (0.5, 1.0)]
+    out["PEOPLE"].append(row_of_people(np.array([[-a + 1, b - 0.8], [a - 1, b - 0.8]]), np.array([6.9, 6.9]), 3, 0.4))
+    return out
+
+
 # --- pits ---
 def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.3, fins=True):
     """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""
