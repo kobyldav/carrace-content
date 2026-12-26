@@ -1,0 +1,10 @@
+{
+  "key": "track-verdano",
+  "kind": "tracks",
+  "title": "Parco Verdano, Italy",
+  "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
+  "license": "CC-BY-4.0",
+  "source": "https://www.openstreetmap.org/copyright",
+  "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+  "min_version": 1
+}

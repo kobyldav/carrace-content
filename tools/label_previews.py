@@ -26,6 +26,10 @@ COUNTRIES = {
     "track-tsubaki": "Japan",
     "track-lagoon": "Abu Dhabi",
     "track-jinlin": "China",
+    "track-verdano": "Italy",
+    "track-aldermoor": "Great Britain",
+    "track-helene": "Monaco",
+    "track-lagoverde": "Brazil",
 }
 SCALE = 3  # layout is for 1280 x 720; drawn three times as large and scaled down for smooth edges
 SIZE = (1920, 1080)
@@ -62,6 +66,28 @@ def flag(country, wide, high):
         draw.polygon(star(5 * unit, 5 * unit, 3 * unit), fill="#ffff00")
         for x, y in ((10, 2), (12, 4), (12, 7), (10, 9)):
             draw.polygon(star(x * unit, y * unit, unit, np.arctan2(5 - y, 5 - x) + np.pi / 2), fill="#ffff00")
+    elif country == "Italy":
+        for i, colour in enumerate(("#008c45", "#f4f5f0", "#cd212a")):
+            draw.rectangle((wide * i / 3, 0, wide * (i + 1) / 3, high), fill=colour)
+    elif country == "Monaco":
+        draw.rectangle((0, 0, wide, high / 2), fill="#ce1126")
+    elif country == "Brazil":
+        draw.rectangle((0, 0, wide, high), fill="#009739")
+        draw.polygon([(wide * 0.085, high / 2), (wide / 2, high * 0.12), (wide * 0.915, high / 2), (wide / 2, high * 0.88)], fill="#fedd00")
+        r = high * 0.25
+        draw.ellipse((wide / 2 - r, high / 2 - r, wide / 2 + r, high / 2 + r), fill="#012169")
+        draw.arc((wide / 2 - r * 2.1, high / 2 - r * 0.45, wide / 2 + r * 1.5, high / 2 + r * 3.1), 232, 312, fill="#ffffff", width=max(int(high * 0.045), 1))
+    elif country == "Great Britain":
+        draw.rectangle((0, 0, wide, high), fill="#012169")
+        ends = [((0, 0), (wide, high)), ((0, high), (wide, 0))]
+        for end in ends:
+            draw.line(end, fill="#ffffff", width=int(high * 0.2))
+        for end in ends:
+            draw.line(end, fill="#c8102e", width=int(high * 0.07))
+        for thick, colour in ((0.34, "#ffffff"), (0.2, "#c8102e")):
+            half = high * thick / 2
+            draw.rectangle((wide / 2 - half, 0, wide / 2 + half, high), fill=colour)
+            draw.rectangle((0, high / 2 - half, wide, high / 2 + half), fill=colour)
     elif country == "Singapore":
         draw.rectangle((0, 0, wide, high / 2), fill="#ee2536")
         unit = high / 2

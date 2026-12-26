@@ -333,6 +333,66 @@ def suite(k=0, long=42.0, deep=11.0):
     return out
 
 
+def turbine(high=70.0, blade=34.0, turn=0.4):
+    """A wind turbine; the rotor looks at +z."""
+    t = np.linspace(0, 2 * np.pi, 9)
+    p = np.array([[[r * np.cos(a), y, -r * np.sin(a)] for a in t] for r, y in ((2.0, -3), (1.1, high))])
+    out = {"STAND_FASCIA": [sc.quads([[p[0, k], p[0, k + 1], p[1, k + 1], p[1, k]] for k in range(8)], [[[0, 1], [.1, 1], [.1, 0], [0, 0]]] * 8), sc.block([-1.5, high - .5, -5], [1.5, high + 2.4, 2.6], bottom=True)]}
+    hub = np.array([0, high + 1.0, 3.2])
+    for k in range(3):
+        a = turn + k * 2 * np.pi / 3
+        d, e = np.array([np.sin(a), np.cos(a), 0]), np.array([np.cos(a), -np.sin(a), 0])
+        q = np.array([hub - e * 1.3, hub + e * 1.0, hub + d * blade + e * .2, hub + d * blade - e * .2])
+        out["STAND_FASCIA"] += [sc.quads([f], [[[0, 1], [.1, 1], [.1, 0], [0, 0]]]) for f in (q, q[::-1])]
+    return out
+
+
+def gather(*groups):
+    """Several (parts, x, z, turn) as one building."""
+    out = {}
+    for parts, x, z, turn in groups:
+        for name, pieces in parts.items():
+            out.setdefault(name, []).extend(sc.moved(p, x, 0, z, turn) for p in pieces)
+    return out
+
+
+def fan_village(k=0, wide=48.0):
+    """A row of guest houses, tents and sales stalls behind the fence, with people and flags. It looks at +z."""
+    dice, groups, x = np.random.default_rng(300 + k), [], -wide / 2
+    while x < wide / 2 - 6:
+        pick = dice.choice(3, p=(.4, .35, .25))
+        if pick == 0:
+            groups.append((vn.hospitality(int(dice.integers(0, 6)), int(dice.integers(6, 10))), x + 6, -2, 0))
+            x += 13.5
+        elif pick == 1:
+            groups += [(vn.marquee(6, 6, 2.8, 2.6), x + 3 + 6.2 * i, -2, 0) for i in range(2)]
+            x += 14
+        else:
+            groups += [(vn.stall(4.0, k + i), x + 2.5 + 4.6 * i, 0, 0) for i in range(2)]
+            x += 10
+    groups += [(vn.flag_pole((k + i) % 3, 9.5), f, 5.5, 0) for i, f in enumerate(np.linspace(-wide / 2, wide / 2, 5))]
+    out = gather(*groups)
+    out.setdefault("PEOPLE", []).append(vn.row_of_people(np.array([[f, 4.2] for f in np.linspace(-wide / 2, wide / 2, 5)]), np.zeros(5), k % 4, k * .3))
+    return out
+
+
+def cottages(k=0, count=5, church=False):
+    """A lane of brick houses with chimneys, and the parish church behind it. It looks at +z."""
+    dice, out, groups = np.random.default_rng(500 + k), {"HOUSE_BOX": [], "ROOF_TILE": [], "DARK_STEEL": []}, []
+    for i in range(count):
+        x, half, deep, high = (i - (count - 1) / 2) * 15.0, dice.uniform(4.6, 6.4), dice.uniform(3.8, 4.8), dice.choice([3.2, 5.6, 5.6])
+        z = dice.uniform(-3, 3)
+        walls, roof = sc.house([[x - half, z - deep], [x + half, z - deep], [x + half, z + deep], [x - half, z + deep]], 0, high, "pitched")
+        out["HOUSE_BOX"] += walls
+        out["ROOF_TILE"].append(roof)
+        out["HOUSE_BOX"].append(sc.block([x + half - 1.6, high, z - .5], [x + half - .6, high + deep * .72 + 1.6, z + .5]))
+    if church:
+        groups.append((sc.church(False, 34), 0, -26, 0))
+    for name, pieces in gather(*groups).items():
+        out.setdefault(name, []).extend(pieces)
+    return out
+
+
 def crane(high=38.0, lean=16.0):
     """A mobile crane with its boom up, as they stand behind the barriers to lift stranded cars or a camera."""
     out = {"SIGNAL_ORANGE": [sc.block([-1.35, 1.0, -5.5], [1.35, 1.9, 5.5], bottom=True), sc.block([-1.3, 1.9, 3.4], [1.3, 3.3, 5.5]), sc.block([-1.2, 2.0, -3.2], [.2, 3.9, .6])], "DARK_STEEL": [], "TRUSS": []}
@@ -362,7 +422,7 @@ def place(c, parts, x, z, face, clear, y=None):
 
 def helene(c):
     place(c, casino(), 440, 679, (440, 600), 36)
-    place(c, sc.church(True, 15.0), 372, 78, (336, 93), 9)
+    place(c, sc.church(False, 15.0), 372, 78, (336, 93), 9)
     c.moor((-170, 80, 300, 500), 8.0, 150)
     # the open air pool between the two bends of the harbour front
     basin, rim = box(52, 41, 100, 60), box(47, 37, 105, 64)

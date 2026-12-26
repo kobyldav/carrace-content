@@ -1,0 +1,10 @@
+{
+  "key": "track-helene",
+  "kind": "tracks",
+  "title": "Port Helene, Monaco",
+  "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
+  "license": "CC-BY-4.0",
+  "source": "https://www.openstreetmap.org/copyright",
+  "changes": "Our own circuit. A tight street circuit between a harbour and a steep town, with a tunnel, a hairpin and a casino, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+  "min_version": 1
+}

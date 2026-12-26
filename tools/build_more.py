@@ -64,11 +64,13 @@ class MoreCircuit(base.RealCircuit):
         lap = self.length
         near = base.cKDTree(self.path).query(lane)[1] * base.STEP
         since = (near - start) % lap
-        lane = lane[since <= (end - start) % lap]
+        # by position in the lane: in between another part of the lap can be the nearest
+        first, last = np.argmax(since < 80), len(lane) - 1 - np.argmax((((end - near) % lap) < 80)[::-1])
+        lane = lane[first:last + 1]
         side = self.spec["garages"].get("side", 1)
         out = lambda m: self.path[self.at(m)] + self.right[self.at(m)] * side * (self.half - 2.0)
         # past the ends the lane runs along the edge of the road
-        lane = np.vstack([[out(start - d) for d in (reach, reach - 12)], lane, [out(end + d) for d in (reach - 12, reach)]])
+        lane = np.vstack([[out(start - d) for d in (reach, reach - 12)], lane, [out(end + d) for d in np.arange(22, reach + 1, 13)]])
         print(f"  pit lane from {start - reach:.0f} to {end + reach:.0f} m")
         return lane.tolist()
 
@@ -114,8 +116,8 @@ class MoreCircuit(base.RealCircuit):
     def town_walls(self):
         style = self.spec.get("town_style")
         if style == "riviera":
-            return {"TOWN_0": pl.riviera_wall((232, 208, 164), 1), "TOWN_1": pl.riviera_wall((226, 172, 148), 2, (104, 112, 96)), "TOWN_2": pl.riviera_wall((238, 230, 212), 3, (92, 112, 120)),
-                    "TOWN_3": pl.riviera_wall((226, 222, 212), 4, modern=True), "TOWN_4": pl.riviera_wall((224, 200, 176), 5, modern=True), "TOWN_5": pl.riviera_wall((222, 186, 120), 6, (120, 74, 54))}
+            return {"TOWN_0": pl.riviera_wall((226, 212, 184), 1), "TOWN_1": pl.riviera_wall((226, 172, 148), 2, (104, 112, 96)), "TOWN_2": pl.riviera_wall((238, 230, 212), 3, (92, 112, 120)),
+                    "TOWN_3": pl.riviera_wall((226, 222, 212), 4, modern=True), "TOWN_4": pl.riviera_wall((224, 200, 176), 5, modern=True), "TOWN_5": pl.riviera_wall((224, 200, 160), 6, (120, 74, 54))}
         if style == "brick":
             return {"TOWN_0": pl.brick_wall(1), "TOWN_1": pl.brick_wall(2, (158, 88, 62), 0.6), "TOWN_2": pl.brick_wall(3, (176, 100, 66), 0.2), "TOWN_3": pl.riviera_wall((222, 218, 208), 4, modern=True), "TOWN_4": pl.riviera_wall((206, 190, 170), 5, modern=True), "TOWN_5": pl.brick_wall(6, (166, 96, 70), 0.9)}
         return {}
@@ -314,7 +316,7 @@ class MoreCircuit(base.RealCircuit):
                 faces = faces[~steep]
             if self.spec["town_style"] == "riviera" and material.startswith("GRASS") and len(faces):
                 sloping = np.abs(up[:, 1][~steep]) < 0.94          # terraced gardens
-                green = shapely.contains(self.parks, shapely.points(flat[faces].mean(1))) | sloping
+                green = shapely.contains(self.parks, shapely.points(flat[faces].mean(1))) | sloping & ~shapely.contains(self.tunnel.buffer(8), shapely.points(flat[faces].mean(1)))
                 super().ground_part(flat, height, normal, faces[~green], "PAVING", tag, 0.25)
                 faces = faces[green]
         super().ground_part(flat, height, normal, faces, material, tag, scale)
@@ -329,6 +331,17 @@ class MoreCircuit(base.RealCircuit):
             super().build_pits()
         finally:
             vn.mast = lamp
+
+    def find_stands(self, clear):
+        """As before, but a stand that found no room is left out instead of standing on another part of the lap."""
+        super().find_stands(clear)
+        kept = []
+        for s in self.stands:
+            if s["shape"].intersects(clear) or s["shape"].intersects(self.garages) or any(s["shape"].buffer(-1).intersects(q["shape"]) for q in kept):
+                print("  no room for a stand at", s["edge"].round())
+            else:
+                kept.append(s)
+        self.stands = kept
 
     def build_houses(self):
         if not self.old_track.is_empty:

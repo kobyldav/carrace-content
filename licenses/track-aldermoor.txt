@@ -1,0 +1,18 @@
+"Aldermoor" by kobyldav
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Contains
+- Trees, props and ground textures of "Realistic Race Track - Rowan Park" by RCC Design, CC BY 4.0, changed:
+  https://sketchfab.com/3d-models/realistic-race-track-rowan-park-434c19500bb5463bb87a67d4986ecaa3
+- The course of roads, outlines of buildings, woods and water made from data
+  © OpenStreetMap contributors, Open Database License: https://www.openstreetmap.org/copyright
+  and Overture Maps Foundation: https://overturemaps.org
+- Heights from Terrain Tiles: https://registry.opendata.aws/terrain-tiles/
+  (sources: https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+
+The map data used is in maps/track-aldermoor.json.gz of https://github.com/kobyldav/carrace-content .
+
+The circuit is not connected with or endorsed by any real venue or by the
+authors above. The work is provided as is, without warranties.

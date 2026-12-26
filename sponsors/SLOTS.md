@@ -32,6 +32,45 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `singapore/wall_15` | 4:1 | Boards beside the track, 4370 to 4690 m into the lap |  |
 | `singapore/wall_16` | 4:1 | Boards beside the track, 4690 to 5000 m into the lap |  |
 
+## Aldermoor, Great Britain (`track-aldermoor`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-aldermoor/bridge_1` | 8:1 | Bridge at the start of the main straight |  |
+| `track-aldermoor/bridge_2` | 8:1 | Bridge on the second straight |  |
+| `track-aldermoor/bridge_3` | 8:1 | Bridge on the old main straight |  |
+| `track-aldermoor/bridge_4` | 8:1 | Bridge on the long straight |  |
+| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-aldermoor/tower_1` | 1:1 | Tower at turn 1 |  |
+| `track-aldermoor/tower_2` | 1:1 | Tower at the hairpin |  |
+| `track-aldermoor/turn_1` | 4:1 | Boards outside turn 1 |  |
+| `track-aldermoor/turn_11` | 4:1 | Boards in the fast esses |  |
+| `track-aldermoor/turn_15` | 4:1 | Boards outside turn 15 |  |
+| `track-aldermoor/turn_18` | 4:1 | Boards outside the last corner |  |
+| `track-aldermoor/turn_3` | 4:1 | Boards outside turn 3 |  |
+| `track-aldermoor/turn_6` | 4:1 | Boards outside turn 6 |  |
+| `track-aldermoor/turn_7` | 4:1 | Boards outside the long right |  |
+| `track-aldermoor/turn_9` | 4:1 | Boards outside turn 9 |  |
+
+## Port Helene, Monaco (`track-helene`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-helene/bridge_1` | 8:1 | Bridge over the start straight |  |
+| `track-helene/bridge_2` | 8:1 | Bridge on the climb |  |
+| `track-helene/bridge_3` | 8:1 | Bridge at the harbour |  |
+| `track-helene/bridge_4` | 8:1 | Bridge before the pool |  |
+| `track-helene/climb` | 4:1 | Boards on the climb |  |
+| `track-helene/pool` | 4:1 | Boards at the pool |  |
+| `track-helene/square` | 4:1 | Boards on the square |  |
+| `track-helene/straight_1` | 4:1 | Boards along the start straight |  |
+| `track-helene/turn_1` | 4:1 | Boards outside turn 1 |  |
+| `track-helene/turn_10` | 4:1 | Boards at the harbour chicane |  |
+| `track-helene/turn_12` | 4:1 | Boards outside turn 12 |  |
+| `track-helene/turn_18` | 4:1 | Boards outside the slow right |  |
+| `track-helene/turn_5` | 4:1 | Boards outside turn 5 |  |
+| `track-helene/turn_8` | 4:1 | Boards before the tunnel |  |
+
 ## Jinlin, China (`track-jinlin`)
 
 | Board | Shape | Place | Sold to |
@@ -69,6 +108,26 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-lagoon/turn_5` | 4:1 | Boards outside the hairpin |  |
 | `track-lagoon/turn_6` | 4:1 | Boards outside turn 6 |  |
 | `track-lagoon/turn_9` | 4:1 | Boards outside the long left |  |
+
+## Lago Verde, Brazil (`track-lagoverde`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-lagoverde/bridge_1` | 8:1 | Bridge over the main straight |  |
+| `track-lagoverde/bridge_2` | 8:1 | Bridge on the back straight |  |
+| `track-lagoverde/bridge_3` | 8:1 | Bridge on the run down to the lake |  |
+| `track-lagoverde/bridge_4` | 8:1 | Bridge on the climb |  |
+| `track-lagoverde/climb` | 4:1 | Boards on the climb to the finish |  |
+| `track-lagoverde/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-lagoverde/tower_1` | 1:1 | Tower at turn 1 |  |
+| `track-lagoverde/tower_2` | 1:1 | Tower at turn 4 |  |
+| `track-lagoverde/turn_1` | 4:1 | Boards outside turn 1 |  |
+| `track-lagoverde/turn_10` | 4:1 | Boards outside the slow right |  |
+| `track-lagoverde/turn_12` | 4:1 | Boards outside turn 12 |  |
+| `track-lagoverde/turn_3` | 4:1 | Boards outside turn 3 |  |
+| `track-lagoverde/turn_4` | 4:1 | Boards outside turn 4 |  |
+| `track-lagoverde/turn_6` | 4:1 | Boards outside turn 6 |  |
+| `track-lagoverde/turn_8` | 4:1 | Boards outside turn 8 |  |
 
 ## Rimal Sands, Bahrain (`track-rimal`)
 
@@ -143,3 +202,22 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-valbrume/turn_14` | 4:1 | Boards outside the last right-hander of the valley |  |
 | `track-valbrume/turn_5` | 4:1 | Boards outside the first corner after the long straight |  |
 | `track-valbrume/turn_8` | 4:1 | Boards outside the downhill hairpin |  |
+
+## Parco Verdano, Italy (`track-verdano`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-verdano/bridge_1` | 8:1 | Bridge over the main straight |  |
+| `track-verdano/bridge_2` | 8:1 | Bridge on the run to the second chicane |  |
+| `track-verdano/bridge_3` | 8:1 | Bridge on the run to the third chicane |  |
+| `track-verdano/bridge_4` | 8:1 | Bridge on the back straight |  |
+| `track-verdano/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-verdano/tower_1` | 1:1 | Tower at the first chicane |  |
+| `track-verdano/tower_2` | 1:1 | Tower at the last corner |  |
+| `track-verdano/turn_1` | 4:1 | Boards outside the first chicane |  |
+| `track-verdano/turn_11` | 4:1 | Boards outside the last corner |  |
+| `track-verdano/turn_3` | 4:1 | Boards outside the long right |  |
+| `track-verdano/turn_4` | 4:1 | Boards outside the second chicane |  |
+| `track-verdano/turn_6` | 4:1 | Boards outside the first park corner |  |
+| `track-verdano/turn_7` | 4:1 | Boards outside the second park corner |  |
+| `track-verdano/turn_9` | 4:1 | Boards in the third chicane |  |
