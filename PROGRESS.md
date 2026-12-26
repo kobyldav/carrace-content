@@ -5,12 +5,12 @@ Deadline 26 December 2026, 11:00 Prague.
 
 | Real circuit | Key | Name | State |
 | --- | --- | --- | --- |
-| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, rounds 3-24 |
-| Spa-Francorchamps | track-valbrume | Valbrume | complete, rounds 3-24 |
-| Bahrain | track-rimal | Rimal Sands | complete, rounds 3-24 |
-| Suzuka | track-tsubaki | Tsubaki | complete, rounds 3-24 |
-| Yas Marina | track-lagoon | Azure Marina | complete, rounds 3-24 |
-| Shanghai | track-jinlin | Jinlin | complete, rounds 3-24 |
+| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, rounds 3-25 |
+| Spa-Francorchamps | track-valbrume | Valbrume | complete, rounds 3-25 |
+| Bahrain | track-rimal | Rimal Sands | complete, rounds 3-25 |
+| Suzuka | track-tsubaki | Tsubaki | complete, rounds 3-25 |
+| Yas Marina | track-lagoon | Azure Marina | complete, rounds 3-25 |
+| Shanghai | track-jinlin | Jinlin | complete, rounds 3-25 |
 
 Build: `python3 tools/build_real_circuits.py <Rowan Park GLB> <out folder> <key>`; data per circuit in `tools/real_circuits.py`, parts in `tools/venue.py` and `tools/scenery.py`.
 Check a package: `python3 tools/check_circuits.py <zip ...>` (things on the road, steps beside it).
@@ -37,6 +37,9 @@ Publish after approval: `python3 tools/publish.py items/<key>.json <package>` fo
 Four rivals each forced to stop in a race: all 24 came in and went out again, none stopped outside the pits, no script errors.
 Game versions 31004 and 31005 load all six and rivals drive. Nothing stands on the road except one kerb corner at Valbrume 3140 m.
 
+Races of eight minutes of play passed on all six. Afterwards all four rivals once stood still in the pits of Valbrume and once in Azure Marina.
+At Valbrume the cause is the test: the player's car, left alone on the sloping grid, rolled down to the pit entry and blocked it. At Azure Marina two rivals touched side by side while leaving the pits and held up the others: see Open.
+
 Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 240k-810k primitives):
 
 | Key | Draw calls mean / peak | Primitives mean / peak | Package |
@@ -50,6 +53,7 @@ Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 24
 
 ## Open
 - Nothing was tried on a phone.
+- Azure Marina: in 1 of 7 long races two rivals wedged together after their stops. Whether the pit lane's shape or the game's release rule causes it is not known.
 - Laps are 1.2 to 2.4 percent shorter than the published lengths.
 - Banking (except turn 9 of Azure Marina) and road widths are estimates.
 - Tsubaki's triangle peak is above Singapore's.
