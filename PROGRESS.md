@@ -24,6 +24,7 @@ Publish after approval: `python3 tools/publish.py items/<key>.json <package>` fo
 - Tsubaki: rivals drive in game versions 31004 and 31005 again (ground at the bridge ends lies below the road).
 - Bends: even curvature instead of the map's corner points, hairpins with a real inside radius (`fair`, `tightest`).
 - Azure Marina: the pit exit dives below the track through a lit tunnel (`underpass`); rivals drive through it after their stops.
+- Barriers stand on the built ground everywhere; stretches had sunk into the grass, up to 2.4 m at Tsubaki 4200-4350.
 - Pit lanes stay below 11-13 percent; rivals used to jam in Valbrume's entry (`even_entry`).
 - Printed wall patterns per circuit, boards on Tsubaki's bridge, cherry trees in blossom at Tsubaki.
 - Items, licences and preview pictures for all six.

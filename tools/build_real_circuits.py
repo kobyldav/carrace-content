@@ -1116,6 +1116,12 @@ class RealCircuit(Circuit):
             test = shapely.contains(self.free, shapely.points(points + inward * 0.5)).mean() > 0.5
             inward = inward if test else -inward
             ground = self.land.height(points)
+            # Between two roads of different height the built ground can lie above the land it follows and would bury the barrier.
+            built = np.maximum(self.surface(points), self.surface(points + inward * 0.3))
+            if (buried := built - ground > 0.12).any():
+                at = self.tree.query(points[buried])[1] * STEP
+                print("  barriers lifted out of the ground:", int(buried.sum()), "of", len(ground), "up to", round(float((built - ground).max()), 2), "m near", sorted({int(m // 50 * 50) for m in at})[:24])
+                ground = np.where(buried, built, ground)
             rows = np.stack([np.c_[points[:, 0], ground + y, points[:, 1]] for y in (-0.8, 3.2)], 1)
             middle = (points[1:] + points[:-1]) / 2
             open_ = shapely.distance(self.gap, shapely.linestrings(np.stack([points[:-1], points[1:]], 1))) < 0.1 if self.deck.any() else np.zeros(count, bool)
