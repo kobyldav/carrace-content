@@ -965,13 +965,18 @@ class RealCircuit(Circuit):
             fenced = tidy((wall & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
             for m0, m1, where in self.spec.get("fences", []):
                 fenced |= (metre >= m0) & (metre <= m1) & (side == where) & ~hidden
+            # The outside of every bend has a fence, a little longer than the bend itself.
+            turn = np.sign(self.bend) * (np.abs(self.bend) > 1 / 330)
+            outer = np.stack([gaussian_filter1d((turn == w).astype(float), 8, mode="wrap") > 0.12 for w in (-1, 1)])
+            fenced |= np.where(side > 0, outer[0][near], outer[1][near]) & (np.hypot(*(middle - self.path[near]).T) < self.half + 40) & ~hidden
+            fenced = tidy(fenced, 5) & ~hidden
             for run in pieces_of(fenced):
                 run = strips(run)
                 for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run]).items():
                     for part in parts:
                         self.add(name, part)
 
-    def rail_boards(self, points, inward, ground, where, out=0.11, high=(0.22, 1.14), rest=26):
+    def rail_boards(self, points, inward, ground, where, out=0.11, high=(0.22, 1.14), rest=15):
         """Printed boards in front of the guardrail, in stretches, wherever it stands near the road."""
         for run in pieces_of(where):
             at = 2 + int(self.rng.integers(0, 6))
