@@ -485,7 +485,7 @@ class Circuit:
                     self.add("TYRE_BARRIER", sheet(rows[[i, i + 1], 1:], np.array([[[0.3, 0.05], [0.3, 0.2]], [[0.9, 0.05], [0.9, 0.2]]])))
                 self.add_solid("barrier_tyres", sheet(rows[:, :2], np.zeros((len(run), 2, 2))))
 
-    def put(self, group, x, z, yaw=0.0, y=None, scale=1.0):
+    def put(self, group, x, z, yaw=0.0, y=None, scale=1.0, look=None):
         c, s = np.cos(yaw), np.sin(yaw)
         turn = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
         y = self.land.height([[x, z]])[0] if y is None else y
@@ -493,7 +493,7 @@ class Circuit:
             vertices = p["vertices"].copy()
             vertices[:, :3] = vertices[:, :3] * scale @ turn.T + [x, y, z]
             vertices[:, 3:6] = vertices[:, 3:6] @ turn.T
-            self.add(LOOK[p["kind"]][0], {"vertices": vertices, "faces": p["faces"]})
+            self.add(look or LOOK[p["kind"]][0], {"vertices": vertices, "faces": p["faces"]})
 
     def build_pits(self):
         # The author's pit building faces the lane with its -z side, as here.
@@ -658,7 +658,7 @@ class Circuit:
             if name in paint:
                 image = paint[name](image)
             image = self.finish(name, image)
-            material = {"name": label, "doubleSided": name != "TREES", "pbrMetallicRoughness": {
+            material = {"name": label, "doubleSided": not name.startswith("TREES"), "pbrMetallicRoughness": {
                 "baseColorTexture": writer.texture(image, 86), "metallicFactor": 0.0, "roughnessFactor": 0.2 if name == "SEA" else rough}}
             if alpha:
                 material["alphaMode"] = alpha

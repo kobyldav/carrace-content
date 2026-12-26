@@ -127,11 +127,24 @@ def bands(colours, wide=12.0):
 def asphalt(colour, seed=17):
     """Fine dark racing asphalt with two paving seams. u is 32 m along the road, v runs across it."""
     def draw():
-        fine = grain((1024, 1024), seed, 0.6)
+        rng = np.random.default_rng(seed)
+        fine = grain((1024, 1024), seed, 0.7)
         patch = grain((1024, 1024), seed + 1, 30, 90)
-        tone = 1 + 0.06 * fine + 0.05 * patch
+        tone = 1 + 0.035 * fine + 0.05 * patch
+        streak = np.random.default_rng(seed + 2).normal(0, 1, 1024)          # wear along the lanes
+        tone *= 1 + 0.02 * np.convolve(np.r_[streak, streak[:40]], np.ones(14) / 14 ** 0.5, "same")[:1024][:, None]
+        for lane in (300, 724):          # wheel tracks, darker and smoother
+            tone *= 1 - 0.07 * np.exp(-((np.arange(1024) - lane) / 70.0) ** 2)[:, None]
         for seam in (341, 682):
             tone[seam - 1:seam + 1] *= 0.86
+        tone[:, 511:513] *= 0.93          # end of a day's paving
+        for _ in range(5):          # sealed cracks
+            x, y = rng.integers(40, 900), rng.integers(40, 980)
+            for _ in range(rng.integers(60, 160)):
+                tone[y:y + 2, x:x + 2] *= 0.8
+                x, y = (x + 1) % 1022, int(np.clip(y + rng.integers(-1, 2), 1, 1021))
+        x, y = rng.integers(100, 700), rng.integers(380, 600)          # one repaired patch
+        tone[y:y + 70, x:x + 210] *= 0.93
         return Image.fromarray(np.uint8(np.clip(np.array(colour) * tone[..., None], 0, 255)))
     return draw
 
@@ -573,6 +586,256 @@ def lotus(radius=14.0, high=17.0, turns=18):
     for k in range(0, turns, 3):
         out["STAND_STEEL"].append(beam([0, high * 0.55, 0], rings[2][k] - [0, 0.2, 0], 0.16, sides=3))
         out["STAND_STEEL"].append(beam([0, high + 2.4, 0], rings[3][k], 0.07, sides=3))
+    return out
+
+
+# --- life around the track ---
+def people(shirts=None, seed=12):
+    """Four rows of standing people; each row is 16 m long and 2 m high."""
+    def draw():
+        rng, big = np.random.default_rng(seed), 2
+        image = Image.new("RGBA", (2048 * big, 1024 * big), (60, 62, 68, 0))
+        pen = ImageDraw.Draw(image)
+        tops = shirts or [(200, 200, 196), (166, 36, 40), (34, 54, 108), (194, 112, 50), (38, 40, 46), (70, 74, 82), (96, 134, 164), (60, 92, 70), (210, 180, 70)]
+        skins = [(222, 176, 146), (206, 158, 126), (150, 106, 80), (96, 68, 54)]
+        for row in range(4):
+            x = 0.1
+            while x < 15.7:
+                scale, foot = rng.uniform(0.9, 1.06), (row + 1) * 2.0 - 0.02
+                at = lambda a, b: ((x + a * scale) * 128 * big, (foot - b * scale) * 128 * big)
+                top, legs, skin = tops[rng.integers(len(tops))], [(40, 44, 58), (30, 30, 34), (112, 100, 84), (70, 82, 104)][rng.integers(4)], skins[rng.integers(4)]
+                w = rng.uniform(0.40, 0.48)
+                pen.rectangle([*at(0.06, 0.85), *at(w / 2 - 0.02, 0)], fill=(*legs, 255))
+                pen.rectangle([*at(w / 2 + 0.02, 0.85), *at(w - 0.06, 0)], fill=(*legs, 255))
+                pen.rounded_rectangle([*at(0, 1.46), *at(w, 0.78)], 14, fill=(*top, 255))
+                if rng.random() < 0.3:       # a raised arm
+                    pen.line([at(w - 0.05, 1.36), at(w + 0.1, 1.85)], fill=(*skin, 255), width=18)
+                pen.rectangle([*at(w * 0.8, 1.4), *at(w * 0.8 + 0.03, 0.82)], fill=(*(int(v * 0.7) for v in top), 255))
+                pen.ellipse([*at(w / 2 - 0.11, 1.76), *at(w / 2 + 0.11, 1.47)], fill=(*skin, 255))
+                hat = tops[rng.integers(len(tops))] if rng.random() < 0.5 else [(48, 34, 26), (24, 22, 22), (140, 104, 62)][rng.integers(3)]
+                pen.pieslice([*at(w / 2 - 0.13, 1.80), *at(w / 2 + 0.13, 1.52)], 180, 360, fill=(*hat, 255))
+                x += w + rng.choice([0.08, 0.15, 0.35, 1.1], p=[0.4, 0.3, 0.2, 0.1])
+        return image.resize((2048, 1024), Image.LANCZOS)
+    return draw
+
+
+def row_of_people(points, ground, row=0, start=0.0):
+    """Standing people along a line on the ground."""
+    at = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))] / 16 + start
+    k = len(points) - 1
+    corners = np.stack([np.c_[points[:-1, 0], ground[:-1] - 0.05, points[:-1, 1]], np.c_[points[1:, 0], ground[1:] - 0.05, points[1:, 1]],
+                        np.c_[points[1:, 0], ground[1:] + 1.95, points[1:, 1]], np.c_[points[:-1, 0], ground[:-1] + 1.95, points[:-1, 1]]], 1)
+    v = row % 4 / 4
+    uv = np.stack([np.c_[at[:-1], np.full(k, v + 0.249)], np.c_[at[1:], np.full(k, v + 0.249)], np.c_[at[1:], np.full(k, v + 0.003)], np.c_[at[:-1], np.full(k, v + 0.003)]], 1)
+    return quads(corners, uv)
+
+
+def flags(colours, seed=14):
+    """Eight waving flags in a strip."""
+    def draw():
+        image = Image.new("RGB", (1024, 96))
+        pen = ImageDraw.Draw(image)
+        for k in range(8):
+            c = colours[k % len(colours)]
+            kind, c = c if isinstance(c[0], str) else ("v", [c])        # "v" and "h" stripes, or a "dot" on a ground
+            n = len(c) if kind != "dot" else 1
+            for j in range(n):
+                spot = [k * 128 + j * 128 / n, 0, k * 128 + (j + 1) * 128 / n, 96] if kind != "h" else [k * 128, j * 96 / n, k * 128 + 128, (j + 1) * 96 / n]
+                pen.rectangle(spot, fill=tuple(c[j]))
+            if kind == "dot":
+                pen.ellipse([k * 128 + 36, 20, k * 128 + 92, 76], fill=tuple(c[1]))
+        fold = 1 + 0.16 * np.sin(np.arange(1024) / 128 * 2 * np.pi * 1.5)
+        return Image.fromarray(np.uint8(np.clip(np.asarray(image, float) * fold[None, :, None], 0, 255)))
+    return draw
+
+
+def flag_pole(k, high=8.5):
+    """A pole with a flag that hangs in light wind along +x."""
+    x = np.linspace(0.06, 2.3, 5)
+    z = 0.16 * np.sin(x * 2.6)
+    drop_ = 0.12 * x
+    out = {"STAND_FASCIA": [beam([0, -0.4, 0], [0, high, 0], 0.11, sides=5)], "FLAGS": []}
+    for a in range(4):
+        q = np.array([[x[a], high - 1.7 - drop_[a], z[a]], [x[a + 1], high - 1.7 - drop_[a + 1], z[a + 1]], [x[a + 1], high - 0.15 - drop_[a + 1], z[a + 1]], [x[a], high - 0.15 - drop_[a], z[a]]])
+        u = (k % 8 + np.array([a, a + 1]) / 4 * 0.98 + 0.01) / 8
+        uv = np.array([[u[0], 0.98], [u[1], 0.98], [u[1], 0.02], [u[0], 0.02]])
+        out["FLAGS"] += [quads([q], [uv]), quads([q[::-1]], [uv[::-1]])]
+    return out
+
+
+def marshal_post():
+    """A raised post behind the barrier, open towards +z: deck, roof, orange screens and a marshal or two."""
+    w, d, y, top = 1.7, 1.1, 1.0, 3.5
+    out = {"STAND_CONCRETE": [block([-w, -1.5, -d], [w, y - 0.1, d])], "DARK_STEEL": [], "SIGNAL_ORANGE": [], "STAND_ROOF": [], "PEOPLE": []}
+    for x in (-w + 0.08, w - 0.08):
+        for z in (-d + 0.08, d - 0.08):
+            out["DARK_STEEL"].append(block([x - 0.05, y - 0.1, z - 0.05], [x + 0.05, top, z + 0.05]))
+    out["STAND_ROOF"].append(block([-w - 0.35, top, -d - 0.3], [w + 0.35, top + 0.14, d + 0.55], bottom=True))
+    out["SIGNAL_ORANGE"] += [block([-w - 0.36, top - 0.02, d + 0.5], [w + 0.36, top + 0.3, d + 0.58], bottom=True), block([-w, y - 0.1, d - 0.02], [w, y + 0.95, d + 0.05]),
+                             block([-w - 0.02, y - 0.1, -d], [-w + 0.04, y + 0.95, d]), block([w - 0.04, y - 0.1, -d], [w + 0.02, y + 0.95, d])]
+    out["DARK_STEEL"].append(quads([[[-w, y, -d], [w, y, -d], [w, top, -d], [-w, top, -d]]], [[[0, 1], [2, 1], [2, 0], [0, 0]]]))
+    out["PEOPLE"].append(row_of_people(np.array([[-1.3, 0.35], [1.3, 0.35]]), np.array([y, y]), 1, 0.31))
+    return out
+
+
+def camera_tower(high=7.5):
+    """A scaffold for a television camera; the platform looks towards +z."""
+    out = {"TRUSS": [truss([0, -1, 0], [0, high, 0], 2.0)], "DARK_STEEL": [block([-1.35, high, -1.35], [1.35, high + 0.12, 1.35], bottom=True)], "WALL_PAINT": [], "PEOPLE": []}
+    for a, b in (((-1.3, 1.3), (1.3, 1.36)), ((-1.36, -1.3), (-1.3, 1.36)), ((1.3, -1.3), (1.36, 1.36))):
+        out["DARK_STEEL"].append(block([a[0], high + 0.1, a[1]], [b[0], high + 1.1, b[1]]))
+    out["DARK_STEEL"] += [block([-0.12, high + 0.1, 0.55], [0.12, high + 1.35, 0.75]), block([-0.2, high + 1.3, 0.2], [0.2, high + 1.65, 1.25], bottom=True)]
+    out["PEOPLE"].append(row_of_people(np.array([[-0.35, -0.1], [0.35, -0.1]]), np.array([high + 0.1] * 2), 2, 0.12))
+    return out
+
+
+def marquee(wide=6.0, long=6.0, high=2.6, peak=2.2):
+    """An event tent with a pointed roof on posts, one bay."""
+    a, b = wide / 2, long / 2
+    top = [0, high + peak, 0]
+    corner = [[-a, high, b], [a, high, b], [a, high, -b], [-a, high, -b]]
+    out = {"TENT": [], "STAND_STEEL": []}
+    waist = [[c[0] * 0.42, high + peak * 0.36, c[2] * 0.42] for c in corner]
+    tip = [[c[0] * 0.03, high + peak, c[2] * 0.03] for c in corner]
+    for k in range(4):
+        for low, up in ((corner, waist), (waist, tip)):
+            q = np.array([low[k], low[(k + 1) % 4], up[(k + 1) % 4], up[k]])
+            uv = np.array([[0, 1], [1, 1], [0.7, 0.4], [0.3, 0.4]])
+            out["TENT"] += [quads([q], [uv]), quads([q[::-1]], [uv[::-1]])]
+        c, e = np.array(corner[k]), np.array(corner[(k + 1) % 4])
+        out["TENT"].append(quads([[c - [0, 0.35, 0], e - [0, 0.35, 0], e, c]], [[[0, .3], [1, .3], [1, 0], [0, 0]]]))
+        out["STAND_STEEL"].append(block([c[0] - 0.05, -0.6, c[2] - 0.05], [c[0] + 0.05, high, c[2] + 0.05]))
+    return out
+
+
+def stall(wide=4.0, k=0):
+    """A sales stall: counter, back wall and a striped awning towards +z."""
+    a = wide / 2
+    out = {"HOUSE_BOX": [block([-a, -0.5, -1.4], [a, 2.7, 0.0], bottom=True)], "AWNING": [], "STAND_FASCIA": [block([-a, 0.0, 0.0], [a, 1.0, 0.35])], "DARK_STEEL": []}
+    out["DARK_STEEL"].append(quads([[[-a + 0.15, 1.05, 0.02], [a - 0.15, 1.05, 0.02], [a - 0.15, 2.3, 0.02], [-a + 0.15, 2.3, 0.02]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
+    v = k % 4 / 4
+    q = np.array([[-a, 2.25, 1.6], [a, 2.25, 1.6], [a, 2.75, 0.0], [-a, 2.75, 0.0]])
+    uv = np.array([[0, v + 0.24], [wide / 2, v + 0.24], [wide / 2, v + 0.01], [0, v + 0.01]])
+    out["AWNING"] += [quads([q], [uv]), quads([q[::-1]], [uv[::-1]])]
+    return out
+
+
+def awning(colours=((176, 40, 44), (40, 88, 150), (52, 120, 72), (214, 150, 50))):
+    image = Image.new("RGB", (256, 256))
+    pen = ImageDraw.Draw(image)
+    for k, c in enumerate(colours):
+        for x in range(8):
+            pen.rectangle([x * 32, k * 64, x * 32 + 31, k * 64 + 63], fill=c if x % 2 else (220, 218, 210))
+    return image
+
+
+def drs_board(k=0):
+    """A white board with green letters beside the straight."""
+    return {"DRS_BOARD": [quads([[[-0.9, 1.1, 0], [0.9, 1.1, 0], [0.9, 2.0, 0], [-0.9, 2.0, 0]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])],
+            "DARK_STEEL": [block([-0.94, 1.06, -0.1], [0.94, 2.04, -0.01], bottom=True), block([-0.6, -0.3, -0.08], [-0.52, 1.1, -0.02]), block([0.52, -0.3, -0.08], [0.6, 1.1, -0.02])]}
+
+
+def drs_picture():
+    image = Image.new("RGB", (256, 128), (236, 238, 234))
+    pen = ImageDraw.Draw(image)
+    pen.rectangle([5, 5, 250, 122], outline=(16, 120, 62), width=8)
+    pen.text((128, 66), "DRS", fill=(16, 120, 62), font=ImageFont.load_default(80), anchor="mm")
+    return image
+
+
+def towers_picture(seed=33, lit=(150, 176, 196), walls=((150, 156, 164), (112, 124, 138), (178, 174, 166), (92, 108, 126))):
+    """Four facades of distant towers, side by side."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (512, 512))
+    pen = ImageDraw.Draw(image)
+    for k, wall_ in enumerate(walls):
+        pen.rectangle([k * 128, 0, k * 128 + 127, 511], fill=wall_)
+        for y in range(4, 512, 12):
+            for x in range(4, 124, [10, 124, 15, 8][k]):
+                tone = rng.uniform(0.55, 1.0)
+                pen.rectangle([k * 128 + x, y, k * 128 + min(x + [6, 120, 10, 5][k], 124), y + 7], fill=tuple(int(v * tone) for v in lit))
+    return image
+
+
+def tower_block(wide, deep, high, look=0):
+    """A distant tower without detail; one storey of the picture is 3.5 m."""
+    a, b = wide / 2, deep / 2
+    u0, u1, v = look % 4 / 4 + 0.004, look % 4 / 4 + 0.246, high / 150
+    corner = [[-a, b], [a, b], [a, -b], [-a, -b]]
+    faces = [[[corner[k][0], -12, corner[k][1]], [corner[(k + 1) % 4][0], -12, corner[(k + 1) % 4][1]], [corner[(k + 1) % 4][0], high, corner[(k + 1) % 4][1]], [corner[k][0], high, corner[k][1]]] for k in range(4)]
+    return quads(faces + [[[-a, high, b], [a, high, b], [a, high, -b], [-a, high, -b]]], [[[u0, v], [u1, v], [u1, 0], [u0, 0]]] * 4 + [[[u0, .01], [u0 + .01, .01], [u0 + .01, 0], [u0, 0]]])
+
+
+def tube(points, radii, sides=10, flat=1.0, name="v"):
+    """A closed skin round a line of points; flat < 1 squeezes it sideways (in z)."""
+    p = np.asarray(points, float)
+    r = np.asarray(radii, float)
+    way = np.gradient(p, axis=0)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    side = np.cross(way, [0, 0, 1.0])
+    bad = np.linalg.norm(side, axis=1) < 0.2
+    side[bad] = np.cross(way[bad], [1.0, 0, 0])
+    side /= np.linalg.norm(side, axis=1, keepdims=True)
+    up = np.cross(side, way)
+    a = np.linspace(0, 2 * np.pi, sides + 1)
+    rings = p[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * side[:, None] + np.sin(a)[None, :, None] * up[:, None] * flat)
+    corners, uv = [], []
+    for j in range(len(p) - 1):
+        for k in range(sides):
+            q = [rings[j, k], rings[j, k + 1], rings[j + 1, k + 1], rings[j + 1, k]]
+            corners.append(q)
+            uv.append([[k / 4, j / 2], [k / 4 + .25, j / 2], [k / 4 + .25, j / 2 + .5], [k / 4, j / 2 + .5]])
+    part = quads(corners, uv)
+    # Smooth shading: normals point away from the line.
+    middle = np.repeat(np.stack([p[:-1], p[:-1], p[1:], p[1:]], 1), sides, 0).reshape(-1, 3)
+    normal = part["vertices"][:, :3] - middle
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+    facing = np.einsum("ij,ij->i", part["vertices"][:, 3:6], normal)
+    if facing.mean() < 0:
+        part["faces"] = part["faces"][:, ::-1].copy()
+    part["vertices"][:, 3:6] = normal
+    return part
+
+
+def bull(size=1.0):
+    """A charging bull of weathered steel, about 15 m long, rearing towards +x. Our own figure."""
+    body = tube([(-6.6, 6.0, 0), (-6.1, 6.9, 0), (-4.6, 7.4, 0), (-2.4, 7.5, 0), (0, 8.2, 0), (2.2, 9.4, 0), (3.9, 10.6, 0), (5.2, 11.3, 0), (6.2, 11.4, 0)],
+                [0.3, 1.5, 1.95, 1.85, 2.25, 2.75, 2.45, 1.7, 1.25], 14, 0.72)
+    head = tube([(5.4, 11.9, 0), (6.6, 11.5, 0), (7.6, 10.5, 0), (8.4, 9.4, 0), (8.8, 8.9, 0)], [0.9, 1.25, 1.0, 0.72, 0.3], 12, 0.8)
+    parts = [body, head]
+    for z in (-1.05, 1.05):
+        parts.append(tube([(-5.2, 7.0, z), (-5.9, 5.0, z), (-4.6, 3.2, z), (-6.0, 1.3, z), (-5.6, 0.2, z)], [1.35, 1.0, 0.55, 0.38, 0.5], 9))          # hind legs on the ground
+        reach = 1.2 if z > 0 else 0.0
+        parts.append(tube([(2.9, 9.2, z), (4.7 + reach, 7.6, z), (6.4 + reach, 7.2 + reach, z), (6.6 + reach, 5.4 + reach, z), (7.2 + reach, 5.0 + reach, z)], [1.2, 0.8, 0.5, 0.34, 0.42], 9))          # front legs in the air
+        parts.append(tube([(6.3, 12.3, z * 0.7), (6.7, 12.9, z * 1.7), (7.6, 13.6, z * 2.0), (8.7, 14.3, z * 1.6)], [0.4, 0.32, 0.2, 0.04], 7))          # horns
+        parts.append(tube([(5.9, 12.1, z * 0.8), (5.5, 12.3, z * 1.6), (5.2, 12.0, z * 2.1)], [0.25, 0.4, 0.05], 6))          # ears
+    parts.append(tube([(-6.4, 7.6, 0), (-7.6, 9.0, 0.2), (-8.6, 9.2, 0.5), (-9.6, 10.4, 0.6), (-10.3, 10.2, 0.6)], [0.3, 0.2, 0.17, 0.3, 0.05], 7))
+    for p in parts:
+        p["vertices"][:, :3] *= size
+    return {"BULL": parts, "STAND_CONCRETE": [block([-8 * size, -3, -3 * size], [-3 * size, 0.4, 3 * size])]}
+
+
+def coaster(points, gap=9.0, rail=0.55):
+    """A roller coaster on steel legs along points (x, y, z)."""
+    p = np.asarray(points, float)
+    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    from scipy.interpolate import CubicSpline
+    curve = CubicSpline(at, p, bc_type="periodic" if np.allclose(p[0], p[-1]) else "natural")
+    t = np.arange(0, at[-1], 3.5)
+    q = curve(np.r_[t, at[-1]])
+    out = {"COASTER": [], "STAND_FASCIA": []}
+    way = np.gradient(q, axis=0)[:, [0, 2]]
+    way = np.c_[-way[:, 1], way[:, 0]] / np.maximum(np.hypot(*way.T), 1e-6)[:, None]
+    for s in (-1, 1):
+        line = q + np.c_[way[:, 0], np.zeros(len(q)), way[:, 1]] * s * rail
+        for a, b in zip(line, line[1:]):
+            out["COASTER"].append(beam(a, b, 0.2, sides=4))
+    for k in range(0, len(q), 3):
+        x, y, z = q[k]
+        n = way[k]
+        for s in (-1, 1):
+            out["STAND_FASCIA"].append(beam([x + n[0] * s * (0.5 + y * 0.12), -1, z + n[1] * s * (0.5 + y * 0.12)], [x + n[0] * s * 0.3, y - 0.2, z + n[1] * s * 0.3], 0.26, sides=4))
+        if y > 6:
+            out["STAND_FASCIA"].append(beam([x - n[0] * (0.5 + y * 0.06), y / 2, z - n[1] * (0.5 + y * 0.06)], [x + n[0] * (0.5 + y * 0.06), y / 2, z + n[1] * (0.5 + y * 0.06)], 0.14, sides=3))
     return out
 
 
