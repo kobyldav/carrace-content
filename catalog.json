@@ -122,36 +122,6 @@
       "preview_id": "b189654b004408b6"
     },
     {
-      "key": "track-aldermoor",
-      "kind": "tracks",
-      "title": "Aldermoor, Great Britain",
-      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
-      "license": "CC-BY-4.0",
-      "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A fast, flat circuit on an old airfield with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
-      "min_version": 1,
-      "bytes": 18278419,
-      "sha256": "3a17d5083b3d390923e62e01f19122ae419b3c231441b6783147bce7ff6cbdd8",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-aldermoor-3a17d5083b3d.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-aldermoor.jpg",
-      "preview_id": "68a453b3bde4ee5e"
-    },
-    {
-      "key": "track-helene",
-      "kind": "tracks",
-      "title": "Port Helene, Monaco",
-      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
-      "license": "CC-BY-4.0",
-      "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A tight street circuit between a harbour and a steep town, with a tunnel, a hairpin and a casino, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
-      "min_version": 1,
-      "bytes": 11804972,
-      "sha256": "16b34e22990cc7a011dc3a70baffeb9cdd3caa13e77130b9a99e882f03743063",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-helene-16b34e22990c.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-helene.jpg",
-      "preview_id": "415c5b1f04c1b949"
-    },
-    {
       "key": "track-jinlin",
       "kind": "tracks",
       "title": "Jinlin, China",
@@ -180,21 +150,6 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-1420d4f882ac.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoon.jpg",
       "preview_id": "7252b49a59a6b5e0"
-    },
-    {
-      "key": "track-lagoverde",
-      "kind": "tracks",
-      "title": "Lago Verde, Brazil",
-      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
-      "license": "CC-BY-4.0",
-      "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
-      "min_version": 1,
-      "bytes": 16857642,
-      "sha256": "8ec9764fc544a06d8e09b8a35814fb12cad302c3560e4ba69b0cc2b08e3c9b77",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-8ec9764fc544.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoverde.jpg",
-      "preview_id": "7376de8ae2d9fc69"
     },
     {
       "key": "track-rimal",
@@ -255,21 +210,6 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-valbrume-e587a1c60cf9.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-valbrume.jpg",
       "preview_id": "799755b9ecbe3584"
-    },
-    {
-      "key": "track-verdano",
-      "kind": "tracks",
-      "title": "Parco Verdano, Italy",
-      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
-      "license": "CC-BY-4.0",
-      "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
-      "min_version": 1,
-      "bytes": 24651719,
-      "sha256": "2a53c1bf82c15abe5e66122204be1a1a11b18236825958ff5c014df0d755dddb",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-2a53c1bf82c1.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-verdano.jpg",
-      "preview_id": "876873687d96dc06"
     }
   ]
 }
