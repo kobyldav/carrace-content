@@ -32,6 +32,21 @@
       "preview_id": "1774904d91e6121c"
     },
     {
+      "key": "car-falke-g8-sport",
+      "kind": "cars",
+      "title": "Falke G8 Sport",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a front-wheel drive hot hatchback with a turbocharged four. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 2006239,
+      "sha256": "8c0becb24a661b3531fa1682d108d20f47661669287141b361a21dd02181c496",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-falke-g8-sport-8c0becb24a66.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-falke-g8-sport.jpg",
+      "preview_id": "43bc21bef4b79332"
+    },
+    {
       "key": "car-formula-26",
       "kind": "cars",
       "title": "Formula 26",
@@ -90,6 +105,21 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-e1588dc71af2.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kaido-gx-r.jpg",
       "preview_id": "e83171fd438f17ce"
+    },
+    {
+      "key": "car-kestra-c3-cs",
+      "kind": "cars",
+      "title": "Kestra C3 CS",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a rear-wheel drive coupe with a naturally aspirated straight six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 2052561,
+      "sha256": "5f5b4f77e20824d739dc6720bd3ca21b05708317fe55184553a0e2298e9fe6e5",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c3-cs-5f5b4f77e208.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c3-cs.jpg",
+      "preview_id": "4cb1b4ba4e4ba9dc"
     },
     {
       "key": "car-kestra-c4",
@@ -210,6 +240,21 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-2d161275e387.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg",
       "preview_id": "b189654b004408b6"
+    },
+    {
+      "key": "car-tensho-sora",
+      "kind": "cars",
+      "title": "Tensho Sora 3.0",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a front-engined sports coupe with a turbocharged straight six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1976890,
+      "sha256": "1c0b31cd527441f8843203b1c6539d49f928218c24d3d1bfdaab2a6ba854d1f6",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-tensho-sora-1c0b31cd5274.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-tensho-sora.jpg",
+      "preview_id": "98a0bb91784fa967"
     },
     {
       "key": "car-vantero-v10-gt3",
