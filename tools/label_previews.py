@@ -5,6 +5,8 @@ Usage: python tools/label_previews.py
 Reads previews/plain/<key>.jpg and the racing line of the package in packages/,
 writes previews/<key>.jpg. The game shows a picture as small as 140 x 80 and can
 cut a sixth off its top and bottom, so everything stays large and near the middle.
+Smaller than 1920 x 1080, games up to version 31005 replace the picture of a
+circuit with their own view from above after the first drive.
 Needs numpy and Pillow.
 """
 import json
@@ -25,7 +27,8 @@ COUNTRIES = {
     "track-lagoon": "Abu Dhabi",
     "track-jinlin": "China",
 }
-SCALE = 2  # everything is drawn twice as large and scaled down for smooth edges
+SCALE = 3  # layout is for 1280 x 720; drawn three times as large and scaled down for smooth edges
+SIZE = (1920, 1080)
 
 
 def star(x, y, radius, turn=0.0):
@@ -75,7 +78,7 @@ def outline(key):
 
 def label(key, country, title):
     picture = Image.open(ROOT / "previews" / "plain" / (key + ".jpg")).convert("RGB")
-    wide, high = (n * SCALE for n in picture.size)
+    wide, high = 1280 * SCALE, 720 * SCALE
     picture = picture.resize((wide, high), Image.LANCZOS)
     shade = np.clip(1.25 - np.arange(wide) / (wide * 0.5), 0, 1) * 215
     picture.paste((8, 12, 20), (0, 0), Image.fromarray(np.tile(shade.astype(np.uint8), (high, 1))))
@@ -104,7 +107,7 @@ def label(key, country, title):
     left = x + sign.width + 24 * SCALE
     draw.text((left, y + 40 * SCALE), country, font=bold, fill="white", anchor="lm", stroke_width=2 * SCALE, stroke_fill="#0a0f18")
     draw.text((left, y + 86 * SCALE), title, font=small, fill="#d5dbe5", anchor="lm", stroke_width=SCALE, stroke_fill="#0a0f18")
-    picture.resize((wide // SCALE, high // SCALE), Image.LANCZOS).save(ROOT / "previews" / (key + ".jpg"), quality=90)
+    picture.resize(SIZE, Image.LANCZOS).save(ROOT / "previews" / (key + ".jpg"), quality=88)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,8 @@ def main():
         "sha256": digest,
         "url": f"{RAW}/packages/{name}",
         "preview": f"{RAW}/previews/{key}.jpg",
+        # Tells a game that already has the item when its picture changed.
+        "preview_id": hashlib.sha256(preview.read_bytes()).hexdigest()[:16],
     }
     path = ROOT / "catalog.json"
     catalog = json.loads(path.read_text("utf-8")) if path.is_file() else {"schema": 1, "items": []}
