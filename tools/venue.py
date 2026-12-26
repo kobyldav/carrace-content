@@ -253,7 +253,7 @@ def garages():
     image = Image.new("RGB", (2048, 512), (30, 31, 34))
     pen = ImageDraw.Draw(image)
     for k in range(4):
-        x, team = k * 512, TEAMS[(0, 1, 2, 3)[k]]
+        x, team = k * 512, ((44, 48, 56), (62, 64, 70), (36, 38, 44), (52, 58, 68))[k]
         pen.rectangle([x, 0, x + 511, 511], fill=(212, 214, 218))
         pen.rectangle([x, 0, x + 511, 78], fill=(26, 27, 30))
         for a in (60, 290):
@@ -1064,9 +1064,89 @@ def hospitality(paint, second, wide=11.0, deep=9.0):
 
 
 # --- pits ---
+KIT_CARBON, KIT_METAL, KIT_WHITE, KIT_TYRE, KIT_GOLD, KIT_GREY = 10, 11, 12, 13, 14, 15
+
+
+def slabs(colour=(118, 117, 112)):
+    """Concrete slabs of 4 m with joints and tyre marks, 8 m by 8 m."""
+    rng = np.random.default_rng(12)
+    pixels = np.ones((512, 512, 3)) * colour
+    pixels *= np.repeat(np.repeat(rng.uniform(0.94, 1.05, (2, 2)), 256, 0), 256, 1)[..., None]
+    pixels *= 1 + 0.045 * rng.normal(0, 1, (512, 512, 1)) + 0.05 * (lambda n: n / n.std())(gaussian_filter(rng.normal(0, 1, (512, 512)), 24, mode="wrap"))[..., None]
+    for k in (0, 1, 256, 257):
+        pixels[k] *= 0.62
+        pixels[:, k] *= 0.62
+    for _ in range(7):
+        y, wide = rng.uniform(20, 490), rng.uniform(5, 9)
+        pixels *= 1 - 0.2 * rng.uniform(0.5, 1) * np.exp(-((np.arange(512) - y) / wide) ** 4)[:, None, None]
+    return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)))
+
+
+def kit_colours():
+    """Flat colours of what stands in the garages: ten teams, then carbon, metal, white, tyre, gold and grey."""
+    image = Image.new("RGB", (256, 32))
+    pen = ImageDraw.Draw(image)
+    for k, c in enumerate(TEAMS + [(22, 22, 25), (150, 153, 158), (226, 228, 230), (17, 17, 18), (206, 170, 44), (66, 68, 74)]):
+        pen.rectangle([k * 16, 0, k * 16 + 15, 31], fill=c)
+        pen.rectangle([k * 16, 26, k * 16 + 15, 31], fill=tuple(int(v * 0.7) for v in c))
+    return image
+
+
+def drum(x, y, z, r, wide, axis, cell, face, n=8):
+    """A cylinder of n sides from its middle, along the x (0) or y (1) axis, with both ends."""
+    a = np.linspace(0, 2 * np.pi, n + 1)[:-1] + np.pi / n
+    p = np.stack([np.cos(a) * r, np.sin(a) * r], 1)
+    ring = lambda t: np.stack([np.full(n, x + t), y + p[:, 1], z + p[:, 0]], 1) if axis == 0 else np.stack([x + p[:, 0], np.full(n, y + t), z + p[:, 1]], 1)
+    low, high = ring(-wide / 2), ring(wide / 2)
+    out = [patch([low[(k + 1) % n], low[k], high[k], high[(k + 1) % n]], cell, 0.3, 0.7) for k in range(n)]
+    for q in (low, high[::-1]):
+        out += [patch(q[[0, k, k + 1, k + 2 if k + 2 < n else 0]], face, 0.3, 0.6) for k in range(1, n - 1, 2)]
+    return out
+
+
+def racing_car(team, second=KIT_WHITE):
+    """A single-seater on its stands, nose towards -z, of some 250 triangles."""
+    out = loft([(-2.75, 0.2, 0.3, 0.1, 0.08), (-1.6, 0.22, 0.52, 0.17, 0.14), (-0.65, 0.2, 0.68, 0.33, 0.26), (-0.2, 0.16, 0.7, 0.72, 0.5), (0.9, 0.16, 0.68, 0.7, 0.42), (2.35, 0.24, 0.5, 0.16, 0.1)], team)
+    out += loft([(-0.05, 0.68, 1.04, 0.16, 0.1), (0.25, 0.66, 1.08, 0.17, 0.09), (2.1, 0.45, 0.66, 0.05, 0.04)], second)
+    out.append(patch([[-0.2, 0.72, -0.1], [0.2, 0.72, -0.1], [0.2, 0.7, -0.72], [-0.2, 0.7, -0.72]], KIT_CARBON))
+    out += loft([(-0.75, 0.1, 0.15, 0.76, 0.76), (2.3, 0.1, 0.15, 0.76, 0.6)], KIT_CARBON)
+    out += loft([(-2.9, 0.16, 0.2, 0.95, 0.95), (-2.45, 0.2, 0.26, 0.95, 0.95)], team) + loft([(2.25, 0.95, 1.0, 0.5, 0.5), (2.6, 1.02, 1.08, 0.5, 0.5)], team)
+    for x in (-0.52, 0.5):
+        out += loft([(2.1, 0.45, 1.1, 0.012, 0.012), (2.68, 0.5, 1.12, 0.012, 0.012)], second)
+        for part in out[-5:]:
+            part["vertices"][:, 0] += x
+    for x in (-0.82, 0.82):
+        for z, wide in ((-1.75, 0.3), (1.75, 0.38)):
+            out += drum(x, 0.46, z, 0.36, wide, 0, KIT_TYRE, KIT_GREY, 10)
+            out += drum(x + 0.02 * np.sign(x), 0.46, z, 0.2, wide, 0, KIT_GREY, KIT_CARBON, 6)
+    return out
+
+
+def garage_kit(team, car):
+    """What fills one bay of a garage: a racing car under lamps, or tyres, cabinets and a desk."""
+    if car:
+        out = racing_car(team)
+        for part in out:
+            part["vertices"][:, 2] += 4.6
+        for x in (-1.9, 1.9):
+            out += loft([(2.4, 2.75, 2.85, 0.08, 0.08), (7.2, 2.75, 2.85, 0.08, 0.08)], KIT_WHITE)
+            for part in out[-5:]:
+                part["vertices"][:, 0] += x
+        return out
+    out = []
+    for x, z in ((-2.4, 1.2), (-2.4, 2.0), (-1.6, 1.2), (2.4, 7.0), (2.4, 6.2)):
+        out += drum(x, 0.68, z, 0.35, 1.3, 1, KIT_TYRE if z < 1.5 else team, KIT_GREY)
+    for x, z, long_, high, cell in ((0.3, 5.6, 1.5, 1.05, team), (0.3, 6.8, 1.5, 1.05, KIT_GREY), (2.5, 2.4, 1.0, 1.5, team), (-2.5, 5.0, 1.1, 0.95, KIT_METAL)):
+        part = loft([(z, 0.06, high, 0.42, 0.42), (z + long_ * 0.6, 0.06, high, 0.42, 0.42)], cell)
+        for q in part:
+            q["vertices"][:, 0] += x
+        out += part
+    return out
+
+
 def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.3, fins=True):
     """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""
-    out = {k: [] for k in ("STAND_CONCRETE", "GARAGE_ROOM", "GARAGE_SIGN", "GLASS_CURTAIN", "STAND_ROOF", "STAND_STEEL", "STAND_FASCIA", "STAND_CROWD", "DARK_STEEL", "STAND_BACK", "GARAGE_FLOOR")}
+    out = {k: [] for k in ("STAND_CONCRETE", "GARAGE_ROOM", "GARAGE_SIGN", "GLASS_CURTAIN", "STAND_ROOF", "STAND_STEEL", "STAND_FASCIA", "STAND_CROWD", "DARK_STEEL", "STAND_BACK", "GARAGE_FLOOR", "TEAM_KIT")}
     half, door = bays * bay / 2, 3.5
     group = max(1, round(bays / 10))
     for i in range(bays):
@@ -1080,6 +1160,9 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
                 side = np.array([[x, 0, 9], [x, 0, 0], [x, door, 0], [x, door, 9]])
                 uv = np.array([[c, 1], [c + .25, 1], [c + .25, 0], [c, 0]])
                 out["GARAGE_ROOM"].append(quads([side if turn == 1 else side[::-1]], [uv if turn == 1 else uv[::-1]]))
+        for part in garage_kit(team, i % group in (1, 2) if group > 2 else i % group == 0):
+            part["vertices"][:, 0] += (a + b) / 2
+            out["TEAM_KIT"].append(part)
         out["GARAGE_FLOOR"].append(quads([[[a, 0.03, 0], [a, 0.03, 9], [b, 0.03, 9], [b, 0.03, 0]]], [[[0, 0], [0, 2], [2, 2], [2, 0]]]))
         out["DARK_STEEL"].append(quads([[[a, door, 9], [a, door, 0], [b, door, 0], [b, door, 9]]], [[[0, 0], [0, 2], [bay / 4, 2], [bay / 4, 0]]]))
         u, v = team % 2 / 2, team // 2 / 5

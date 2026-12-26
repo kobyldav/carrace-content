@@ -227,6 +227,9 @@ class RealCircuit(Circuit):
         self.lane = gaussian_filter1d(lane, 3, axis=0, mode="nearest")
         apron = box(self.pit_x - width / 2 - 8, min(side * self.lane_z, side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * self.lane_z, side * (self.front + 8)))
         self.pit = whole(LineString(self.lane).buffer(3.4, cap_style="flat").union(apron).difference(self.road))
+        # Concrete in front of the garages, asphalt between the pit lane and the main straight.
+        self.slabs = box(self.pit_x - width / 2 - 8, min(side * (self.box_z - 2.0), side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * (self.box_z - 2.0), side * (self.front + 8)))
+        self.strip_ = box(self.pit_x - width / 2 - 14, min(side * half, side * self.lane_z), self.pit_x + width / 2 + 14, max(side * half, side * self.lane_z)).difference(self.road)
         self.pit = max(lines_of(self.pit), key=lambda g: g.area).buffer(0)
         # Heights near the road and the pit lane.
         tree = cKDTree(self.path)
@@ -424,9 +427,15 @@ class RealCircuit(Circuit):
             x, z = start - 6 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
             quad(x + 0.35, x - 0.35, z - 1.3, z + 1.3, [[[0.292, 0.99], [0.78, 0.99]], [[0.292, 0.549], [0.78, 0.549]]])
         quad(start - 1.8, start - 1.2, -half + 0.3, half - 0.3, [[[0, 0.2], [half / 6, 0.2]], [[0, 0.246], [half / 6, 0.246]]])
-        for x in self.boxes():
-            low, high = sorted((side * (self.box_z - 1.8), side * (self.box_z + 2.6)))
-            quad(x - g["bay"] + 0.2, x - g["bay"] + 0.35, low, high, [[[0, 0.2], [0.4, 0.2]], [[0, 0.246], [0.4, 0.246]]])
+        for x in self.boxes():          # a white frame round every stopping place, and the lane line in front of them
+            z0, z1 = side * (self.box_z - 2.0), side * (self.box_z + 2.6)
+            for e in (x - 3.6, x + 3.4):
+                quad(e, e + 0.2, min(z0, z1), max(z0, z1), [[[0, 0.2], [0.4, 0.2]], [[0, 0.246], [0.4, 0.246]]])
+            for z in (z1,):
+                quad(x - 3.6, x + 3.6, z - 0.1, z + 0.1, [[[0, 0.2], [0, 0.246]], [[0.6, 0.2], [0.6, 0.246]]])
+        z, x0, x1 = side * (self.box_z - 2.0), self.pit_x - width / 2 - 8, self.pit_x + width / 2 + 8
+        for a in np.arange(x0, x1 - 1, 8):
+            quad(a, min(a + 8, x1), z - 0.09, z + 0.09, [[[a / 12, 0.2], [a / 12, 0.246]], [[a / 12 + 0.66, 0.2], [a / 12 + 0.66, 0.246]]])
 
     def build_bands(self):
         """Painted lanes on the asphalt run-off, along the edge of the road."""
@@ -590,7 +599,7 @@ class RealCircuit(Circuit):
 
     # --- ground ---
     def build_land(self):
-        shapes = {"road": self.road, "pit": self.pit, "paint": self.paint, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
+        shapes = {"road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit, "inner": self.strip_.difference(self.pit), "paint": self.paint, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
         rims += [s.simplify(4).segmentize(30).boundary for s in (self.fields, self.woods) if not s.is_empty] + [p.boundary for p, _ in self.ponds]
         web = unary_union([shapely.set_precision(r, 0.02) for r in rims])
@@ -622,7 +631,7 @@ class RealCircuit(Circuit):
         distance = self.near_tree.query(flat[faces].mean(1))[0]
         pond = unary_union([p for p, _ in self.ponds]) if self.ponds else Polygon()
         layers = [("road", None, None, 1)]
-        layers += [("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.3),
+        layers += [("slabs", "PIT_CONCRETE", "asphalt_pit", 0.125), ("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("inner", "RUNOFF", "asphalt_runoff", 0.2), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.3),
                    ("streets", "ASPHALT_PLAIN", "grass_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
         shapes.update({"fields": self.fields, "woods": self.woods})
         layers += [("fields", "FIELD", "grass_land", 0.1), ("woods", "WOODLAND", "grass_land", 0.2)]
@@ -802,6 +811,8 @@ class RealCircuit(Circuit):
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
             "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78))), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
             "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
+            "TEAM_KIT": (vn.kit_colours(), None, 0.4, 400), "PIT_CONCRETE": (vn.slabs(), None, 0.95, 400),
+            "ASPHALT_PLAIN": (sc.shade(Image.new("RGB", (1024, 1024), look.get("streets", (86, 86, 86))), 31, 0.05, (0.7, 3, 40)), None, 1.0, 400),
             "EDGE_WEAR": (vn.edge_wear((114, 103, 84), reach=0.5, force=0.8) if "dunes" in s else vn.edge_wear(look.get("soil", (88, 80, 58)), force=0.6), "BLEND", 1.0, 200),
             "TYRE_MARKS": (vn.tyre_marks(), "BLEND", 0.8, 160),
             "KERB_BLOCKS": (vn.kerb(*look.get("kerb", ((176, 22, 26), (214, 214, 210)))), None, 0.9, 250),

@@ -678,6 +678,7 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         a = k * 2.399963 + rng.uniform(-0.3, 0.3)
         out_ = np.array([np.sqrt(max(0, 1 - y * y)) * np.cos(a), y, np.sqrt(max(0, 1 - y * y)) * np.sin(a)])
         centre = middle + (out_ * rng.uniform(0.6, 0.82) + lobes[k % 4] * (cards > 8)) * half
+        centre[1] = min(centre[1], middle[1] + half[1] * 0.74)          # no bough floats above the crown
         face = out_ * [1, 0.35, 1] + rng.normal(0, 0.22, 3)          # upright: a bough seen on edge is a streak in the sky
         face /= np.linalg.norm(face)
         across = np.cross([0, 1, 0], face)
