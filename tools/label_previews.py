@@ -1,0 +1,113 @@
+"""Draw the country, its flag and the outline of the circuit on the preview pictures.
+
+Usage: python tools/label_previews.py
+
+Reads previews/plain/<key>.jpg and the racing line of the package in packages/,
+writes previews/<key>.jpg. The game shows a picture as small as 140 x 80 and can
+cut a sixth off its top and bottom, so everything stays large and near the middle.
+Needs numpy and Pillow.
+"""
+import json
+import struct
+import zipfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+FONTS = ROOT / "tools" / "fonts"
+COUNTRIES = {
+    "track-steinfeld": "Austria",
+    "track-valbrume": "Belgium",
+    "track-rimal": "Bahrain",
+    "track-tsubaki": "Japan",
+    "track-lagoon": "Abu Dhabi",
+    "track-jinlin": "China",
+}
+SCALE = 2  # everything is drawn twice as large and scaled down for smooth edges
+
+
+def star(x, y, radius, turn=0.0):
+    angles = turn + np.arange(10) * np.pi / 5 - np.pi / 2
+    reach = np.where(np.arange(10) % 2, radius * 0.382, radius)
+    return [(x + r * np.cos(a), y + r * np.sin(a)) for a, r in zip(angles, reach)]
+
+
+def flag(country, wide, high):
+    image = Image.new("RGB", (wide, high), "white")
+    draw = ImageDraw.Draw(image)
+    if country == "Austria":
+        draw.rectangle((0, 0, wide, high / 3), fill="#c8102e")
+        draw.rectangle((0, high * 2 / 3, wide, high), fill="#c8102e")
+    elif country == "Belgium":
+        for i, colour in enumerate(("#000000", "#fdda24", "#ef3340")):
+            draw.rectangle((wide * i / 3, 0, wide * (i + 1) / 3, high), fill=colour)
+    elif country == "Bahrain":
+        edge = [(wide * (0.40 if i % 2 else 0.27), high * i / 10) for i in range(11)]
+        draw.polygon(edge + [(wide, high), (wide, 0)], fill="#ce1126")
+    elif country == "Japan":
+        r = high * 0.3
+        draw.ellipse((wide / 2 - r, high / 2 - r, wide / 2 + r, high / 2 + r), fill="#bc002d")
+    elif country == "Abu Dhabi":
+        for i, colour in enumerate(("#00732f", "#ffffff", "#000000")):
+            draw.rectangle((0, high * i / 3, wide, high * (i + 1) / 3), fill=colour)
+        draw.rectangle((0, 0, wide / 4, high), fill="#ff0000")
+    elif country == "China":
+        draw.rectangle((0, 0, wide, high), fill="#ee1c25")
+        unit = high / 20
+        draw.polygon(star(5 * unit, 5 * unit, 3 * unit), fill="#ffff00")
+        for x, y in ((10, 2), (12, 4), (12, 7), (10, 9)):
+            draw.polygon(star(x * unit, y * unit, unit, np.arctan2(5 - y, 5 - x) + np.pi / 2), fill="#ffff00")
+    return image
+
+
+def outline(key):
+    """Racing line of the package seen from above, north up."""
+    package = json.loads((ROOT / "catalog.json").read_text("utf-8"))["items"]
+    name = next(i for i in package if i["key"] == key)["url"].rsplit("/", 1)[1]
+    with zipfile.ZipFile(ROOT / "packages" / name) as z:
+        data = z.read("fast_lane.ai")
+    count = struct.unpack("<i", data[4:8])[0]
+    points = np.array([struct.unpack("<3f", data[16 + 20 * i:28 + 20 * i]) for i in range(count)])
+    return points[:, [0, 2]]
+
+
+def label(key, country, title):
+    picture = Image.open(ROOT / "previews" / "plain" / (key + ".jpg")).convert("RGB")
+    wide, high = (n * SCALE for n in picture.size)
+    picture = picture.resize((wide, high), Image.LANCZOS)
+    shade = np.clip(1.25 - np.arange(wide) / (wide * 0.5), 0, 1) * 215
+    picture.paste((8, 12, 20), (0, 0), Image.fromarray(np.tile(shade.astype(np.uint8), (high, 1))))
+    draw = ImageDraw.Draw(picture)
+
+    line = outline(key)
+    low, size = line.min(0), np.ptp(line, axis=0)
+    box = np.array([64, 128, 484, 424]) * SCALE
+    factor = min((box[2] - box[0]) / size[0], (box[3] - box[1]) / size[1])
+    line = (line - low - size / 2) * factor + (box[:2] + box[2:]) / 2
+    loop = [tuple(p) for p in np.vstack([line, line[:3]])]
+    for colour, width in (("#0a0f18", 22 * SCALE), ("#ffffff", 12 * SCALE)):
+        draw.line(loop, fill=colour, width=width)
+        for x, y in loop:
+            draw.ellipse((x - width / 2, y - width / 2, x + width / 2, y + width / 2), fill=colour)
+    ahead = line[6] - line[0]
+    across = np.array([-ahead[1], ahead[0]]) / np.hypot(*ahead) * 18 * SCALE
+    draw.line([tuple(line[0] - across), tuple(line[0] + across)], fill="#ff3b30", width=9 * SCALE)
+
+    x, y = 64 * SCALE, 462 * SCALE
+    sign = flag(country, 126 * SCALE, 84 * SCALE)
+    draw.rectangle((x - 4, y - 4, x + sign.width + 3, y + sign.height + 3), fill="#ffffff")
+    picture.paste(sign, (x, y))
+    bold = ImageFont.truetype(str(FONTS / "SairaSemiCondensed-Bold.ttf"), 64 * SCALE)
+    small = ImageFont.truetype(str(FONTS / "SairaSemiCondensed-SemiBold.ttf"), 34 * SCALE)
+    left = x + sign.width + 24 * SCALE
+    draw.text((left, y + 40 * SCALE), country, font=bold, fill="white", anchor="lm", stroke_width=2 * SCALE, stroke_fill="#0a0f18")
+    draw.text((left, y + 86 * SCALE), title, font=small, fill="#d5dbe5", anchor="lm", stroke_width=SCALE, stroke_fill="#0a0f18")
+    picture.resize((wide // SCALE, high // SCALE), Image.LANCZOS).save(ROOT / "previews" / (key + ".jpg"), quality=90)
+
+
+if __name__ == "__main__":
+    for key, country in COUNTRIES.items():
+        item = json.loads((ROOT / "items" / (key + ".json")).read_text("utf-8"))
+        label(key, country, item["title"].split(",")[0])

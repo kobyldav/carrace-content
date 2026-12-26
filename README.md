@@ -34,6 +34,8 @@ If you own something here and disagree with how it is used, open an issue and it
 | Classic Racer | [Devekros](https://sketchfab.com/3d-models/classic-racing-car-9d1d8218772f402e8f928b0d516b5289) | CC BY 4.0 | Scaled to 4.2 m, wheels and steering wheel split off so they move, textures compressed |
 | Hanoi Street Circuit | [nothke](https://github.com/nothke/hanoi-track-ac) | MIT | Racing line, run-off surfaces, fence, kerb, barrier and ground textures |
 
+Kestrel Ridge, Saltmarsh Bay, Red Mesa, Amber Forest, Longacre Raceway, Rowan Park and Hanoi Street Circuit are not in `catalog.json` since 26 December 2026, so the game does not offer them. Their packages stay here; `python tools/publish.py items/<key>.json packages/<file>` puts one back.
+
 ## Adding an item
 
 1. Import the original in the game, or run its importer, to get a converted package.
@@ -54,5 +56,7 @@ The game takes cars of up to 100 000 triangles. Both car tools first remove what
 `tools/build_circuits.py` builds our own circuits from the parts of Rowan Park; their layouts are in `tools/circuits.py`. It needs the same packages as Rowan Park and also `shapely` and `triangle`.
 
 `tools/build_real_circuits.py` builds circuits from the open map data in `maps/` (© OpenStreetMap contributors, ODbL, and Overture Maps; heights from Terrain Tiles). `tools/pack_map.py` cuts that data out of the downloads; what a map does not show is in `tools/real_circuits.py`.
+
+`tools/label_previews.py` draws country, flag and outline on the previews of those circuits, from the plain pictures in `previews/plain/`.
 
 `tools/add_slots.py` puts sponsor boards into a finished circuit package.
