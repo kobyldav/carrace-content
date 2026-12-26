@@ -937,6 +937,7 @@ def coaster(points, gap=9.0, rail=0.55):
 # --- vehicles: one shared picture of plain colours, sixteen cells wide ---
 PAINTS = [(214, 216, 218), (30, 32, 36), (96, 100, 106), (150, 154, 160), (134, 24, 28), (28, 52, 98), (54, 74, 60), (170, 150, 116),
           (160, 32, 30), (18, 88, 96), (196, 92, 26), (232, 232, 230), (24, 28, 34), (16, 16, 17), (236, 236, 220), (150, 16, 18)]
+TENT_COLOURS = [4, 5, 5, 6, 6, 7, 8, 9, 9, 10, 10, 11]
 GLASS_CELL, TYRE_CELL, LIGHT_CELL, TAIL_CELL = 12, 13, 14, 15
 
 
@@ -995,6 +996,33 @@ def small_car(kind, paint, plain=False):
     for x in (-0.6, 0.6):
         parts.append(patch([[x - .16, y - .07, long + .01], [x + .16, y - .07, long + .01], [x + .16, y + .05, long - .06], [x - .16, y + .05, long - .06]], LIGHT_CELL))
         parts.append(patch([[x + .16, y, -long - .01], [x - .16, y, -long - .01], [x - .16, y + .12, -long - .01], [x + .16, y + .12, -long - .01]], TAIL_CELL))
+    return {"CAR_PAINT": parts}
+
+
+def tent(paint, wide=1.5, high=1.3, long=1.9):
+    """A small camping tent with a rounded back."""
+    ring = np.array([[-wide, -long * 0.6], [-wide * 0.7, -long], [wide * 0.7, -long], [wide, -long * 0.6], [wide, long * 0.7], [-wide, long * 0.7]])
+    mid = ring * 0.72 + [0, 0.05]
+    parts, n = [], len(ring)
+    for k in range(n):
+        a, b = ring[(k + 1) % n], ring[k]
+        c, d = mid[k], mid[(k + 1) % n]
+        front = k == 4
+        parts.append(patch([[a[0], -0.1, a[1]], [b[0], -0.1, b[1]], [c[0], high * 0.68, c[1]], [d[0], high * 0.68, d[1]]], 1 if front else paint, 0.2, 0.7))
+        parts.append(patch([[d[0], high * 0.68, d[1]], [c[0], high * 0.68, c[1]], [0, high, -0.2], [0, high, -0.2]], paint, 0.1, 0.3))
+    return {"CAR_PAINT": parts}
+
+
+def caravan(stripe):
+    """A white caravan with a coloured stripe and an awning at its side."""
+    parts = loft([(-2.7, 0.7, 2.35, 1.0, 0.95), (-2.4, 0.4, 2.6, 1.08, 1.02), (2.2, 0.4, 2.6, 1.08, 1.02), (2.75, 0.7, 2.0, 1.0, 0.9)], 0)
+    for turn in (-1, 1):
+        x = 1.085 * turn
+        for z0, z1, y0, y1, cell in ((-2.3, 2.1, 0.75, 1.05, stripe), (-1.9, -0.7, 1.45, 2.05, GLASS_CELL), (0.4, 1.7, 1.45, 2.05, GLASS_CELL)):
+            q = np.array([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]])
+            parts.append(patch(q if turn < 0 else q[::-1], cell))
+    parts.append(patch([[1.08, 2.45, 2.0], [3.5, 2.05, 2.0], [3.5, 2.05, -2.0], [1.08, 2.45, -2.0]], stripe))
+    parts += wheels([(-1.0, 0.0), (1.0, 0.0)])
     return {"CAR_PAINT": parts}
 
 

@@ -1366,6 +1366,7 @@ class RealCircuit(Circuit):
             p = self.path[i] + self.right[i] * side * (min(d or 99, self.half + 5) - 0.4)
             self.drop(vn.drs_board(), *p, np.arctan2(*-self.ahead[i]))
         self.build_belts()
+        self.build_camps()
         # A skyline far away: (bearing from, to, distance, how many, tallest).
         for a0, a1, away, many, tall in spec.get("skyline", []):
             for a in self.rng.uniform(a0, a1, many):
@@ -1375,6 +1376,53 @@ class RealCircuit(Circuit):
                 (x, z), shrink = self.nearer(spot)
                 part = vn.tower_block(self.rng.uniform(22, 48) * shrink, self.rng.uniform(20, 40) * shrink, high * shrink, self.rng.integers(4))
                 self.add("SKYLINE", sc.moved(part, x, self.land.height([spot])[0] * shrink, z, self.rng.uniform(0, 1.5)))
+
+    def build_camps(self):
+        """Camp sites of the spectators on open meadows beside the lap: tents, caravans and their cars."""
+        want = self.spec.get("camps", 0)
+        if not want:
+            return
+        shut = unary_union([self.taken, self.free.buffer(9), self.streets_wide, self.woods.buffer(3), self.parking] + [b for b in self.built] + [q.buffer(6) for q, _ in self.ponds])
+        shapely.prepare(shut)
+        found = []
+        for m in np.arange(0, self.length, 40):
+            i = self.at(m)
+            for side in (-1, 1):
+                p, _ = self.edge_of_track(m, side)
+                if p is None:
+                    continue
+                across, back = np.meshgrid(np.arange(-33, 34, 6.2), np.arange(13, 56, 6.8))
+                spots = p + self.ahead[i] * across.ravel()[:, None] + self.right[i] * side * back.ravel()[:, None]
+                spots = spots + self.rng.uniform(-1.4, 1.4, spots.shape)
+                spots = spots[~shapely.intersects(shut, shapely.buffer(shapely.points(spots), 2.6)) & (np.abs(self.near_tree.query(spots)[0]) > self.half + 14)]
+                if len(spots) >= 24:          # a site on rising ground shows above the barrier
+                    rise = np.mean(self.land.height(spots)) - self.heights[i]
+                    found.append((len(spots) * np.clip(0.3 + rise / 5, 0.05, 1.6), m, side, spots))
+        chosen = []
+        for many, m, side, spots in sorted(found, key=lambda q: -q[0]):
+            if len(chosen) == want:
+                break
+            if any(min(abs(m - o), self.length - abs(m - o)) < self.length / want * 0.45 for o in chosen):
+                continue
+            chosen.append(m)
+            busy = [o for o, _ in self.spots]
+            busy = cKDTree(np.array(busy)) if busy else None
+            for p in spots[self.rng.random(len(spots)) < 0.8]:
+                if busy is not None and busy.query(p)[0] < 3.5:
+                    continue
+                kind, yaw = self.rng.random(), self.rng.choice([0, np.pi / 2, np.pi]) + np.arctan2(*self.ahead[self.at(m)]) + self.rng.normal(0, 0.25)
+                colour = int(self.rng.choice(vn.TENT_COLOURS))
+                if kind < 0.6:
+                    size = self.rng.uniform(0.85, 1.35)
+                    self.drop(vn.tent(colour, 1.5 * size, 1.35 * size, 1.9 * size), *p, yaw)
+                elif kind < 0.78:
+                    self.drop(vn.caravan(colour), *p, yaw)
+                elif kind < 0.94:
+                    self.drop(vn.small_car(self.rng.choice(["saloon", "suv", "van"]), int(self.rng.integers(0, 8)), True), *p, yaw)
+                else:
+                    self.drop(vn.flag_pole(int(self.rng.integers(4)), 6.0), *p, 0.6)
+                self.spots.append((p, 3))
+        print("  camps at", [int(m) for m in chosen])
 
     def nearer(self, spots):
         """Pull far land closer and shrink it to match: phones draw no further than about 1.8 km."""
