@@ -498,7 +498,8 @@ class RealCircuit(Circuit):
                 if len(run) < 5:
                     continue
                 share = np.linspace(0, 1, 4)
-                d = 1.85 + (wide[run] - 1.85)[:, None] * share
+                ease = np.clip(np.minimum(np.arange(len(run)), np.arange(len(run))[::-1]) / 4, 0.02, 1)          # the lanes run out to a point
+                d = 1.85 + ((wide[run] - 1.85) * ease)[:, None] * share
                 rows = np.stack([self.offset(run, side * (self.half + d[:, k]), 0) for k in range(4)], 1)
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.03
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
@@ -695,7 +696,7 @@ class RealCircuit(Circuit):
         distance = self.near_tree.query(flat[faces].mean(1))[0]
         pond = unary_union([p for p, _ in self.ponds]) if self.ponds else Polygon()
         layers = [("road", None, None, 1)]
-        layers += [("slabs", "PIT_CONCRETE", "asphalt_pit", 0.125), ("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("inner", "RUNOFF", "asphalt_runoff", 0.2), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.3),
+        layers += [("slabs", "PIT_CONCRETE", "asphalt_pit", 0.125), ("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("inner", "RUNOFF", "asphalt_runoff", 0.2), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.15),
                    ("streets", "ASPHALT_PLAIN", "grass_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
         shapes.update({"fields": self.fields, "woods": self.woods})
         layers += [("fields", "FIELD", "grass_land", 0.1), ("woods", "WOODLAND", "grass_land", 0.2)]
@@ -939,13 +940,13 @@ class RealCircuit(Circuit):
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "TREES_SPRUCE": (72, 94, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "TREES_SPRUCE": (72, 94, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (108, 103, 93)}.get(name)
         if name in self.spec.get("ground_images", {}):
             aim = None
         if not aim:
             return image
         meadow = name in ("GRASS_A", "GRASS_B")
-        if meadow:                   # a larger piece of ground, with room for dry and lush patches in it
+        if meadow or name == "GRAVEL":                   # a larger piece of ground, with room for dry and lush patches in it
             small = image.resize((512, 512), Image.LANCZOS)
             image = Image.new(image.mode, (1024, 1024))
             for k in range(4):
@@ -960,6 +961,12 @@ class RealCircuit(Circuit):
             patch = np.clip(patch / patch.std() * 0.5, -1, 1)[..., None]
             dry = self.spec.get("dry", 0.6)
             pixels[..., :3] *= np.where(patch > 0, 1 + patch * dry * np.array([0.52, 0.2, 0.3]), 1 + patch * np.array([0.24, 0.12, 0.2]))
+        if name == "GRAVEL":         # raked furrows, darker where cars or feet have been
+            size = pixels.shape[0]
+            y, x = np.mgrid[:size, :size] / size * 2 * np.pi
+            rake = np.sin(24 * y + 1.6 * np.sin(x) + 0.5 * np.sin(3 * x + 1)) * np.clip(1 + 0.35 * sc.grain((size, size), 44, 40), 0.2, 1.8)
+            patch = np.clip(sc.grain((size, size), 43, 18, 80), -2, 2)
+            pixels[..., :3] *= (1 + 0.065 * rake + 0.055 * patch)[..., None]
         return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)), image.mode)
 
     def field_picture(self, colour):

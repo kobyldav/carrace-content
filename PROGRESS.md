@@ -5,22 +5,28 @@ Deadline 26 December 2026, 11:00 Prague.
 
 | Real circuit | Key | Name | State |
 | --- | --- | --- | --- |
-| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, reviewed in rounds 3-7, raced |
-| Spa-Francorchamps | track-valbrume | Valbrume | complete, reviewed in rounds 3-7, raced |
-| Bahrain | track-rimal | Rimal Sands | complete, reviewed in rounds 3-6, raced |
-| Suzuka | track-tsubaki | Tsubaki | complete, reviewed in rounds 3-6, raced |
-| Yas Marina | track-lagoon | Azure Marina | complete, reviewed in rounds 3-6, raced |
-| Shanghai | track-jinlin | Jinlin | complete, reviewed in rounds 3-6, raced |
-
-The races ran before the new spruces and wood edges; they have to be repeated on the final packages.
+| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, rounds 3-17 |
+| Spa-Francorchamps | track-valbrume | Valbrume | complete, rounds 3-17 |
+| Bahrain | track-rimal | Rimal Sands | complete, rounds 3-17 |
+| Suzuka | track-tsubaki | Tsubaki | complete, rounds 3-17 |
+| Yas Marina | track-lagoon | Azure Marina | complete, rounds 3-17 |
+| Shanghai | track-jinlin | Jinlin | complete, rounds 3-17 |
 
 Build: `python3 tools/build_real_circuits.py <Rowan Park GLB> <out folder> <key>`; data per circuit in `tools/real_circuits.py`, parts in `tools/venue.py` and `tools/scenery.py`.
+Check a package: `python3 tools/check_circuits.py <zip ...>` (things on the road, steps beside it).
+Publish after approval: `python3 tools/publish.py items/<key>.json <package>` for each key, then `tools/publish_sponsors.py`.
 
 ## Done
-- Shared parts: calm asphalt, own broadleaf trees and spruces, wood edges, marshals, cameras, crowds, service roads, painted boards.
-- Landmarks: bull, Ferris wheel, pagoda, temples, tower, hotel, yachts, covered pit exit, indoor park, churches, skylines.
-- Own pit building per circuit, lit windows at night, distant hills.
-- Far cars and palms simplified; heaviest view about 0.8 million primitives, as in Singapore.
+- Shared parts: calm asphalt, tyre marks, soil and sand edges, raked gravel, own broadleaf trees and spruces, wood edges, marshals, cameras, crowds, service roads, painted boards, fences outside the bends, tractors and ambulances, camps.
+- Landmarks: bull with an open view, Ferris wheel, pagoda, temples, tower, hotel, yachts, covered pit exit, indoor park, churches, skylines, old pits at Valbrume, team pavilions at Jinlin, oil pumps and dunes at Rimal Sands.
+- Own pit building per circuit with furnished garages, lit windows at night, distant hills, own grass colour per circuit.
+- Banking: 5 degrees in turn 9 of Azure Marina as published, negative camber under its hotel; the other values are estimates. Road width differs along the lap, also estimated.
+- Tsubaki: rivals drive in game versions 31004 and 31005 again (ground at the bridge ends lies below the road).
+- Items, licences and preview pictures for all six.
+
+## Quality against Singapore
+- Level or better: run-off, kerbs, boards, stands, trees, landmarks, distant scenery.
+- Below: signs and small print at the roadside are repeated more often; no photographed textures.
 
 ## Open
 - Nothing was tried on a phone.
@@ -28,6 +34,5 @@ Build: `python3 tools/build_real_circuits.py <Rowan Park GLB> <out folder> <key>
 - Rivals are slow in hairpins on every circuit, Singapore included.
 
 ## Next
-1. Round 7: Bahrain, Shanghai, Red Bull Ring.
-2. Final races, draw calls and triangles for all six.
-3. Items and preview pictures, so that publishing is one step after approval.
+1. Final races, draw calls and triangles for all six, both older game versions.
+2. New preview pictures from the final packages.
