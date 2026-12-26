@@ -95,6 +95,47 @@ def house_wall(colour, seed=4, shutters=(96, 66, 44)):
     return draw
 
 
+def modern_wall(colour, seed=4, glass=(44, 58, 70)):
+    """Rendered wall with a ribbon of windows and a sun blade, 6 x 3 m."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        image = Image.new("RGB", (512, 256), colour)
+        pen = ImageDraw.Draw(image)
+        for i in range(4):
+            tone = rng.uniform(0.75, 1.35)
+            pen.rectangle([i * 128 + 3, 70, i * 128 + 124, 186], fill=tuple(int(c * tone) for c in glass))
+            pen.polygon([(i * 128 + 3, 186), (i * 128 + 50, 70), (i * 128 + 84, 70), (i * 128 + 36, 186)], fill=tuple(int(c * tone * 1.25) for c in glass))
+        pen.rectangle([0, 52, 511, 66], fill=tuple(min(255, int(c * 1.12)) for c in colour))
+        pen.rectangle([0, 66, 511, 72], fill=tuple(int(c * 0.5) for c in colour))
+        pen.rectangle([0, 188, 511, 194], fill=tuple(int(c * 0.75) for c in colour))
+        for x in (0, 256):
+            pen.rectangle([x, 60, x + 14, 192], fill=tuple(int(c * 0.9) for c in colour))
+        return shade(image, seed, 0.03)
+    return draw
+
+
+def hall_wall(colour, band, seed=5):
+    """The whole height of a hall, 24 m wide: plinth, ribbed panels, a coloured band, roof lights and two doors."""
+    def draw():
+        image = Image.new("RGB", (1024, 256), colour)
+        pen = ImageDraw.Draw(image)
+        for x in range(0, 1024, 16):
+            pen.line([x, 0, x, 255], fill=tuple(int(c * 0.9) for c in colour), width=3)
+        for x in range(0, 1024, 256):
+            pen.line([x, 0, x, 255], fill=tuple(int(c * 0.7) for c in colour), width=5)
+        pen.rectangle([0, 0, 1023, 26], fill=band)
+        pen.rectangle([0, 226, 1023, 255], fill=(104, 104, 102))
+        for i in range(8):
+            pen.rectangle([i * 128 + 10, 48, i * 128 + 116, 84], fill=(48, 62, 74))
+            pen.line([i * 128 + 63, 48, i * 128 + 63, 84], fill=colour, width=4)
+        for x, w, c in ((90, 170, (92, 98, 106)), (560, 170, band), (800, 44, (70, 76, 84))):
+            pen.rectangle([x, 128, x + w, 250], fill=c)
+            for y in range(134, 250, 12):
+                pen.line([x, y, x + w, y], fill=tuple(int(v * 0.82) for v in c), width=2)
+        return shade(image, seed, 0.04, (2, 30))
+    return draw
+
+
 def glazing(frame=(205, 208, 212), glass=(46, 62, 78), seed=6):
     """A glass front, one tile is 6 m wide and one storey of 3.5 m."""
     def draw():

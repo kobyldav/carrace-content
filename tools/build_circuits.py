@@ -261,6 +261,8 @@ def lines_of(geometry):
 
 
 class Circuit:
+    CELL = 1.0          # how much larger the drawn pieces are than usual
+
     def __init__(self, key, spec):
         self.key, self.spec = key, spec
         self.rng = np.random.default_rng(spec["seed"])
@@ -663,7 +665,7 @@ class Circuit:
             if name in paint:
                 image = paint[name](image)
             image = self.finish(name, image)
-            material = {"name": label, "doubleSided": not name.startswith("TREES"), "pbrMetallicRoughness": {
+            material = {"name": label, "doubleSided": not name.startswith(("TREES", "SCRIM")), "pbrMetallicRoughness": {
                 "baseColorTexture": writer.texture(image, 86), "metallicFactor": 0.0, "roughnessFactor": 0.2 if name == "SEA" else rough}}
             if alpha:
                 material["alphaMode"] = alpha
@@ -672,7 +674,7 @@ class Circuit:
             if name in self.glow:
                 material.update(emissiveTexture=dict(material["pbrMetallicRoughness"]["baseColorTexture"]), emissiveFactor=[self.glow[name]] * 3)
             writer.doc["materials"].append(material)
-            for key, piece in cells(merge(parts), min(cell, 6000)):
+            for key, piece in cells(merge(parts), min(cell * self.CELL, 6000)):
                 writer.mesh(f"{label}_{key}", piece, len(writer.doc["materials"]) - 1)
                 total += len(piece["faces"])
         total += self.extra(writer)

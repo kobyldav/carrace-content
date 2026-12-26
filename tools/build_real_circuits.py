@@ -76,6 +76,8 @@ class RealLand:
 
 
 class RealCircuit(Circuit):
+    CELL = 1.7          # few triangles, so fewer and larger pieces
+
     def __init__(self, key, spec):
         self.key, self.spec = key, dict({"images": {}, "sea": None}, **spec)
         self.rng = np.random.default_rng(spec.get("seed", 1))
@@ -263,6 +265,10 @@ class RealCircuit(Circuit):
         gravel = [self.zone(*z[:4], **z[4]) for z in spec["gravel"]]
         self.paint = whole(unary_union(paint).difference(keep)) if paint else Polygon()
         self.tarmac = whole(unary_union(tarmac).difference(keep)) if tarmac else Polygon()
+        self.banded = self.tarmac
+        if wide := spec.get("hard_verge"):          # asphalt instead of grass along the whole lap
+            lap_ = (0, self.length - 1)
+            self.tarmac = whole(unary_union([self.tarmac] + [self.strip(*lap_, s, half - 0.5, half + wide) for s in (-1, 1)]).difference(keep))
         self.gravel = whole(unary_union(gravel).difference(self.road.buffer(2.2)).difference(self.pit.buffer(3)).difference(self.tarmac.buffer(0.3)).buffer(-1).buffer(1))
 
         # The space inside the barriers.
@@ -415,9 +421,9 @@ class RealCircuit(Circuit):
             wide = np.zeros(len(self.path))
             for i in range(len(self.path)):
                 p, r = self.path[i], self.right[i] * side
-                if self.tarmac.contains(Point(p + r * (self.half + 2.4))):
+                if self.banded.contains(Point(p + r * (self.half + 2.4))):
                     d = np.arange(2.0, reach + 0.1, 0.5)
-                    inside = shapely.contains(self.tarmac, shapely.points(p + np.outer(self.half + d, r)))
+                    inside = shapely.contains(self.banded, shapely.points(p + np.outer(self.half + d, r)))
                     wide[i] = d[-1] if inside.all() else d[max(np.argmin(inside) - 1, 0)]
             wide = np.minimum(wide, gaussian_filter1d(wide, 2, mode="wrap") + 1.0)
             for run in runs(wide > 2.5):
@@ -648,7 +654,8 @@ class RealCircuit(Circuit):
             "STAND_ROOF": (sc.shade(Image.new("RGB", (128, 128), look.get("roof", (112, 115, 120))), 5, 0.02), None, 0.6, 400),
             "STAND_STEEL": (sc.cladding(look.get("steel", (120, 126, 134)))(), None, 0.6, 300),
             "GARAGE_INSIDE": (sc.garage_front()(), None, 0.8, 400), "GLASS_FRONT": (sc.glazing()(), None, 0.25, 400), "GARAGE_NUMBERS": (sc.numbers(32)(), None, 0.6, 400),
-            "HOUSE_WALL": (sc.house_wall(look.get("house", (226, 220, 204)))(), None, 0.95, 500), "HOUSE_WALL_B": (sc.house_wall(look.get("house_b", (214, 190, 140)), 14, (70, 84, 70))(), None, 0.95, 500),
+            "HOUSE_WALL": ((sc.modern_wall if s.get("pitched_below") == 0 else sc.house_wall)(look.get("house", (226, 220, 204)))(), None, 0.95, 500), "HOUSE_WALL_B": ((sc.modern_wall(look.get("house_b", (214, 190, 140)), 14, (60, 66, 72)) if s.get("pitched_below") == 0 else sc.house_wall(look.get("house_b", (214, 190, 140)), 14, (70, 84, 70)))(), None, 0.95, 500),
+            "HALL_WALL": (sc.hall_wall(look.get("shed", (170, 172, 168)), look.get("band", (54, 84, 120)))(), None, 0.8, 600),
             "SHED_WALL": (sc.cladding(look.get("shed", (170, 172, 168)))(), None, 0.8, 500), "ROOF_TILE": (sc.tiles(look.get("tiles", (134, 74, 54)))(), None, 0.95, 500),
             "ROOF_FLAT": (sc.concrete((96, 96, 95), 19)(), None, 0.95, 500), "DEBRIS_FENCE": (sc.mesh_fence(), "BLEND", 0.8, 300),
             "CANOPY": (sc.canopy(look.get("canopy", (58, 70, 46)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
@@ -706,7 +713,7 @@ class RealCircuit(Circuit):
 
     # --- barriers ---
     def build_barriers(self):
-        beds = whole(self.gravel.union(self.tarmac)).buffer(4)
+        beds = whole(self.gravel.union(self.banded)).buffer(4)
         stands = unary_union([s["shape"].buffer(16) for s in self.stands]) if self.stands else Polygon()
         self.edges = []
         for ring in [self.free.exterior] + list(self.free.interiors):
@@ -733,6 +740,7 @@ class RealCircuit(Circuit):
                 if b["kind"] == "row":
                     a, z = b["from"] % self.length, b["to"] % self.length
                     rows |= ((metre >= a) & (metre <= z) if a <= z else (metre >= a) | (metre <= z)) & (side == b["side"])
+            boards = rows.copy()
             watched = shapely.contains(stands, shapely.points(middle))
             close = np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("wall_within", 7.5)
             wall = (watched | rows | close) & ~foam & ~hidden
@@ -752,7 +760,7 @@ class RealCircuit(Circuit):
                 at = np.arange(len(run)) * 4 / 8
                 rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, -0.4), (-0.3, -0.45))], 1)
                 self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
-            fenced = tidy(wall | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
+            fenced = tidy((wall & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
             for m0, m1, where in self.spec.get("fences", []):
                 fenced |= (metre >= m0) & (metre <= m1) & (side == where) & ~hidden
             for run in pieces_of(fenced):
@@ -927,10 +935,24 @@ class RealCircuit(Circuit):
             if glass:
                 high, pitched, style = glass[0], False, "GLASS_FRONT"
                 walls, roof = sc.house(np.array(simple.exterior.coords), float(self.land.height(ring).min()), high, "flat", 4.0)
+            if style == "SHED_WALL" and shape.area > 260:          # halls: one picture over the whole height
+                style = "HALL_WALL"
+                for w in walls:
+                    v = w["vertices"]
+                    v[:, 6] = v[:, 6] * 6 / 24 + count % 4 / 4
+                    v[:, 7] = np.clip((v[:, 7] * 3.0) / high, 0, 1.0)
+            elif style.startswith("HOUSE_WALL") and not pitched and count % 5 == 1:
+                style = "GLASS_FRONT"
             for w in walls:
                 self.add(style, w)
             if roof is None:
-                self.flat_shape(simple, float(self.land.height(ring).min()) + high, "ROOF_FLAT", 0.25)
+                top = float(self.land.height(ring).min()) + high
+                self.flat_shape(simple, top, "ROOF_FLAT", 0.25)
+                for _ in range(min(6, int(shape.area / 250))):          # machines on the roof
+                    x0, z0, x1, z1 = shape.bounds
+                    p = self.rng.uniform((x0, z0), (x1, z1))
+                    if shape.buffer(-2.5).contains(Point(p)):
+                        self.drop({"STAND_FASCIA": [sc.block([-1.4, 0, -0.9], [1.4, 1.3, 0.9])]}, *p, self.rng.choice([0, np.pi / 2]) + np.arctan2(*(ring[1] - ring[0])), top)
             else:
                 self.add("ROOF_TILE", roof)
             self.built.append(shape.buffer(5))
