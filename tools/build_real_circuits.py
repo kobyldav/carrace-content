@@ -56,6 +56,14 @@ class RealLand:
         inner = smoothstep(self.radius + 150, self.radius - 50, np.hypot(*(p - self.centre).T))
         return (self.raster(self.ground, p) * inner + self.raster(self.far, p) * (1 - inner)) - self.c.base
 
+    def dunes(self, p):
+        """Low wind-blown ridges with a sharp crest, 0 to 1."""
+        x, z = p[:, 0], p[:, 1]
+        bend = 26 * np.sin(x / 210 + 1.3) + 17 * np.sin(z / 145)
+        ridge = 1 - np.abs(np.sin((z + 0.35 * x + bend) / 62))
+        patch = smoothstep(-0.35, 0.8, np.sin(x / 170 + 0.6) * np.cos(z / 230 - 0.4) + 0.4 * np.sin((x - z) / 95))
+        return ridge ** 1.6 * patch + 0.12 * np.sin(x / 31) * np.sin(z / 27)
+
     def height(self, xz):
         c = self.c
         p = np.atleast_2d(np.asarray(xz, float))
@@ -64,6 +72,8 @@ class RealLand:
         road = (weight * c.near_heights[index]).sum(1) / weight.sum(1)
         away = smoothstep(c.spec.get("bank", (13, 60))[0], c.spec.get("bank", (13, 60))[1], distance[:, 0])
         out = road * (1 - away) + self.natural(p) * away
+        if dunes := c.spec.get("dunes"):
+            out = out + self.dunes(p) * dunes * smoothstep(34, 130, distance[:, 0]) * smoothstep(self.radius, self.radius - 180, np.hypot(*(p - self.centre).T))
         flat = smoothstep(35, 0, shapely.distance(c.level_zone, shapely.points(p)))
         out = out * (1 - flat) + (c.level + p[:, 0] * c.grade) * flat
         for pond, level in c.ponds:
@@ -395,6 +405,7 @@ class RealCircuit(Circuit):
         self.build_bands()
         self.build_turf()
         self.build_marks()
+        self.build_wear()
         # Pit lane edges, grid, start line and boxes.
         side, y = self.side, lambda x: x * self.grade
         g = self.spec["garages"]
@@ -438,6 +449,27 @@ class RealCircuit(Circuit):
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.03
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
                 self.add("RUNOFF_BANDS", upright(sheet(rows, uv)))
+
+    def build_wear(self):
+        """The edge of the road is never clean: bare soil beside it, or sand that the wind blows onto the asphalt."""
+        sand = "dunes" in self.spec
+        if self.spec.get("look", {}).get("wear", True) is False:
+            return
+        hard = unary_union([self.tarmac, self.paint, self.gravel, self.pit.buffer(1), self.paddock])
+        for side in (-1, 1):
+            keep = ~self.kerbs[side] & ~self.deck
+            for i in np.flatnonzero(keep):
+                near, far = (Point(self.path[i] + self.right[i] * side * (self.half + d)) for d in (0.8, 3.0))
+                keep[i] = (hard.contains(near) and self.pit.distance(far) > 2 and not self.paint.contains(near)) if sand else not (hard.contains(near) or hard.contains(far) or self.pit.distance(near) < 1.5)
+                keep[i] &= self.free.contains(far)
+            for run in runs(keep):
+                if len(run) < 4:
+                    continue
+                d = (3.25, 1.7, 0.15) if sand else (0.02, 1.5, 3.0)
+                rows = np.stack([self.offset(run, side * np.full(len(run), self.half + o), 0) for o in d], 1)
+                rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.011
+                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 24 + 0.37 * side)[:, None], np.array([0.01, 0.5, 0.99])[None]), -1)
+                self.add("EDGE_WEAR", upright(sheet(rows, uv)))
 
     def mark(self, metres, across, kind, wide=0.15, lift=0.012):
         """One pair of tyre marks. across: distance to the right of the middle of the road, for each metre."""
@@ -770,6 +802,7 @@ class RealCircuit(Circuit):
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
             "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78))), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
             "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
+            "EDGE_WEAR": (vn.edge_wear((114, 103, 84), reach=0.5, force=0.8) if "dunes" in s else vn.edge_wear(look.get("soil", (88, 80, 58)), force=0.6), "BLEND", 1.0, 200),
             "TYRE_MARKS": (vn.tyre_marks(), "BLEND", 0.8, 160),
             "KERB_BLOCKS": (vn.kerb(*look.get("kerb", ((176, 22, 26), (214, 214, 210)))), None, 0.9, 250),
             "RUNOFF_BANDS": (vn.bands(look.get("bands", [(0, 1.6, (42, 70, 52)), (1.6, 1.8, (190, 190, 186)), (4.4, 7.4, (30, 38, 62)), (7.8, 8.6, (100, 32, 34))])), None, 0.95, 300),
@@ -791,6 +824,7 @@ class RealCircuit(Circuit):
             "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (26, 44, 50))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
+    even = ("EDGE_WEAR", "TYRE_MARKS")
     glow = {"TUNNEL_LIGHT": 1.0, "LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
     # Windows that show light after dark: strength, size of a pane in the picture (x, y), share of lit panes.
     WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.06, 1024, 512, 1.0), "SKYLINE": (0.4, 10, 12, 0.35)}

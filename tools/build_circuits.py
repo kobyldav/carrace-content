@@ -632,6 +632,7 @@ class Circuit:
         return {}
 
     glow = {}
+    even = ()          # see-through pictures that already have their colour everywhere
 
     def light(self, name, image):
         """A picture of what shines at night and how much of it, or None."""
@@ -664,7 +665,7 @@ class Circuit:
                 image = source_image(source, index)
                 image = boards(image, self.spec["name"]) if name == "SPONSOR_BOARDS" else image
                 image = leafy(image.resize((2048, 512))) if name == "TREES" else image
-            image = bleed(shrink(image.convert("RGBA"), longest)) if alpha else shrink(image.convert("RGB"), longest)
+            image = shrink(image, longest) if name in self.even else bleed(shrink(image.convert("RGBA"), longest)) if alpha else shrink(image.convert("RGB"), longest)
             label = self.spec.get("labels", {}).get(name, name)
             if name in paint:
                 image = paint[name](image)

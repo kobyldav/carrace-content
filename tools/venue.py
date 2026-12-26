@@ -409,11 +409,22 @@ def tyre_marks():
         along = gaussian_filter(rng.normal(0, 1, (1, 512)), (0, 7))[0]
         ribs = gaussian_filter(rng.normal(0, 1, (32, 512)), (0.7, 26))
         tone = 1 + 0.22 * along / along.std() + 0.2 * ribs / ribs.std()
-        alpha[k * 32: k * 32 + 32] = np.clip(edge[:, None] * fade * tone, 0, 1.2) * (0.62, 0.5, 0.42, 0.34)[k]
+        alpha[k * 32: k * 32 + 32] = np.clip(edge[:, None] * fade * tone, 0, 1.2) * (0.52, 0.42, 0.34, 0.27)[k]
     image = np.zeros((128, 512, 4), np.uint8)
     image[..., :3] = (17, 17, 18)
     image[..., 3] = np.uint8(np.clip(alpha, 0, 1) * 255)
     return Image.fromarray(image, "RGBA")
+
+
+def edge_wear(colour, seed=5, reach=0.55, force=0.8):
+    """Dust and bare soil that creep in from one long edge (v = 0) in tufts and tongues. u runs along the edge for 24 m."""
+    rng = np.random.default_rng(seed)
+    noise = lambda *sigma: (lambda n: n / n.std())(gaussian_filter(rng.normal(0, 1, (128, 1024)), sigma, mode=("nearest", "wrap")))
+    v = (np.arange(128) + 0.5)[:, None] / 128
+    front = reach * (1 + 0.42 * noise(60, 46) + 0.24 * noise(40, 12))
+    alpha = np.clip((front - v) / 0.28 + 0.24 * noise(1.2, 1.6) + 0.12 * noise(4, 5), 0, 1) * np.clip((1 - v) / 0.15, 0, 1)
+    tone = np.array(colour, float) * (1 + 0.09 * noise(1, 1.2) + 0.06 * noise(9, 12))[..., None]
+    return Image.fromarray(np.uint8(np.clip(np.dstack([tone, 255 * force * alpha]), 0, 255)), "RGBA")
 
 
 def flag_panel():
