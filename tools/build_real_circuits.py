@@ -484,7 +484,7 @@ class RealCircuit(Circuit):
 
     def build_bands(self):
         """Painted lanes on the asphalt run-off, along the edge of the road."""
-        reach = 12.0
+        reach, covered, self.laid = 12.0, [], []
         for side in (-1, 1):
             wide = np.zeros(len(self.path))
             for i in range(len(self.path)):
@@ -502,7 +502,24 @@ class RealCircuit(Circuit):
                 rows = np.stack([self.offset(run, side * (self.half + d[:, k]), 0) for k in range(4)], 1)
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.03
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
-                self.add("RUNOFF_BANDS", upright(sheet(rows, uv)))
+                self.laid.append(("RUNOFF_BANDS", rows, uv, 0.035, (3, 2)))
+                inner, outer = rows[:, 0][:, [0, 2]], rows[:, -1][:, [0, 2]]
+                covered += [Polygon([inner[i], inner[i + 1], outer[i + 1], outer[i]]).buffer(0.05) for i in range(len(run) - 1)]
+        if covered and not self.paint.is_empty:          # no second paint below the lanes, it would show through on uneven ground
+            left = self.paint.difference(unary_union(covered)).buffer(-0.6).buffer(0.6)
+            self.paint = whole(unary_union([g for g in lines_of(left) if g.area > 25]).difference(self.road.buffer(3)))
+
+    def lay_strips(self):
+        """Lay paint, turf and worn edges on the finished ground, with enough corners to follow it on a slope."""
+        for material, rows, uv, lift, more in self.laid:
+            for axis, times in enumerate(more):
+                n = rows.shape[axis]
+                at = np.linspace(0, n - 1, (n - 1) * times + 1)
+                low = np.minimum(at.astype(int), n - 2)
+                part = (at - low).reshape((-1, 1, 1) if axis == 0 else (1, -1, 1))
+                rows, uv = (np.take(a, low, axis) * (1 - part) + np.take(a, low + 1, axis) * part for a in (rows, uv))
+            rows[..., 1] = self.surface(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + lift
+            self.add(material, upright(sheet(rows, uv)))
 
     def build_wear(self):
         """The edge of the road is never clean: bare soil beside it, or sand that the wind blows onto the asphalt."""
@@ -523,7 +540,7 @@ class RealCircuit(Circuit):
                 rows = np.stack([self.offset(run, side * np.full(len(run), self.half + o), 0) for o in d], 1)
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.011
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 24 + 0.37 * side)[:, None], np.array([0.01, 0.5, 0.99])[None]), -1)
-                self.add("EDGE_WEAR", upright(sheet(rows, uv)))
+                self.laid.append(("EDGE_WEAR", rows, uv, 0.012, (2, 1)))
 
     def mark(self, metres, across, kind, wide=0.15, lift=0.012):
         """One pair of tyre marks. across: distance to the right of the middle of the road, for each metre."""
@@ -596,7 +613,7 @@ class RealCircuit(Circuit):
                 rows = np.stack([self.offset(run, side * (self.half + 1.8 + d * ease), 0) for d in (0.0, 1.6)], 1)
                 rows[..., 1] = self.land.height(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + 0.035
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.4])[None]), -1)
-                self.add("TURF", upright(sheet(rows, uv)))
+                self.laid.append(("TURF", rows, uv, 0.03, (2, 1)))
 
     def line_on(self, points, heights, wide=0.07):
         way = np.gradient(points, axis=0)
@@ -1946,7 +1963,7 @@ def main():
         c.own["TREES_CONIFER"] = (leafy(source_image(source, kind).resize((2048, 512))), alpha, rough, cell)
         c.own["BRAKE_BOARD"] = (brake_picture(), None, 0.8, 400)
         c.plan(output / (key + ".png"))
-        for step in (c.build_road, c.build_land, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_sights, c.build_props, c.build_trees, c.build_banners):
+        for step in (c.build_road, c.build_land, c.lay_strips, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_sights, c.build_props, c.build_trees, c.build_banners):
             step()
         for landmark in c.spec.get("landmarks", []):
             landmark(c)
