@@ -9,7 +9,7 @@ from venue import bull, coaster, wing_bridge
 
 def exit_beside_turn_1(lane):
     """The real exit dives under the road; here it runs outside the first corner and joins after it."""
-    tail = [(215, 14.5), (238, 11), (252, -4), (257, -30), (254, -60), (248, -90), (240, -116), (233, -135)]
+    tail = [(215, 14.5), (239, 12), (256, -4), (261.5, -30), (259.5, -60), (253, -90), (243, -116), (233, -138)]
     return np.vstack([lane[(lane[:, 0] < 205) & (lane[:, 1] > -6) & (np.arange(len(lane)) < 40)], tail])
 
 

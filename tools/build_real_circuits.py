@@ -237,6 +237,8 @@ class RealCircuit(Circuit):
         lane_height = self.heights[i] * smoothstep(30, 12, d) + (self.land.raster(self.map["ground"], self.lane) - self.base) * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + 40) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
+        beside = smoothstep(half + 7, half + 3.5, d) * ~inside          # where the lane leaves or joins the road it has the road's height
+        self.lane_height = self.heights[i] * beside + self.lane_height * (1 - beside)
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
         self.near_heights = np.r_[np.tile(self.heights[~self.deck], 5), self.lane_height]
@@ -1110,6 +1112,9 @@ class RealCircuit(Circuit):
         line = LineString(self.lane)
         at = np.arange(line.length - m0, line.length - m1, 4.0)
         p = np.array([line.interpolate(a).coords[0] for a in at])
+        clear = shapely.distance(self.road, shapely.points(p)) > half + 2.6          # nothing of it may stand on the kerb
+        at, p = at[clear], p[clear]
+        print("  cover over the pit exit", len(p), "of", len(clear))
         y = self.lane_height[cKDTree(self.lane).query(p)[1]]
         go = np.gradient(p, axis=0)
         go /= np.linalg.norm(go, axis=1, keepdims=True)
@@ -1295,8 +1300,17 @@ class RealCircuit(Circuit):
                            "DARK_STEEL": [sc.block([-0.38, 1.22, -0.14], [0.38, 3.78, -0.02], bottom=True), sc.block([-0.05, -0.3, -0.12], [0.05, 1.25, -0.04])]}, *p, look)
         for m, side, *more in self.spec.get("screens", []):
             wide, away = (*more, 11.0, 7.0)[:2] if len(more) < 2 else more[:2]
-            p, d = self.edge_of_track(m, side)
-            p = p + self.right[self.at(m)] * side * away
+            for shift in (0, -12, 12, -24, 24, -36, 36, -50, 50):          # clear of the road, also where another part of the lap runs behind the bend
+                p, d = self.edge_of_track(m + shift, side)
+                p = None if p is None else p + self.right[self.at(m + shift)] * side * away
+                if p is not None and self.road.distance(Point(p)) > wide / 2 + 4:
+                    break
+            else:
+                print(f"  no room for the screen at {m}")
+                continue
+            if shift:
+                print(f"  screen at {m} moved by {shift}")
+            m += shift
             if taken.distance(Point(p)) < wide / 2:
                 print(f"  screen at {m} stands in a building")
             back = more[2] if len(more) > 2 else 60
@@ -1519,6 +1533,10 @@ class RealCircuit(Circuit):
                     reach = (4.4,) if kind == "scrim" else (11.0, 18.0, 26.0)
                     for x in list(stops) + [None]:
                         p = [None if x is None else self.behind(x, side, b, 1.0 if kind == "scrim" else 2.5) for b in reach]
+                        if line and p[0] is not None:          # past a corner the next post can stand on the other side of the road
+                            step = LineString([line[-1][0], p[0]])
+                            if step.length > 18 or step.distance(self.road) < (3 if kind == "scrim" else 6):
+                                p = [None]
                         if all(q is not None for q in p):
                             line.append((p[0], self.right[self.at(x)] * side))
                             continue
