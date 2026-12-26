@@ -641,15 +641,19 @@ class RealCircuit(Circuit):
             near = np.flatnonzero(corner[faces].any(1) & ~shapely.contains(self.road, middle))
             below = np.zeros(len(faces), bool)
             below[near] = shapely.area(shapely.intersection(shapely.polygons(flat[faces[near]]), self.bridge)) > 0.3
-            left &= ~below
-            self.ground_part(flat, low, normal, faces[below], "GRASS_A", "grass_land", 0.42)
+            corners = np.c_[flat[:, 0], low, flat[:, 1]][faces]
+            tilt = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            steep = np.abs(tilt[:, 1]) < 0.96 * np.linalg.norm(tilt, axis=1)
+            paved = left & shapely.contains(self.bridge.buffer(1.5), middle) & steep & ~shapely.contains(self.road.buffer(1), middle) | below
+            left &= ~paved
+            self.ground_part(flat, low, normal, faces[paved], "PIT_CONCRETE", "grass_land", 0.125)
         for name, material, tag, scale in layers:
             inside = left & (shapely.contains(shapes[name], middle) if not shapes[name].is_empty else False)
             left &= ~inside
             self.ground_part(flat, height, normal, faces[inside], material, tag, scale)
         reach = 26
-        self.ground_part(flat, height, normal, faces[left & (distance < reach)], "GRASS_A", "grass_land", 0.42)
-        self.ground_part(flat, height, normal, faces[left & (distance >= reach)], "GRASS_B", "grass_land", 0.21)
+        self.ground_part(flat, height, normal, faces[left & (distance < reach)], "GRASS_A", "grass_land", 0.21)
+        self.ground_part(flat, height, normal, faces[left & (distance >= reach)], "GRASS_B", "grass_land", 0.105)
         for shape, level in self.ponds:
             self.flat_shape(shape, level - 0.35, "SEA", 0.03)
         self.build_canopy(flat, height, faces)
@@ -876,11 +880,22 @@ class RealCircuit(Circuit):
             aim = None
         if not aim:
             return image
+        meadow = name in ("GRASS_A", "GRASS_B")
+        if meadow:                   # a larger piece of ground, with room for dry and lush patches in it
+            small = image.resize((512, 512), Image.LANCZOS)
+            image = Image.new(image.mode, (1024, 1024))
+            for k in range(4):
+                image.paste(small, (k % 2 * 512, k // 2 * 512))
         pixels = np.asarray(image, float).copy()
         solid = pixels[..., 3] > 127 if pixels.shape[2] == 4 else np.ones(pixels.shape[:2], bool)
         mean = pixels[solid][:, :3].mean(0)
         contrast = 0.75 if name == "TREES_LEAF" else 0.95 if name.startswith("TREES") else 0.6
         pixels[..., :3] = np.array(aim) * (1 + contrast * (pixels[..., :3] / mean - 1))
+        if meadow:
+            patch = sc.grain(pixels.shape[:2], 41 if name == "GRASS_A" else 42, 5, 24, 90)
+            patch = np.clip(patch / patch.std() * 0.5, -1, 1)[..., None]
+            dry = self.spec.get("dry", 0.6)
+            pixels[..., :3] *= np.where(patch > 0, 1 + patch * dry * np.array([0.52, 0.2, 0.3]), 1 + patch * np.array([0.24, 0.12, 0.2]))
         return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)), image.mode)
 
     def field_picture(self, colour):
@@ -1527,7 +1542,7 @@ class RealCircuit(Circuit):
                                     q = at + out * d
                                     rows.append(np.c_[q[:, 0], self.land.height(q) - 0.25 + h * ease, q[:, 1]])
                                 rows = np.stack(rows, 1)
-                                part = upright(sheet(rows, rows[..., [0, 2]] * 0.42))
+                                part = upright(sheet(rows, rows[..., [0, 2]] * 0.21))
                                 self.add("GRASS_A" , part)
                                 for a, *_ in line:
                                     self.spots.append((a + out[0] * 8, 9))
