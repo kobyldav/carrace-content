@@ -62,6 +62,21 @@
       "preview_id": "e50d9b4b9790f5bb"
     },
     {
+      "key": "car-meridian-s65-gt3",
+      "kind": "cars",
+      "title": "Meridian S65 GT3",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1897803,
+      "sha256": "0f467c7d7fb1a5a6f7949a4ce374b3701c93527740b3a2896f8655449e432db0",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-s65-gt3-0f467c7d7fb1.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-s65-gt3.jpg",
+      "preview_id": "f7a5ad9167f270ba"
+    },
+    {
       "key": "car-meridian-v10",
       "kind": "cars",
       "title": "Meridian V10",
@@ -77,6 +92,21 @@
       "preview_id": "805242f6463cdc74"
     },
     {
+      "key": "car-norden-rs",
+      "kind": "cars",
+      "title": "Norden RS",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a rear-engined road-legal track car with a naturally aspirated flat six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 2063493,
+      "sha256": "a3005e15f3e8801effe9a821e62608ca720e50e7c92e1b6f52a4b6f811562db6",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-a3005e15f3e8.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-rs.jpg",
+      "preview_id": "54e66d5d996592e7"
+    },
+    {
       "key": "car-norden-turbo",
       "kind": "cars",
       "title": "Norden Turbo 75",
@@ -90,6 +120,21 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-turbo-7464656c1fbc.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-turbo.jpg",
       "preview_id": "c7169f20aa7224d9"
+    },
+    {
+      "key": "car-rosetti-r48-gt3",
+      "kind": "cars",
+      "title": "Rosetti R48 GT3",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo flat-plane V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1863132,
+      "sha256": "6f40c70768b16b0c790afde62cfa3095c16e498e5e452881f0615e157bb650bd",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r48-gt3-6f40c70768b1.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-rosetti-r48-gt3.jpg",
+      "preview_id": "1168ea940b931ff3"
     },
     {
       "key": "car-selva",
@@ -120,6 +165,21 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-2d161275e387.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg",
       "preview_id": "b189654b004408b6"
+    },
+    {
+      "key": "car-vantero-v10-gt3",
+      "kind": "cars",
+      "title": "Vantero V10 GT3",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a naturally aspirated V10. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1811942,
+      "sha256": "7578f305166791b4ea3501fcdee8e2f8a6d86dfc3e2c40e4dc8e4aa74f3a03a4",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-v10-gt3-7578f3051667.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-vantero-v10-gt3.jpg",
+      "preview_id": "cb9038f18d0831d7"
     },
     {
       "key": "track-aldermoor",
