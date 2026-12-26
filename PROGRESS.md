@@ -28,6 +28,25 @@ Publish after approval: `python3 tools/publish.py items/<key>.json <package>` fo
 - Printed wall patterns per circuit, boards on Tsubaki's bridge, cherry trees in blossom at Tsubaki.
 - Items, licences and preview pictures for all six.
 
+## Second version, 26 December (on `circuits-2025`, not published yet)
+Road, kerbs, racing line and pit lane are point for point those of the published packages, so lap times and the career stay valid.
+- `tools/detail.py`: the branches of each circuit that the grand prix lap leaves out (43 pieces, 12.2 km: short cuts, longer layouts, kart track at Jinlin, drag strip at Rimal Sands) with lines, kerbs and guardrails.
+- Numbers of the turns, marshal posts and pit boards, names painted on the ground, orange humps in slow bends, photographers, spectators on hills, trees and lamps along the streets, small woods at Jinlin.
+- Six more stands; stands that would reach the road are left out.
+- Fixed: broken lines in the pit lanes, wavy guardrail at Tsubaki, boughs like spikes in the trees, the circuit's name twice above each other on fences, coloured fields in the deserts.
+- `tools/test_race.gd` runs races without a screen: 480 s with forced stops on all six, 48 stops in, 47 out, one car still inside at the end; nobody stood outside the pits. Versions 31004 and 31005 race on all six and have their pits.
+
+Load at 13 cockpit points, fewest shadows, published -> second version (not comparable with the table below, which has more shadows):
+
+| Key | Draw calls mean | peak | Primitives peak | Package |
+| --- | --- | --- | --- | --- |
+| track-steinfeld | 518 -> 546 | 702 -> 746 | 317k -> 338k | 15.0 MB |
+| track-valbrume | 546 -> 562 | 834 -> 845 | 554k -> 553k | 20.9 MB |
+| track-rimal | 513 -> 536 | 746 -> 777 | 374k -> 411k | 15.0 MB |
+| track-tsubaki | 577 -> 593 | 855 -> 881 | 505k -> 528k | 20.4 MB |
+| track-lagoon | 513 -> 543 | 757 -> 814 | 336k -> 385k | 13.9 MB |
+| track-jinlin | 559 -> 586 | 866 -> 872 | 494k -> 562k | 19.7 MB |
+
 ## Quality against Singapore
 - Level or better: run-off, kerbs, boards, stands, trees, landmarks, distant scenery.
 - Below: signs and small print at the roadside are repeated more often; no photographed textures.

@@ -128,6 +128,16 @@ def hall_wall(colour, band, seed=5):
         for i in range(8):
             pen.rectangle([i * 128 + 10, 48, i * 128 + 116, 84], fill=(48, 62, 74))
             pen.line([i * 128 + 63, 48, i * 128 + 63, 84], fill=colour, width=4)
+        for x in (300, 520, 960):          # downpipes, a vent, lamps over the doors
+            pen.rectangle([x, 26, x + 6, 226], fill=tuple(int(c * 0.62) for c in colour))
+        for x in (330, 420):
+            pen.rectangle([x, 150, x + 66, 196], fill=tuple(int(c * 0.55) for c in colour))
+            for y in range(154, 196, 7):
+                pen.line([x + 3, y, x + 63, y], fill=tuple(int(c * 0.8) for c in colour), width=3)
+        pen.rectangle([0, 100, 1023, 106], fill=tuple(int(c * 0.8) for c in band))
+        pen.rectangle([870, 160, 940, 222], fill=(58, 60, 64))
+        for x in (170, 640, 818):
+            pen.rectangle([x - 8, 114, x + 8, 121], fill=(236, 232, 214))
         for x, w, c in ((90, 170, (92, 98, 106)), (560, 170, band), (800, 44, (70, 76, 84))):
             pen.rectangle([x, 128, x + w, 250], fill=c)
             for y in range(134, 250, 12):
@@ -680,7 +690,8 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         out_ = np.array([np.sqrt(max(0, 1 - y * y)) * np.cos(a), y, np.sqrt(max(0, 1 - y * y)) * np.sin(a)])
         centre = middle + (out_ * rng.uniform(0.6, 0.82) + lobes[k % 4] * (cards > 8)) * half
         centre[1] = min(centre[1], middle[1] + half[1] * 0.58)          # no bough floats above the crown
-        face = out_ * [1, 0.35, 1] + rng.normal(0, 0.22, 3)          # upright: a bough seen on edge is a streak in the sky
+        face = out_ * [1, 0, 1] + rng.normal(0, 0.22, 3) * [1, 0, 1]
+        face = face / max(np.linalg.norm(face), 0.05) + [0, np.clip(out_[1] * 0.25 + rng.normal(0, 0.1), -0.3, 0.3), 0]          # upright: a bough seen on edge is a streak in the sky
         face /= np.linalg.norm(face)
         across = np.cross([0, 1, 0], face)
         across = across / np.linalg.norm(across) if np.linalg.norm(across) > 0.05 else np.array([1.0, 0, 0])

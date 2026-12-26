@@ -732,9 +732,13 @@ def scrim(title, colours=((22, 58, 110), (232, 232, 228), (196, 40, 44)), seed=4
     """Printed cloth on the outer fence: the name of the circuit on bands of its colours. The tile is 16 m by 2.2 m."""
     image = Image.new("RGB", (1024, 144), colours[0])
     pen = ImageDraw.Draw(image)
-    for k in range(3):
+    for k in range(3 if title else 0):
         x = 700 + k * 90
         pen.polygon([(x, 144), (x + 60, 144), (x + 120, 0), (x + 60, 0)], fill=tuple(colours[1 + k % 2]))
+    if not title:          # behind boards that carry the name: long bands only
+        pen.polygon([(560, 144), (900, 144), (1010, 0), (670, 0)], fill=tuple(int(c * 0.82) for c in colours[0]))
+        for x, w, c in ((300, 26, 1), (350, 60, 2)):
+            pen.polygon([(x, 144), (x + w, 144), (x + w + 110, 0), (x + 110, 0)], fill=tuple(colours[c]))
     pen.text((340, 74), title.upper(), fill=tuple(colours[1]), font=ImageFont.load_default(74 if len(title) < 11 else 60), anchor="mm")
     fold = 1 + 0.07 * np.sin(np.arange(1024) / 1024 * 2 * np.pi * 8) + 0.03 * np.sin(np.arange(1024) / 1024 * 2 * np.pi * 37)
     image = Image.fromarray(np.uint8(np.clip(np.asarray(image, float) * fold[None, :, None], 0, 255)))
