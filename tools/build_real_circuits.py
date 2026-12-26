@@ -73,7 +73,7 @@ class RealLand:
         away = smoothstep(c.spec.get("bank", (13, 60))[0], c.spec.get("bank", (13, 60))[1], distance[:, 0])
         out = road * (1 - away) + self.natural(p) * away
         if dunes := c.spec.get("dunes"):
-            out = out + self.dunes(p) * dunes * smoothstep(34, 130, distance[:, 0]) * smoothstep(self.radius, self.radius - 180, np.hypot(*(p - self.centre).T))
+            out = out + self.dunes(p) * dunes * smoothstep(28, 105, distance[:, 0]) * smoothstep(self.radius, self.radius - 180, np.hypot(*(p - self.centre).T))
         flat = smoothstep(35, 0, shapely.distance(c.level_zone, shapely.points(p)))
         out = out * (1 - flat) + (c.level + p[:, 0] * c.grade) * flat
         for pond, level in c.ponds:
@@ -1497,7 +1497,7 @@ class RealCircuit(Circuit):
                 if kind == "PALM" or kind.startswith("TREE_"):
                     gap = {"PALM": 11, "TREE_BUSH": 4}.get(kind, 8)
                     for x in np.arange(stops[0], stops[-1], gap):
-                        for back in ((12.5,) if kind in ("PALM", "TREE_BUSH") else self.spec.get("rows_back", (12.5, 19.0))):
+                        for back in (self.spec.get("palms_back", (12.5,)) if kind == "PALM" else (12.5,) if kind == "TREE_BUSH" else self.spec.get("rows_back", (12.5, 19.0))):
                             p = self.behind(x + self.rng.uniform(-2, 2), side, back + self.rng.uniform(-1.2, 1.2), 2.2)
                             tried = np.array(tried) + (1, p is not None)
                             if p is None or (not self.woods.is_empty and self.woods.contains(Point(p))):
@@ -1535,7 +1535,8 @@ class RealCircuit(Circuit):
                                     self.add("SCRIM", part)
                             else:
                                 ease = np.minimum(1, np.minimum(np.arange(len(at)), np.arange(len(at))[::-1]) / 2.5)
-                                high = self.rng.uniform(2.6, 4.2)
+                                high = self.rng.uniform(*self.spec.get("mounds", (2.6, 4.2)))
+                                ease = ease * (1 + 0.16 * np.sin(np.arange(len(at)) * 1.9) + 0.1 * np.sin(np.arange(len(at)) * 0.8 + high))
                                 ds, hs = np.linspace(0, 16, 7), high * np.sin(np.linspace(0, np.pi, 7)) ** 1.3
                                 rows = []
                                 for d, h in zip(ds, hs):
