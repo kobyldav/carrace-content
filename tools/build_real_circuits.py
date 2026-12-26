@@ -1558,7 +1558,7 @@ class RealCircuit(Circuit):
                         spots.append((self.near_tree.query(p)[0], *p, np.arctan2(v[0], v[1])))
         spots.sort()
         for away, x, z, yaw in spots[: self.spec.get("cars", 220)]:
-            cars = self.small_cars(away > 85)
+            cars = self.small_cars(away > 55)
             self.drop(cars[self.rng.integers(len(cars))], x, z, yaw + (np.pi if self.rng.random() < 0.5 else 0))
         print(f"  {min(len(spots), self.spec.get('cars', 220))} parked cars")
 
@@ -1902,10 +1902,10 @@ class RealCircuit(Circuit):
             spots, kinds = np.vstack([spots, rows]), np.r_[kinds, [wood.get("row_kind", "PALM")] * len(rows)]
         for p, kind, y in zip(spots, kinds, self.surface(spots) - 0.15):
             if kind == "PALM":
-                group = palms if self.near_tree.query(p)[0] < 85 else far_palms
+                group = palms if self.near_tree.query(p)[0] < 58 else far_palms
                 self.drop(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), y)
                 continue
-            self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 75)), *p, self.rng.uniform(0, 6.28), y)
+            self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 56)), *p, self.rng.uniform(0, 6.28), y)
         print(f"  {len(spots)} trees")
         self.build_rocks(off)
 
