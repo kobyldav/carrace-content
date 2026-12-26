@@ -62,6 +62,15 @@ def flag(country, wide, high):
         draw.polygon(star(5 * unit, 5 * unit, 3 * unit), fill="#ffff00")
         for x, y in ((10, 2), (12, 4), (12, 7), (10, 9)):
             draw.polygon(star(x * unit, y * unit, unit, np.arctan2(5 - y, 5 - x) + np.pi / 2), fill="#ffff00")
+    elif country == "Singapore":
+        draw.rectangle((0, 0, wide, high / 2), fill="#ee2536")
+        unit = high / 2
+        for shift, colour in ((0, "#ffffff"), (0.17, "#ee2536")):
+            x, r = unit * (0.62 + shift), unit * (0.37 if shift == 0 else 0.36)
+            draw.ellipse((x - r, unit / 2 - r, x + r, unit / 2 + r), fill=colour)
+        for turn in range(5):
+            angle = turn * 2 * np.pi / 5 - np.pi / 2
+            draw.polygon(star(unit * (0.98 + 0.2 * np.cos(angle)), unit * (0.52 + 0.2 * np.sin(angle)), unit * 0.095), fill="#ffffff")
     return image
 
 
@@ -76,15 +85,14 @@ def outline(key):
     return points[:, [0, 2]]
 
 
-def label(key, country, title):
-    picture = Image.open(ROOT / "previews" / "plain" / (key + ".jpg")).convert("RGB")
+def label(picture, line, country, title):
+    """The finished picture; line runs from the start in driving direction."""
     wide, high = 1280 * SCALE, 720 * SCALE
     picture = picture.resize((wide, high), Image.LANCZOS)
     shade = np.clip(1.25 - np.arange(wide) / (wide * 0.5), 0, 1) * 215
     picture.paste((8, 12, 20), (0, 0), Image.fromarray(np.tile(shade.astype(np.uint8), (high, 1))))
     draw = ImageDraw.Draw(picture)
 
-    line = outline(key)
     low, size = line.min(0), np.ptp(line, axis=0)
     box = np.array([64, 128, 484, 424]) * SCALE
     factor = min((box[2] - box[0]) / size[0], (box[3] - box[1]) / size[1])
@@ -107,10 +115,12 @@ def label(key, country, title):
     left = x + sign.width + 24 * SCALE
     draw.text((left, y + 40 * SCALE), country, font=bold, fill="white", anchor="lm", stroke_width=2 * SCALE, stroke_fill="#0a0f18")
     draw.text((left, y + 86 * SCALE), title, font=small, fill="#d5dbe5", anchor="lm", stroke_width=SCALE, stroke_fill="#0a0f18")
-    picture.resize(SIZE, Image.LANCZOS).save(ROOT / "previews" / (key + ".jpg"), quality=88)
+    return picture.resize(SIZE, Image.LANCZOS)
 
 
 if __name__ == "__main__":
     for key, country in COUNTRIES.items():
         item = json.loads((ROOT / "items" / (key + ".json")).read_text("utf-8"))
-        label(key, country, item["title"].split(",")[0])
+        plain = Image.open(ROOT / "previews" / "plain" / (key + ".jpg")).convert("RGB")
+        picture = label(plain, outline(key), country, item["title"].split(",")[0])
+        picture.save(ROOT / "previews" / (key + ".jpg"), quality=88)
