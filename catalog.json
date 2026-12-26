@@ -13,7 +13,8 @@
       "bytes": 3819511,
       "sha256": "64c75b26ff676a228f62dc15e4b66583433b65db63fa01876c102cfae3105335",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-classic-racer-64c75b26ff67.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-classic-racer.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-classic-racer.jpg",
+      "preview_id": "1774904d91e6121c"
     },
     {
       "key": "car-formula-26",
@@ -27,7 +28,8 @@
       "bytes": 1736556,
       "sha256": "b80f0fc144c52bba974962028cd0789708a02bc9319126fad7d3e33a5864dac3",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-formula-26-b80f0fc144c5.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-formula-26.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-formula-26.jpg",
+      "preview_id": "31ec8e098acf831c"
     },
     {
       "key": "car-gt3-race-car-01",
@@ -41,7 +43,8 @@
       "bytes": 7462988,
       "sha256": "16d5c5b33c3220438190b2271f70cf2ea412f7d35053611479432adb292930d0",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-gt3-race-car-01-16d5c5b33c32.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gt3-race-car-01.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gt3-race-car-01.jpg",
+      "preview_id": "bca52a02f2539d43"
     },
     {
       "key": "car-kestra-c4",
@@ -55,7 +58,8 @@
       "bytes": 1417045,
       "sha256": "a36a6b51f3d2179bf2599a1dfdeee81612d0b679a4ffb549745a985b90abd0ad",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c4-a36a6b51f3d2.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c4.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c4.jpg",
+      "preview_id": "e50d9b4b9790f5bb"
     },
     {
       "key": "car-meridian-v10",
@@ -69,7 +73,8 @@
       "bytes": 2636872,
       "sha256": "dbd975da8704a1073b6d686f07c85b31514500db9b65392f33e2d34ca1979a83",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-v10-dbd975da8704.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-v10.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-v10.jpg",
+      "preview_id": "805242f6463cdc74"
     },
     {
       "key": "car-norden-turbo",
@@ -83,7 +88,8 @@
       "bytes": 1711532,
       "sha256": "7464656c1fbc1208b6d807a413ccbbdbf5c8e2525babdbd085c035ff8905221e",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-turbo-7464656c1fbc.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-turbo.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-turbo.jpg",
+      "preview_id": "c7169f20aa7224d9"
     },
     {
       "key": "car-selva",
@@ -97,7 +103,8 @@
       "bytes": 1768806,
       "sha256": "3878581ead32571f15cfc3f3a45761ba132fe0e3282aaaa7b5353164b5bd2774",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-selva-3878581ead32.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-selva.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-selva.jpg",
+      "preview_id": "3e5e73f5e0f039b8"
     },
     {
       "key": "car-stratton-s7",
@@ -111,7 +118,8 @@
       "bytes": 2114763,
       "sha256": "2d161275e387975654ff7aa33188840c15424adb99fb04535c909a0c8f5ed14f",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-stratton-s7-2d161275e387.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-stratton-s7.jpg",
+      "preview_id": "b189654b004408b6"
     },
     {
       "key": "track-jinlin",
@@ -125,7 +133,8 @@
       "bytes": 17182149,
       "sha256": "8c5d9b62a46b8c94f4d60cfc275c71c0b2f0ec11912f2722ad65c1fc114ef80a",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-jinlin-8c5d9b62a46b.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-jinlin.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-jinlin.jpg",
+      "preview_id": "2dab5c7b457f99be"
     },
     {
       "key": "track-lagoon",
@@ -139,7 +148,8 @@
       "bytes": 12725212,
       "sha256": "1420d4f882acf848b26e48046a706e0b352890f186302468d6b226b50907509d",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-1420d4f882ac.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoon.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoon.jpg",
+      "preview_id": "7252b49a59a6b5e0"
     },
     {
       "key": "track-rimal",
@@ -153,7 +163,8 @@
       "bytes": 14111671,
       "sha256": "1dba5dc3855eff5ca39077dde03645d4fd77cc2aee91028ee6782025de608e64",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rimal-1dba5dc3855e.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rimal.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rimal.jpg",
+      "preview_id": "0f05b41134920687"
     },
     {
       "key": "track-steinfeld",
@@ -167,7 +178,8 @@
       "bytes": 13883744,
       "sha256": "2db9e70535f0b4bd9b941ffbaa16480ea40af4b6db1831bd7c3175739cf0fd83",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-2db9e70535f0.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg",
+      "preview_id": "572f273d461bc68e"
     },
     {
       "key": "track-tsubaki",
@@ -181,7 +193,8 @@
       "bytes": 19433347,
       "sha256": "981a640c17a153dfc9fbf19e479351927c1a78e1f86dcd8377ac0eccb751c9f9",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-tsubaki-981a640c17a1.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-tsubaki.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-tsubaki.jpg",
+      "preview_id": "d6e70aab940e81f5"
     },
     {
       "key": "track-valbrume",
@@ -195,7 +208,8 @@
       "bytes": 20388273,
       "sha256": "e587a1c60cf97bd66d8c2aaa1201d60b69dba495980876cc5383da0bb5503f0a",
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-valbrume-e587a1c60cf9.zip",
-      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-valbrume.jpg"
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-valbrume.jpg",
+      "preview_id": "799755b9ecbe3584"
     }
   ]
 }
