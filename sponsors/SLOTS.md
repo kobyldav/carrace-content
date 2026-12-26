@@ -43,6 +43,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-albrecht-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
 | 30 | `car-albrecht-gt3/mirror` | 4:1 | door mirrors, both sides |  |
 
+## Falke G8 Sport (`car-falke-g8-sport`)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-falke-g8-sport/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-falke-g8-sport/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-falke-g8-sport/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-falke-g8-sport/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-falke-g8-sport/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 6 | `car-falke-g8-sport/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 7 | `car-falke-g8-sport/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-falke-g8-sport/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-falke-g8-sport/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-falke-g8-sport/door-low` | 8:1 | door, lower edge, both sides |  |
+| 11 | `car-falke-g8-sport/skirt` | 8:1 | side skirt, both sides |  |
+| 12 | `car-falke-g8-sport/roof` | 4:1 | roof |  |
+| 13 | `car-falke-g8-sport/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-falke-g8-sport/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-falke-g8-sport/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 16 | `car-falke-g8-sport/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 17 | `car-falke-g8-sport/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 18 | `car-falke-g8-sport/rear-window` | 8:1 | top edge of the rear window |  |
+| 19 | `car-falke-g8-sport/tail` | 8:1 | tail, upper field |  |
+| 20 | `car-falke-g8-sport/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 21 | `car-falke-g8-sport/tail-side` | 4:1 | tail, outside, both sides |  |
+| 22 | `car-falke-g8-sport/mirror` | 4:1 | door mirrors, both sides |  |
+| 23 | `car-falke-g8-sport/nose` | 4:1 | front bumper beside the badge, both sides |  |
+| 24 | `car-falke-g8-sport/wing-back` | 4:1 | front wing behind the wheel, both sides |  |
+| 25 | `car-falke-g8-sport/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 26 | `car-falke-g8-sport/window` | 4:1 | rear side window, both sides |  |
+| 27 | `car-falke-g8-sport/window-rear-door` | 4:1 | rear door window, both sides |  |
+| 28 | `car-falke-g8-sport/door-rear` | 4:1 | rear door, lower field, both sides |  |
+| 29 | `car-falke-g8-sport/spoiler` | 8:1 | roof spoiler, upper side |  |
+| 30 | `car-falke-g8-sport/tailgate` | 4:1 | tailgate below the window, both sides |  |
+
 ## Harlan S500 (`car-harlan-s500`)
 
 | No. | Logo | Shape | Place | Sold to |
@@ -112,6 +147,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-kaido-gx-r/wing-back` | 8:1 | front wing behind the vent, both sides |  |
 | 29 | `car-kaido-gx-r/door-rear` | 4:1 | door, second row, both sides |  |
 | 30 | `car-kaido-gx-r/haunch-low` | 4:1 | rear bumper side, both sides |  |
+
+## Kestra C3 CS (`car-kestra-c3-cs`)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kestra-c3-cs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kestra-c3-cs/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kestra-c3-cs/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kestra-c3-cs/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-kestra-c3-cs/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-kestra-c3-cs/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-kestra-c3-cs/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-kestra-c3-cs/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-kestra-c3-cs/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-kestra-c3-cs/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-kestra-c3-cs/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-kestra-c3-cs/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-kestra-c3-cs/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-kestra-c3-cs/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-kestra-c3-cs/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-kestra-c3-cs/roof` | 4:1 | roof |  |
+| 17 | `car-kestra-c3-cs/roof-edge` | 8:1 | above the side window, both sides |  |
+| 18 | `car-kestra-c3-cs/flank` | 1:1 | before the rear wheel, both sides |  |
+| 19 | `car-kestra-c3-cs/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 20 | `car-kestra-c3-cs/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-kestra-c3-cs/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-kestra-c3-cs/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-kestra-c3-cs/deck` | 8:1 | rear deck |  |
+| 24 | `car-kestra-c3-cs/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 25 | `car-kestra-c3-cs/tail-side` | 4:1 | tail, outside, both sides |  |
+| 26 | `car-kestra-c3-cs/mirror` | 4:1 | door mirrors, both sides |  |
+| 27 | `car-kestra-c3-cs/tail` | 4:1 | number plate field |  |
+| 28 | `car-kestra-c3-cs/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 29 | `car-kestra-c3-cs/door-rear` | 4:1 | door, second row, both sides |  |
 
 ## Meridian S65 GT3 (`car-meridian-s65-gt3`)
 
@@ -217,6 +286,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-rosetti-r48-gt3/mirror` | 4:1 | door mirrors, both sides |  |
 | 29 | `car-rosetti-r48-gt3/light-pod` | 8:1 | front lip below the openings |  |
 | 30 | `car-rosetti-r48-gt3/bumper-rear` | 4:1 | rear bumper beside the exhaust, both sides |  |
+
+## Tensho Sora 3.0 (`car-tensho-sora`)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-tensho-sora/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-tensho-sora/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-tensho-sora/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-tensho-sora/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-tensho-sora/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-tensho-sora/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-tensho-sora/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-tensho-sora/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-tensho-sora/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-tensho-sora/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-tensho-sora/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-tensho-sora/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-tensho-sora/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-tensho-sora/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-tensho-sora/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-tensho-sora/roof-edge` | 8:1 | above the side window, both sides |  |
+| 17 | `car-tensho-sora/flank` | 1:1 | before the rear wheel, both sides |  |
+| 18 | `car-tensho-sora/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 19 | `car-tensho-sora/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 20 | `car-tensho-sora/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 21 | `car-tensho-sora/rear-window` | 8:1 | top edge of the rear window |  |
+| 22 | `car-tensho-sora/deck` | 8:1 | rear deck |  |
+| 23 | `car-tensho-sora/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 24 | `car-tensho-sora/tail-side` | 4:1 | tail, outside, both sides |  |
+| 25 | `car-tensho-sora/mirror` | 4:1 | door mirrors, both sides |  |
+| 26 | `car-tensho-sora/roof` | 4:1 | roof, on each bubble |  |
+| 27 | `car-tensho-sora/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 28 | `car-tensho-sora/door-rear` | 4:1 | door, second row, both sides |  |
+| 29 | `car-tensho-sora/lip` | 8:1 | front bumper, below the outer openings, both sides |  |
 
 ## Vantero V10 GT3 (`car-vantero-v10-gt3`)
 
