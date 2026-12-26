@@ -379,6 +379,11 @@ class RealCircuit(Circuit):
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
         self.lane_height = beside_road * beside + self.lane_height * (1 - beside)
+        if spec.get("even_entry"):          # the way in falls and climbs with neither the lap nor the land beside it
+            t = np.r_[0, np.cumsum(np.hypot(*np.diff(self.lane, axis=0).T))]
+            i, j = np.argmax(d > half + 1.0), np.argmax(inside)
+            self.lane_height[i:j] = np.interp(t[i:j], t[[i, j]], self.lane_height[[i, j]])
+            self.lane_height[: j + 8] = np.where(d[: j + 8] < half + 0.5, self.lane_height[: j + 8], gaussian_filter1d(self.lane_height, 3, mode="nearest")[: j + 8])
         # Never steeper than a road: on the outside of a bend the nearest piece of the lap can drop within a few metres.
         apart, joined = np.maximum(np.hypot(*np.diff(self.lane, axis=0).T), 0.5), d < half + 0.5
         slope = lambda: np.abs(np.diff(self.lane_height) / apart)
