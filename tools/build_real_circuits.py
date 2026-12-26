@@ -75,6 +75,7 @@ class RealLand:
         if dunes := c.spec.get("dunes"):
             out = out + self.dunes(p) * dunes * smoothstep(28, 105, distance[:, 0]) * smoothstep(self.radius, self.radius - 180, np.hypot(*(p - self.centre).T))
         flat = smoothstep(35, 0, shapely.distance(c.level_zone, shapely.points(p)))
+        flat = np.where(flat < 1, flat * smoothstep(3, 16, distance[:, 0]), flat)          # beside a road that passes close by, the road decides
         out = out * (1 - flat) + (c.level + p[:, 0] * c.grade) * flat
         for pond, level in c.ponds:
             wet = shapely.distance(pond, shapely.points(p))
@@ -237,7 +238,7 @@ class RealCircuit(Circuit):
         lane_height = self.heights[i] * smoothstep(30, 12, d) + (self.land.raster(self.map["ground"], self.lane) - self.base) * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + 40) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
-        beside = smoothstep(half + 7, half + 3.5, d) * ~inside          # where the lane leaves or joins the road it has the road's height
+        beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
         self.lane_height = self.heights[i] * beside + self.lane_height * (1 - beside)
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
@@ -1347,6 +1348,8 @@ class RealCircuit(Circuit):
             return None
         p = p + self.right[self.at(metre)] * side * back
         spot = Point(p)
+        if self.deck.any() and self.bridge.distance(spot) < clear + 4:
+            return None
         if self.free.distance(spot) < min(back, clear) * 0.8 or self.taken.distance(spot) < clear or self.streets_wide.contains(spot) or any(q.contains(spot) for q, _ in self.ponds) or any(np.hypot(*(p - o)) < clear for o, _ in self.spots):
             return None
         return p
