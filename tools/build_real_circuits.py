@@ -1081,6 +1081,11 @@ class RealCircuit(Circuit):
             step = np.arange(len(far)) * STEP / 4
             self.add("STAND_CONCRETE", sheet(rows(far, [(side * (half + 0.8), -0.6), (side * (half + 0.8), 1.0), (side * (half + 1.15), 1.0), (side * (half + 1.15), -0.6)]), uv(step, (0, 0.4, 0.5, 0.9))))
             self.add_solid("barrier_walls", sheet(rows(far, [(side * (half + 0.8), -0.6), (side * (half + 0.8), 3.0)]), uv(step, (0, 1))))
+            # Printed boards: arrows and the name on the inside, the name on the beam above the lower road.
+            for run, out, low, high, row, look in ((far, half + 0.78, 0.14, 0.94, 2, -1), (index, half + 1.22, -1.22, -0.1, 0, 1)):
+                facing = self.right[run[0]] * side * look
+                way = np.sign(self.ahead[run[0], 0] * facing[1] - self.ahead[run[0], 1] * facing[0])
+                self.add("RAIL_BOARDS", sheet(rows(run, [(side * out, low), (side * out, high)]), uv(way * np.arange(len(run)) * STEP / 8, (row * 0.25 + 0.249, row * 0.25 + 0.001))))
             line = self.offset(far, np.full(len(far), side * (half + 1.0)))
             self.fence(line[:, [0, 2]], line[:, 1], 1.0, 3.6)
         self.add("STAND_CONCRETE", sheet(rows(index, [(-half - 1.2, -1.3), (half + 1.2, -1.3)]), uv(along, (0, 3))))
