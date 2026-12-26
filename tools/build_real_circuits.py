@@ -690,6 +690,29 @@ class RealCircuit(Circuit):
         }
 
     glow = {"LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
+    # Windows that show light after dark: strength, size of a pane in the picture (x, y), share of lit panes.
+    WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.14, 64, 512, 0.5), "SKYLINE": (0.4, 10, 12, 0.35)}
+
+    def light(self, name, image):
+        if name == "GRID_SHELL" and self.spec.get("shell_light"):
+            y, x = np.mgrid[:image.height, :image.width] / image.height
+            a, b = (np.array(c, float) for c in self.spec["shell_light"])
+            mix = (0.5 + 0.5 * np.sin(2 * np.pi * (x + y)))[..., None]
+            return Image.fromarray(np.uint8((a * mix + b * (1 - mix)) * (0.35 + 0.65 * (np.asarray(image.convert("L"), float) / 255 < 0.75))[..., None])), 0.24
+        if name not in self.WINDOWS:
+            return None
+        force, wide, high, share = self.WINDOWS[name]
+        pixels = np.asarray(image.convert("RGB"), float)
+        if name == "SKYLINE":
+            pane = pixels[..., 2] > pixels[..., 0] + 12
+        else:
+            pane = (pixels.max(-1) < 135) & (pixels[..., 2] >= pixels[..., 0])
+        y, x = np.mgrid[:image.height, :image.width]
+        rng = np.random.default_rng(12)
+        rooms = rng.random((image.height // high + 1, image.width // wide + 1))
+        tone = rng.uniform(0.45, 1.0, rooms.shape)[y // high, x // wide] * (rooms[y // high, x // wide] < share)
+        warm = np.where((rooms[y // high, x // wide] * 97 % 1 < 0.7)[..., None], (255, 218, 168), (226, 234, 255))
+        return Image.fromarray(np.uint8(warm * (tone * pane)[..., None])), force
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""

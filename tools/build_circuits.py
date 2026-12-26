@@ -633,6 +633,10 @@ class Circuit:
 
     glow = {}
 
+    def light(self, name, image):
+        """A picture of what shines at night and how much of it, or None."""
+        return None
+
     def finish(self, name, image):
         return image
 
@@ -673,6 +677,9 @@ class Circuit:
                     material["alphaCutoff"] = 0.4
             if name in self.glow:
                 material.update(emissiveTexture=dict(material["pbrMetallicRoughness"]["baseColorTexture"]), emissiveFactor=[self.glow[name]] * 3)
+            lit = self.light(name, image)
+            if lit:
+                material.update(emissiveTexture=writer.texture(lit[0], 80), emissiveFactor=[lit[1]] * 3)
             writer.doc["materials"].append(material)
             for key, piece in cells(merge(parts), min(cell * self.CELL, 6000)):
                 writer.mesh(f"{label}_{key}", piece, len(writer.doc["materials"]) - 1)
