@@ -667,6 +667,7 @@ class RealCircuit(Circuit):
             "PAINTED_RUNOFF": (self.painted(look.get("paint", ((120, 26, 24), (150, 150, 147)))), None, 0.9, 300),
             # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
             "ASPHALT": (vn.asphalt(look.get("asphalt", (95, 93, 90)))(), None, 1.0, 200),
+            "TREES_SPRUCE": (sc.needles()(), "MASK", 1.0, 400),
             "TREES_LEAF": (sc.leaves()(), "MASK", 1.0, 400),
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
@@ -720,7 +721,7 @@ class RealCircuit(Circuit):
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "TREES_SPRUCE": (72, 94, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
         if name in self.spec.get("ground_images", {}):
             aim = None
         if not aim:
@@ -1260,7 +1261,6 @@ class RealCircuit(Circuit):
             return
         kinds, shares = zip(*plan.items())
         count, tried = {}, (0, 0)
-        pines = [one_sided(name) for name in variants("TREE_PINE")[:12]]
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), 1.0) for _ in range(6)]
         for side in (-1, 1):
             m = 0.0
@@ -1284,10 +1284,7 @@ class RealCircuit(Circuit):
                                 self.drop(palms[self.rng.integers(6)], *p, self.rng.uniform(0, 6.28))
                             else:
                                 y = self.land.height([p])[0] - 0.15
-                                if kind == "TREE_PINE":
-                                    self.put(pines[self.rng.integers(len(pines))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.8, 1.15) * self.spec["trees"].get("size", 1.0), "TREES_CONIFER")
-                                else:
-                                    self.drop(self.broadleaf(kind, True), *p, self.rng.uniform(0, 6.28), y)
+                                self.drop(self.broadleaf(kind, True), *p, self.rng.uniform(0, 6.28), y)
                             self.spots.append((p, 3))
                 elif kind == "cabins":
                     for k, x in enumerate(np.arange(stops[0], min(stops[-1], stops[0] + 70), 7.5)):
@@ -1375,7 +1372,7 @@ class RealCircuit(Circuit):
         print(f"  {len(self.heads)} floodlights")
 
     # kind: lowest, highest, half width against height, boughs, bare share of the trunk
-    BROAD = {"TREE_OAK": (9, 14, 0.42, 20, 0.12), "TREE_ROWAN": (7.5, 12, 0.31, 16, 0.1), "TREE_BUSH": (1.8, 4.2, 0.6, 6, 0.0)}
+    BROAD = {"TREE_PINE": (13, 25, 0.19, 15, 0), "TREE_OAK": (9, 14, 0.42, 20, 0.12), "TREE_ROWAN": (7.5, 12, 0.31, 16, 0.1), "TREE_BUSH": (1.8, 4.2, 0.6, 6, 0.0)}
 
     def broadleaf(self, kind, near):
         """One of a few grown trees; the far ones are three pictures of a crown."""
@@ -1383,6 +1380,9 @@ class RealCircuit(Circuit):
         if (kind, near) not in self.grown:
             low, high, wide, cards, bare = self.BROAD[kind]
             size = self.spec["trees"].get("size", 1.0)
+            if kind == "TREE_PINE":
+                self.grown[kind, near] = [sc.spruce(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.85, 1.2), cards if near else 0) for _ in range(14)]
+                return self.grown[kind, near][0]
             self.grown[kind, near] = [sc.broadleaf(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.9, 1.15), cards if near else 0, bare, kind != "TREE_BUSH") for _ in range(14)]
         return self.grown[kind, near][self.rng.integers(14)]
 
@@ -1392,7 +1392,6 @@ class RealCircuit(Circuit):
         off = unary_union([self.free.buffer(4), self.bridge.buffer(5), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
         if wood.get("clear"):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
-        names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"] if k == "TREE_PINE"}
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
         far_palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), 1.0, 9, 2) for _ in range(8)] if palms else []
         r = self.land.radius - 12
@@ -1430,10 +1429,7 @@ class RealCircuit(Circuit):
                 group = palms if self.near_tree.query(p)[0] < 85 else far_palms
                 self.drop(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), y)
                 continue
-            if kind != "TREE_PINE":
-                self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 75)), *p, self.rng.uniform(0, 6.28), y)
-                continue
-            self.put(names[kind][self.rng.integers(len(names[kind]))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.75, 1.2) * wood.get("size", 1.0), "TREES_CONIFER")
+            self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 75)), *p, self.rng.uniform(0, 6.28), y)
         print(f"  {len(spots)} trees")
         self.build_rocks(off)
 

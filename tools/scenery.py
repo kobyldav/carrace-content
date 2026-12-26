@@ -803,3 +803,97 @@ def temple(long=22.0, deep=13.0):
     for x in np.linspace(-a - 1.2, a + 1.2, 8):
         out["PAGODA_RED"] += [block([x - .22, .8, s * (b + 1.2) - .22], [x + .22, 5, s * (b + 1.2) + .22]) for s in (-1, 1)]
     return out
+
+
+def needles(seed=81):
+    """Pictures for spruces: two whole trees on the left half, two single branches on the right."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        out = np.zeros((1024, 1024, 4), np.uint8)
+        hues = ((58, 84, 50), (70, 92, 52))
+        big = 2
+
+        def branch(pen, start, end, sag, hue, light, thick, long_):
+            """Twigs with hanging needles along a bent line."""
+            t = np.linspace(0, 1, max(6, int(np.hypot(*(end - start)) / (3 * big))))
+            line = start + (end - start) * t[:, None] + np.array([0, 1.0]) * (sag * np.sin(np.pi * t))[:, None]
+            for k, p in enumerate(line):
+                for _ in range(thick):
+                    q = p + rng.normal(0, 1.6 * big, 2)
+                    d = np.array([(end - start)[0] / (abs((end - start)[0]) + 1e-6) * rng.uniform(0.0, 0.8), rng.uniform(0.3, 1.0)])
+                    r = q + d / np.hypot(*d) * long_ * rng.uniform(0.5, 1.2) * (1.05 - 0.6 * t[k])
+                    f = light * rng.uniform(0.75, 1.3)
+                    pen.line([tuple(q), tuple(r)], fill=(*[int(min(255, c * f)) for c in hue], 255), width=big)
+
+        for column, hue in enumerate(hues):          # whole trees, 256 x 1024
+            w, h = 256 * big, 1024 * big
+            image = Image.new("RGBA", (w, h), (*[int(c * 0.6) for c in hue], 0))
+            pen = ImageDraw.Draw(image)
+            pen.polygon([(w / 2 - 2, 20), (w / 2 + 2, 20), (w / 2 + 11, h), (w / 2 - 11, h)], fill=(62, 50, 38, 255))
+            for y in np.linspace(h * 0.965, h * 0.012, 64):
+                s = y / h
+                reach = w * 0.47 * min(1, s * 1.15 + 0.03) ** 0.75
+                for layer, light in ((0, 0.5), (1, 0.85), (2, 1.2)):
+                    for turn in (-1, 1):
+                        long_ = reach * rng.uniform(0.62, 1.0) * (1 - 0.28 * layer)
+                        a = np.array([w / 2, y - 6 * big * layer * 0.4])
+                        b = a + [turn * long_, long_ * rng.uniform(0.22, 0.42)]
+                        b[1] = min(b[1], h - 8)
+                        branch(pen, a, b, -long_ * 0.10, hue, light, 5, 13 * big * (0.35 + s))
+            out[:, column * 256:(column + 1) * 256] = np.asarray(image.resize((256, 1024), Image.LANCZOS))
+            size = 512 * big          # a branch from below: the stem starts at the middle of the lower edge
+            image = Image.new("RGBA", (size, size), (*[int(c * 0.6) for c in hue], 0))
+            pen = ImageDraw.Draw(image)
+            for y in np.linspace(size * 0.04, size * 0.99, 44):
+                s = y / size
+                for turn in (-1, 1):
+                    long_ = size * 0.47 * np.sin(np.pi * min(0.94, 0.12 + 0.72 * s)) * rng.uniform(0.75, 1.05)
+                    a = np.array([size / 2, y])
+                    b = a + [turn * long_, -long_ * rng.uniform(0.35, 0.6)]
+                    b[1] = max(b[1], 6)
+                    branch(pen, a, b, 0, hue, rng.uniform(0.75, 1.2), 7, 15 * big)
+            out[column * 512:(column + 1) * 512, 512:] = np.asarray(image.resize((512, 512), Image.LANCZOS))
+        return Image.fromarray(out)
+    return draw
+
+
+def spruce(rng, high=16.0, wide=0.19, branches=16):
+    """A spruce: pictures of the whole tree crossed at the trunk and, near the road, whorls of hanging branches."""
+    column = int(rng.integers(2))
+    faces, uv, normals = [], [], []
+    half = high * wide
+    start = rng.uniform(0, np.pi)
+    for k in range(3):
+        a = start + k * np.pi / 3
+        d = np.array([np.cos(a), 0, np.sin(a)]) * half * (1.06 if branches == 0 else 0.92)
+        q = [-d + [0, -.2, 0], d + [0, -.2, 0], d + [0, high, 0], -d + [0, high, 0]]
+        t = [[column * .25 + .002, 1], [column * .25 + .248, 1], [column * .25 + .248, 0], [column * .25 + .002, 0]]
+        for flip in (1, -1):
+            faces.append(q[::flip])
+            uv.append(t[::flip])
+            face = np.cross(d, [0, 1.0, 0]) * flip
+            face /= np.linalg.norm(face)
+            for c in q[::flip]:
+                n = face * 0.35 + np.array([c[0], 0, c[2]]) / half * 0.75 + [0, 0.45, 0]
+                normals.append(n / np.linalg.norm(n))
+    for k in range(branches):
+        s = (k + 0.6) / branches          # from the top down
+        y = high * (0.93 - 0.80 * s)
+        a = k * 2.399963 + rng.uniform(-0.3, 0.3)
+        out_, side = np.array([np.cos(a), 0, np.sin(a)]), np.array([-np.sin(a), 0, np.cos(a)])
+        long_ = half * (0.25 + 0.95 * s) * rng.uniform(0.9, 1.12)
+        drop = long_ * rng.uniform(0.35, 0.6)
+        width = long_ * 0.62
+        base, tip = np.array([0, y, 0]), out_ * long_ + [0, y - drop, 0]
+        q = [base - side * width, base + side * width, tip + side * width, tip - side * width]
+        v = 0.5 * int(rng.integers(2))
+        t = [[.5, v + .5], [1, v + .5], [1, v], [.5, v]]
+        for flip in (1, -1):
+            faces.append(q[::flip])
+            uv.append(t[::flip])
+            for c in q[::flip]:
+                n = out_ * 0.6 + [0, 0.8, 0]
+                normals.append(n / np.linalg.norm(n))
+    crown = quads(faces, uv)
+    crown["vertices"][:, 3:6] = normals
+    return {"TREES_SPRUCE": [crown]}

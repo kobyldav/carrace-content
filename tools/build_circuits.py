@@ -669,6 +669,11 @@ class Circuit:
             if name in paint:
                 image = paint[name](image)
             image = self.finish(name, image)
+            if name.startswith("TREES_"):          # fewer shades pack to half the size and nobody sees it in leaves
+                shades = np.asarray(image).copy()
+                shades[..., :3] = shades[..., :3] & 0xF0 | 8
+                shades[..., 3] = np.where(shades[..., 3] > 230, 255, shades[..., 3] & 0xE0)
+                image = Image.fromarray(shades)
             material = {"name": label, "doubleSided": not name.startswith(("TREES", "SCRIM")), "pbrMetallicRoughness": {
                 "baseColorTexture": writer.texture(image, 86), "metallicFactor": 0.0, "roughnessFactor": 0.2 if name == "SEA" else rough}}
             if alpha:
