@@ -121,18 +121,22 @@ class RealCircuit(Circuit):
         size = self.spec.get("smooth", 7)
         soft = gaussian_filter1d(path, size, axis=0, mode="wrap")
         path = soft + gaussian_filter1d(path - soft, size, axis=0, mode="wrap")
-        # A map draws a hairpin with few points; keep its bend above the tightest real radius.
-        for _ in range(60):
+        path = self.fair(path)
+        # A map draws a hairpin with few points; keep its bend above the tightest real radius, or its inside is a sharp corner.
+        drawn = path.copy()
+        for _ in range(400):
+            path = even(path, 1.0)          # smoothing draws the points together
             way = np.roll(path, -4, 0) - np.roll(path, 4, 0)
             turn = np.arctan2(way[:, 1], way[:, 0])
             bend = np.abs(np.angle(np.exp(1j * (np.roll(turn, -4) - np.roll(turn, 4))))) / 8
-            sharp = gaussian_filter1d((bend > 1 / self.spec.get("tightest", 17)).astype(float), 8, mode="wrap")
+            sharp = gaussian_filter1d((bend > 1 / self.spec.get("tightest", 17)).astype(float), 9, mode="wrap")
             if sharp.max() < 0.01:
                 break
             path += (gaussian_filter1d(path, 5, axis=0, mode="wrap") - path) * np.clip(sharp * 2, 0, 1)[:, None]
+        print(f"  hairpins opened by up to {cKDTree(path).query(drawn)[0].max():.1f} m")
         a, b = self.spec["pit_straight"]
         reach = self.spec.get("pit_ease", 90)
-        ease = smoothstep(a - reach, a, path[:, 0]) * smoothstep(b + 90, b, path[:, 0]) * (np.abs(path[:, 1]) < 12)
+        ease = smoothstep(a - reach, a, path[:, 0]) * smoothstep(b + min(reach, 90), b, path[:, 0]) * (np.abs(path[:, 1]) < 12)
         path[:, 1] *= 1 - ease
         path = even(path, STEP)
         first = np.argmin(np.hypot(path[:, 0] - self.spec["start"] + 6, path[:, 1]))
@@ -174,6 +178,25 @@ class RealCircuit(Circuit):
         self.deck = np.zeros(n, bool)
         if cross := self.spec.get("crossing"):
             self.find_crossing(cross)
+
+    @staticmethod
+    def fair(path, stiff=3e6, slack=2.0):
+        """Bends as a road is really laid: the curvature grows and falls evenly instead of jumping at the map's corner points."""
+        n = len(path)
+        third = sparse.diags([-1.0, 3.0, -3.0, 1.0], [0, 1, 2, 3], shape=(n, n), format="lil")
+        for i in range(3):
+            for j, v in enumerate((-1, 3, -3, 1)):
+                third[n - 1 - i, (n - 1 - i + j) % n] = v
+        third = sparse.csc_matrix(third)
+        solve = splu(sparse.csc_matrix(sparse.eye(n) + stiff * third.T @ third)).solve
+        fair = np.c_[solve(path[:, 0]), solve(path[:, 1])]
+        rest = (path - fair) * 0.6
+        fair += np.c_[solve(rest[:, 0]), solve(rest[:, 1])]
+        off = path - fair          # not farther from the map than the map is exact
+        far = np.hypot(*off.T)
+        print(f"  road laid out within {far.max():.1f} m of the map")
+        back = gaussian_filter1d(np.clip(1 - slack / np.maximum(far, 1e-9), 0, 1), 12, mode="wrap")
+        return fair + off * back[:, None]
 
     def banking(self):
         """Rise of the road per metre to the right: every bend leans a little to its inside, some much more."""
