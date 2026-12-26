@@ -2,6 +2,21 @@
   "schema": 1,
   "items": [
     {
+      "key": "car-albrecht-gt3",
+      "kind": "cars",
+      "title": "Albrecht GT3",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a front-engined GT3 race car with a large naturally aspirated V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1845974,
+      "sha256": "9f22b579620377e6fcb656e57ad6f6e06d7fbf410646a606f060725c14549a6e",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-albrecht-gt3-9f22b5796203.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-albrecht-gt3.jpg",
+      "preview_id": "9de6bd3ea51f79e7"
+    },
+    {
       "key": "car-classic-racer",
       "kind": "cars",
       "title": "Classic Racer",
@@ -45,6 +60,36 @@
       "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-gt3-race-car-01-16d5c5b33c32.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-gt3-race-car-01.jpg",
       "preview_id": "bca52a02f2539d43"
+    },
+    {
+      "key": "car-harlan-s500",
+      "kind": "cars",
+      "title": "Harlan S500",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a front-engined muscle car with a supercharged V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 2023920,
+      "sha256": "c2b5b0249c1791dc566fd24d234f9d7e447dc7c76d54de97088c9d66b58a2a90",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-harlan-s500-c2b5b0249c17.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-harlan-s500.jpg",
+      "preview_id": "4803438772c6543d"
+    },
+    {
+      "key": "car-kaido-gx-r",
+      "kind": "cars",
+      "title": "Kaido GX-R",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a all-wheel drive coupe with a twin-turbo V6. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1993241,
+      "sha256": "e1588dc71af2fdf5ca788d3fe2844b535ab4035294dee1aaaea87885066006b5",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-e1588dc71af2.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kaido-gx-r.jpg",
+      "preview_id": "e83171fd438f17ce"
     },
     {
       "key": "car-kestra-c4",

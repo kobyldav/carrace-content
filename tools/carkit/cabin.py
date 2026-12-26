@@ -173,7 +173,7 @@ def steering_wheel(style, radius=.178, grip=.0155, rim="ALCANTARA_RIM", hub="TRI
         k = [70, 71, 72]
         band = np.concatenate([rows[[70, 71]], rows[[0, 1, 2]]])
         middle = np.concatenate([ring[[70, 71]], ring[[0, 1, 2]]])[:, None]
-        out.append(outward(sheet(middle + (band - middle) * 1.03, accent, sharp=70)))
+        out.append(outward(sheet(middle + (band - middle) * 1.09, accent, sharp=70)))
         for ang in (0, 180, 270):
             c, s = np.cos(np.radians(ang)), np.sin(np.radians(ang))
             if ang == 270:

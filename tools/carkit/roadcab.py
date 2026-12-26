@@ -10,6 +10,19 @@ from .racecab import openings
 from .solid import block, lathe, plate, smooth_path, sweep, tube
 
 
+def tuck(field, parts, gap):
+    """Moves whatever comes closer to the skin than `gap` inwards, so that nothing pokes out."""
+    from .field import evaluate, gradient
+    out = []
+    for p in parts:
+        v = p["vertices"].copy()
+        for _ in range(4):
+            over = np.maximum(evaluate(field, v[:, :3]) + gap, 0)
+            v[:, :3] -= gradient(field, v[:, :3], .01) * over[:, None]
+        out.append({**p, "vertices": v})
+    return out
+
+
 def build(car, field, s):
     """s: settings, see the cars. Positions of the console follow the profile `console` (z, y) seen from the side."""
     get = s.get
@@ -88,7 +101,7 @@ def build(car, field, s):
     for sgn in (1, -1):
         p = (hip[0] * sgn, hip[1], hip[2])
         chair, frame = c.seat(p, get("recline", 22), get("seat_back", "LEATHER"), get("cloth", "ALCANTARA"), get("cloth_edge", "LEATHER"), get("seat_width", .250), get("bolster", .085), racing=get("racing_seats", False), inserts=get("stitch", "STITCH"))
-        parts += chair
+        parts += tuck(field, chair, .05)
         outer = -1 if p[0] < 0 else 1
         px = abs(on_surface(field, [(outer * 1.15, s["belt"] + .05, s["pillar_z"])], (-outer, 0, 0), 0, .7)[0][0]) - .06
         parts += c.belt3(p, frame, outer, (outer * px, s["belt"] + .10, s["pillar_z"]), get("belts", "BELT"))
@@ -96,7 +109,11 @@ def build(car, field, s):
         by, bz = s["bench"]
         for sgn in (-1, 1):
             chair, _ = c.seat((sgn * .30, by, bz), 27, "LEATHER", get("cloth", "ALCANTARA"), get("cloth_edge", "LEATHER"), .235, .035, racing=False, inserts=get("stitch", "STITCH"))
-            parts += chair
+            # Low backs that stay below the rear window.
+            for p in chair:
+                v = p["vertices"].copy()
+                v[:, 1] = by + (v[:, 1] - by) * .74
+                parts += tuck(field, [{**p, "vertices": v}], .07)
     parts.append(c.sheet_facing([[(q, s["floor"], s["back"]), (q, s["belt"] - .12, s["back"] + .04), (q, s["belt"] - .04, s["room"][1] - .02)] for q in np.linspace(-s["floor_x"], s["floor_x"], 7)], "CARPET", (0, .5, -1)))
     # Doors.
     z0, z1 = s["door"]
@@ -122,7 +139,7 @@ def build(car, field, s):
     # Visors, lamp, mirror.
     vy, vz, vl = s["visor"]
     for sgn in (-1, 1):
-        parts.append(placed(block((.38, .012, .13), get("upper", "HEADLINER"), .005, 2), (sgn * .31, vy, vz), rotation(x=vl, z=-sgn * 2)))
+        parts += tuck(field, [placed(block((.38, .012, .13), get("upper", "HEADLINER"), .005, 2), (sgn * .31, vy, vz), rotation(x=vl, z=-sgn * 2))], .035)
     parts.append(block((.11, .018, .09), "TRIM", .006, 2, (0, vy + .008, vz + .09)))
     for k in (-.025, .025):
         parts.append(block((.022, .004, .018), "LABEL_WHITE", .001, 1, (k, vy - .002, vz + .09)))

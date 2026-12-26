@@ -90,7 +90,9 @@ def build(car, field, s):
         lines.append([np.array([sx, fl + .10, leg[0][2] + .06]) * m, np.array([sx + .025, fl + .24, (leg[0][2] + hz) / 2]) * m, np.array([sx, s["belt"] - .16, hz]) * m])
         lines.append([np.array([rx - .03, ry - .05, hz]) * m, np.array([rx - .10, s["belt"] - .08, min(z1, hz + .62)]) * m])
     front_z = leg[-1][2] + .06
-    lines += [[(-rx + .02, ry - .012, front_z), (0, ry + .002, front_z - .02), (rx - .02, ry - .012, front_z)], [(-rx + .05, ry - .008, front_z), (rx - .06, ry - .008, hz)], [(rx - .05, ry - .008, front_z), (-rx + .06, ry - .008, hz)], [(-sx, leg[0][1] - .16, leg[0][2] + .06), (sx, leg[0][1] - .16, leg[0][2] + .06)]]
+    lines += [[(-rx + .02, ry - .012, front_z), (0, ry + .002, front_z - .02), (rx - .02, ry - .012, front_z)], [(-sx, leg[0][1] - .16, leg[0][2] + .06), (sx, leg[0][1] - .16, leg[0][2] + .06)]]
+    if s.get("roof_cross", True):
+        lines += [[(-rx + .05, ry - .008, front_z), (rx - .06, ry - .008, hz)], [(rx - .05, ry - .008, front_z), (-rx + .06, ry - .008, hz)]]
     # Nothing pokes through the skin: push the tubes inwards where they come too close.
     from .field import evaluate, gradient
     fitted = []

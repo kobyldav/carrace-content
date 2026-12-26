@@ -153,11 +153,11 @@ def cockpit(field):
         "pillar": [(.780, 1.000, -.62), (.735, 1.075, -.46), (.690, 1.160, -.28), (.645, 1.250, -.08), (.615, 1.305, .10)], "pedals": (.36, -.66),
         "dash": [(-.90, .955), (-.52, 1.000), (-.38, .995), (-.352, .965), (-.360, .89), (-.375, .83), (-.42, .80), (-.44, .72), (-.50, .68), (-.90, .66)], "dash_width": .80,
         "cluster": (.965, -.365, .350, .120), "dials": [(-.020, 0, .056, "GAUGE_FACE", "rpm", 9000, 240), (-.128, -.008, .040, "GAUGE_SPEED", "speed", 340, 240)], "lcd": (.098, 0, .110, .066), "cowl_power": 3.2,
-        "screen": (.0, .925, -.352, .190, .110, -6, 6), "vents": [(-.065, .815, -.372, .110, .040), (.065, .815, -.372, .110, .040), (-.68, .905, -.350, .090, .055), (.68, .905, -.350, .090, .055)], "vent_ring": "SATIN_TRIM",
+        "screen": (.0, .925, -.338, .190, .110, -6, 6), "vents": [(-.065, .815, -.372, .110, .040), (.065, .815, -.372, .110, .040), (-.68, .905, -.350, .090, .055), (.68, .905, -.350, .090, .055)], "vent_ring": "SATIN_TRIM",
         "keys": (0, .762, -.402, 7, .030, 20), "knobs": [(-.055, .722, -.418, .017, 25), (0, .722, -.418, .017, 25), (.055, .722, -.418, .017, 25)],
         "strip": [(.905, .050, "CARBON_FIBER"), (.876, .004, "STRIPE")], "strip_x": (.13, .60), "strip_z": -.354,
         "console": [(-.42, .690), (-.30, .640), (-.10, .610), (.20, .605), (.42, .600)], "shifter": (-.10, "lever"), "controls": [(-.225, -.045, "toggle"), (-.225, 0, "toggle"), (-.225, .045, "toggle"), (.02, -.05, "red")], "cups": .11, "armrest": (.30, .22),
-        "hip": (-.37, .470, .335), "racing_seats": True, "seat_back": "CARBON_FIBER", "cloth": "ALCANTARA", "cloth_edge": "LEATHER", "bench": (.500, 1.02), "door": (-.52, .48), "pillar_z": .58, "visor": (1.300, .085, 10), "mirror": ((0, 1.240, -.040), (.24, .064), (6, -14), (0, .06, -.02)),
+        "hip": (-.37, .470, .335), "racing_seats": True, "seat_back": "CARBON_FIBER", "cloth": "ALCANTARA", "cloth_edge": "LEATHER", "bench": (.460, .93), "door": (-.52, .48), "pillar_z": .58, "visor": (1.300, .085, 10), "mirror": ((0, 1.240, -.040), (.24, .064), (6, -14), (0, .06, -.02)),
         "wheel": "flat", "wheel_radius": .182, "grip": "ALCANTARA_RIM", "wheel_keys": [(-.052, -.052, "SWITCH_RED")], "belts": "BELT"})
 
 
@@ -167,15 +167,15 @@ LOOK = {"BODYPAINT": ((.80, .81, .82), .10, .20), "RIM": ((.024, .024, .026), .7
 PHYSICS = base_physics(
     front_radius=FR, rear_radius=RR, front_z=FZ, rear_z=RZ, front_half_track=FT, rear_half_track=RT, front_width=FW, rear_width=RW, front_wheel_inertia=1.45, rear_wheel_inertia=1.55, mass=1800, front_share=.54, cg_height=.500,
     body_inertia=[2650, 2800, 660], collision_size=[1.86, .65, 4.65], spring=[82000, 82000, 76000, 76000], damper=[6600, 6600, 6400, 6400], arb=[38000, 34000], static_camber=[-1.8, -1.6], camber_gain=[-16, -14], roll_center=[.05, .09], torsional_stiffness=28000, unsprung_mass=[42, 44],
-    gears=[4.06, 2.30, 1.59, 1.25, 1.00, .80], final_drive=3.70, efficiency=.89, upshift_time=.10, downshift_time=.11, engine_inertia=.19, idle_rpm=900, redline_rpm=7000, rpm_points=[850, 1800, 2600, 3600, 4600, 5600, 6400, 7000, 7300], torque_points=[270, 370, 450, 480, 480, 480, 465, 410, 330],
+    gears=[4.06, 2.30, 1.59, 1.25, 1.00, .80], final_drive=3.70, efficiency=.89, upshift_time=.10, downshift_time=.11, engine_inertia=.19, idle_rpm=900, redline_rpm=7000, rpm_points=[850, 1800, 2600, 3600, 4600, 5600, 6400, 7000, 7300], torque_points=[300, 415, 505, 540, 540, 540, 520, 460, 370],
     turbos=[{"max_boost": .42, "wastegate": .42, "reference_rpm": 3400, "gamma": 2.6, "lag_up": .990, "lag_down": .982}], clutch_capacity=1100, engine_pumping_nm=48, drive="AWD", awd_front_share=.38, front_diff_lock=.12, rear_diff_lock=.55, diff_power=.45, diff_coast=.20, diff_preload=60,
     brake_total=15800, brake_front=.62, asphalt_mu=1.30, curb_mu=1.05, load_sensitivity=.10, reference_load=4500, front_lat_grip=1.02, rear_lat_grip=1.06, rear_long_grip=1.08, axle_peak_slip=[.125, .122], axle_slide=[.93, .94], peak_slip_ratio=.12, front_relaxation=.27, rear_relaxation=.27,
     steering_lock_deg=35, aero_body_area=.74, aero_front_area=.42, aero_rear_area=.80, aero_side_area=1.9)
 
-EMBLEMS = [("BADGE_DECAL", (0, .635, -2.38), (0, .1, -1), .11, 0), ("SCRIPT_DECAL", (-.30, .905, 2.27), (0, 0, 1), .14, 0)]
+EMBLEMS = [("BADGE_DECAL", (0, .638, -2.38), (0, .1, -1), .085, 0), ("SCRIPT_DECAL", (-.30, .905, 2.27), (0, 0, 1), .14, 0)]
 SPONSORS = usual_places(dict(
     fz=FZ, rz=RZ, screen=(1.268, -.20, .96), lid=(.86, -1.55, .56), lid2=(.94, -1.02, .50), nose=(.735, -2.26, .52), nose_way=(0, .75, -.65), mouth=(.462, -2.40, .26), bumper=(.70, .560, -2.22, .20), arch=(.88, .89, -1.40, .22), behind=(.93, .955, -.80, .001), behind2=(.93, .70, -.66, .001),
-    number=(.68, -.42, .30), door=(.62, .15, .54), top=(.945, -.10, .52), low=(.310, -.05, .62), skirt=(.205, 0, .46), window=(1.120, .80, .18, -12), roof=(1.36, .35, .44), rail=(.665, 1.310, .22, .50), flank=(.62, .82, .17), flank2=(.92, .86, .20), haunch=(.90, .98, 1.40, .40), corner=(.72, 2.00, .26),
+    number=(.68, -.42, .30), door=(.62, .15, .54), top=(.945, -.10, .52), low=(.310, -.05, .62), skirt=(.205, 0, .46), window=(1.120, .80, .18, -12), roof=(1.36, .35, .44), rail=(.665, 1.310, .22, .50), flank=(.62, .82, .17), flank2=(.92, .86, .20), haunch=(.89, .97, 1.62, .34), corner=(.72, 2.00, .26),
     glass=(1.27, 1.02, .66), deck=(1.055, 1.85, .72), tail=(.945, 2.27, .74), plate=(.560, 2.27, .44), tail_side=(.78, .575, 2.2, .20), wing=(1.340, 2.15, .80), flap=(1.335, 2.20, .90), flap_way=(0, -.55, .83), endplate=(.82, 1.320, 2.20, .20), mirror=(.96, 1.085, -.58, .14)))
 SPONSORS = [q for q in SPONSORS if q[0] not in ("wing-back", "wing-back-low", "wing-flap")] + [
     ("wing-back", "front wing behind the vent, both sides", "8:1", [((.93, .925, -.93), (1, .3, 0), .22, 0)], "both"),

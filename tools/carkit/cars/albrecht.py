@@ -91,7 +91,7 @@ def bodywork(cell=.006):
     s.take("tail_light", "lamp_band", outline([(.40, .672), (.62, .690), (.82, .700), (.84, .660), (.80, .630), (.60, .622), (.41, .628)], r=.012), FRONT, None, "TAILLIGHT", grow=-.008)
     s.inlet("tail", outline([(-.4, .500), (.50, .500), (.70, .520), (.80, .48), (.78, .385), (-.4, .36)], r=.03), FRONT, behind, .05, "MESH", "TRIM_GLOSS")
     s.patch("under", outline([(-.4, .320), (.55, .320), (.90, .345), (1.0, .05), (-.4, .05)], r=.02), FRONT, behind, "CARBON_FIBER")
-    boot = outline([(-.4, 1.92), (.44, 1.86), (.52, 1.90), (.54, 2.10), (-.4, 2.19)], r=.03)
+    boot = outline([(-.4, 1.92), (.44, 1.86), (.52, 1.90), (.53, 2.02), (-.4, 2.10)], r=.03)
     s.lines([(boot, TOP, from_above(.6, .25))])
     return s
 
@@ -124,12 +124,15 @@ def fittings(field):
     half += mirror_unit((.985, 1.085, -.150), (.200, .120, .080), (.75, .985, -.16), shell="BODYPAINT_SECOND", arm="CARBON_FIBER", toe=10)
     whole += wiper(field, (.0, -.52), (.06, .06))
     half += pins(field, [(.38, -2.05), (.50, -1.60), (.54, -.60), (.44, 1.98)])
-    whole.append(tow_hook((.62, .40, -2.33)))
+    whole.append(tow_hook((.60, .30, -2.232)))
     from ..solid import tube
     for x, h in ((-.22, .22), (.05, .13)):
         whole.append(tube([(x, 1.215, .70), (x, 1.215 + h, .75)], [.004, .0015], "TRIM", 6, smooth=False))
     whole.append(block((.30, .034, .20), "CARBON_FIBER", .014, 3, (0, 1.236, .46), rotation(x=1)))
     whole.append(block((.26, .020, .01), "BLACK", .004, 1, (0, 1.240, .360)))
+    # Carrier plate across the lower bars.
+    q = on_surface(field, [(0, .262, -2.8)], (0, 0, 1), 0, 1.2)[0]
+    whole.append(block((.27, .076, .010), "TRIM_GLOSS", .004, 2, (0, .262, q[2] - .010)))
     # Small lip on the tail, diffuser, wing on tall pillars.
     a, b = tail_floor(1.58, 2.24, .115, .315, .80, (.12, .28, .44, .62, .79))
     half, whole = half + a, whole + b
@@ -152,12 +155,12 @@ def cockpit(field):
     return racecab.build(__import__(__name__, fromlist=["x"]), field, {
         "room": (-.58, 1.62), "floor": .16, "floor_x": .74, "belt": .935, "tunnel": (.19, .44), "hip": (-.375, .335, .640), "back": 1.14, "recline": 25,
         "dash": [(-.58, .875), (-.24, .915), (-.11, .905), (-.075, .870), (-.085, .79), (-.13, .735), (-.20, .68), (-.58, .66)], "dash_width": .78, "pod": (.930, -.075, .165, .085),
-        "panel": (.02, .705, -.045, .280, .190, -8, 34), "hoop": 1.02, "roof": 1.150, "rail": .530, "pillar": [(.760, .930, -.36), (.705, 1.000, -.18), (.650, 1.070, .00), (.595, 1.140, .19), (.565, 1.165, .33)],
+        "panel": (.02, .705, -.045, .280, .190, -8, 34), "hoop": 1.02, "roof_cross": False, "roof": 1.150, "rail": .530, "pillar": [(.760, .930, -.36), (.705, 1.000, -.18), (.650, 1.070, .00), (.595, 1.140, .19), (.565, 1.165, .33)],
         "pedals": (.31, -.46), "mirror": ((0, 1.105, .205), (.24, .058), (6, -14)), "switches": ["SWITCH_BLUE", "LABEL_WHITE", "SWITCH_RED", "SWITCH_YELLOW", "SWITCH", "SWITCH_GREEN"]})
 
 
 PICTURES = {"tread": "slick", "tyre": ("VARGO", "325/705-18  SLICK", (240, 205, 30)), "drilled": False, "grille": "square", "badge": textures.badge("ALBRECHT", "A", (24, 26, 30), (205, 208, 214), shape="round"), "script": textures.script("ALBRECHT GT3", (200, 203, 208))}
-LOOK = {"BODYPAINT": ((.36, .38, .40), .65, .24), "BODYPAINT_SECOND": ((.62, .60, .02), .05, .24), "RIM": ((.028, .028, .03), .7, .32), "LOCK": ((.60, .58, .02), .6, .3), "CAGE": ((.55, .55, .56), .2, .4), "CAGE_WHITE": ((.045, .045, .048), 0, .7), "STRIPE": ((.65, .62, .02), 0, .6), "CALIPER": ((.62, .60, .02), .1, .3), "BELT": ((.03, .03, .032), 0, .75), "STITCH": ((.65, .62, .02), 0, .8)}
+LOOK = {"BODYPAINT": ((.36, .38, .40), .65, .24), "BODYPAINT_SECOND": ((.62, .60, .02), .05, .24), "RIM": ((.028, .028, .03), .7, .32), "LOCK": ((.60, .58, .02), .6, .3), "CAGE": ((.10, .10, .11), .2, .5), "CAGE_WHITE": ((.045, .045, .048), 0, .7), "STRIPE": ((.65, .62, .02), 0, .6), "CALIPER": ((.62, .60, .02), .1, .3), "BELT": ((.03, .03, .032), 0, .75), "STITCH": ((.65, .62, .02), 0, .8)}
 
 PHYSICS = base_physics(
     front_radius=FR, rear_radius=RR, front_z=FZ, rear_z=RZ, front_half_track=FT, rear_half_track=RT, front_width=FW, rear_width=RW, front_wheel_inertia=1.3, rear_wheel_inertia=1.5, mass=1375, front_share=.475, cg_height=.425,
@@ -169,6 +172,6 @@ PHYSICS = base_physics(
 
 EMBLEMS = [("BADGE_DECAL", (0, .42, -2.45), (0, 0, -1), .135, 0), ("SCRIPT_DECAL", (0, .760, 2.20), (0, .5, .85), .30, 0)]
 SPONSORS = usual_places(dict(
-    fz=FZ, rz=RZ, screen=(1.140, .06, .84), lid=(.80, -1.72, .50), lid2=(.90, -.90, .40), nose=(.672, -2.34, .46), nose_way=(0, .7, -.7), mouth=(.265, -2.44, .22), bumper=(.60, .185, -2.34, .20), arch=(.90, .84, -1.30, .24), behind=(.95, .78, -.66, .20), behind2=(.95, .54, -.60, .18),
-    number=(.62, -.10, .30), door=(.60, .42, .52), top=(.905, .10, .50), low=(.270, .18, .56), skirt=(.155, .32, .46), window=(1.045, .92, .16, -12), roof=(1.23, .80, .40), rail=(.590, 1.170, .42, .44), flank=(.45, .80, .10), flank2=(.80, .90, .14), haunch=(.93, .90, 1.32, .42), corner=(.60, 1.92, .22),
+    fz=FZ, rz=RZ, screen=(1.140, .06, .84), lid=(.80, -1.72, .50), lid2=(.90, -.90, .40), nose=(.672, -2.34, .46), nose_way=(0, .7, -.7), mouth=(.262, -2.46, .24), bumper=(.60, .185, -2.34, .20), arch=(.90, .84, -1.30, .24), behind=(.95, .78, -.66, .20), behind2=(.95, .54, -.60, .18),
+    number=(.62, -.10, .30), door=(.60, .42, .52), top=(.905, .10, .50), low=(.270, .18, .56), skirt=(.160, .300, .40), window=(1.045, .92, .16, -12), roof=(1.23, .80, .40), rail=(.590, 1.170, .42, .44), flank=(.44, .865, .09), flank2=(.80, .90, .14), haunch=(.93, .90, 1.32, .42), corner=(.60, 2.02, .17),
     glass=(1.12, 1.24, .58), deck=(.83, 2.06, .62), deck_shape="8:1", tail=(.575, 2.24, .66), plate=(.340, 2.2, .30), plate_shape="8:1", tail_side=(.70, .565, 2.1, .16), wing=(1.255, 2.18, .66), flap=(1.336, 2.352, .60), endplate=(.96, 1.235, 2.23, .34), mirror=(.985, 1.085, -.22, .12)))
