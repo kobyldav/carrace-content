@@ -1,7 +1,6 @@
 # Six grand prix circuits, 2025 look
 
-Work on branch `circuits-2025`. Nothing here is published: `main` and `catalog.json` still hold the old packages.
-Deadline 26 December 2026, 11:00 Prague.
+Built on branch `circuits-2025`. All six were published to `main` on 26 December 2026 after approval.
 
 | Real circuit | Key | Name | State |
 | --- | --- | --- | --- |
@@ -59,5 +58,5 @@ Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 24
 - Tsubaki's triangle peak is above Singapore's.
 
 ## Next
-1. Publish after approval.
+1. Published 26 December 2026.
 2. Adjust after a drive on a phone.
