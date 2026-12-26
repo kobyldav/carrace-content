@@ -797,6 +797,22 @@ def torii(high=8.0):
             "DARK_STEEL": [block([-w - 2.4, high + .5, -.6], [w + 2.4, high + .8, .6])]}
 
 
+def pavilion(half_x, half_z, high=5.5):
+    """A guest house at the water: glass between white columns on a stone base, under a wide dark hipped roof."""
+    out = {"STAND_CONCRETE": [block([-half_x - 1.2, -2.5, -half_z - 1.2], [half_x + 1.2, 0.35, half_z + 1.2])], "STAND_FASCIA": [], "GLASS_FRONT": [], "ROOF_TILE": []}
+    x, z = half_x - 0.6, half_z - 0.6
+    ring = np.array([[-x, -z], [-x, z], [x, z], [x, -z], [-x, -z]])
+    for a, b in zip(ring, ring[1:]):
+        long_ = np.hypot(*(b - a))
+        out["GLASS_FRONT"].append(quads([[[a[0], 0.35, a[1]], [b[0], 0.35, b[1]], [b[0], high, b[1]], [a[0], high, a[1]]]], [[[0, 1], [long_ / 8, 1], [long_ / 8, 0], [0, 0]]]))
+        for t in np.linspace(0, 1, max(2, round(long_ / 4.5)) + 1)[:-1]:
+            p = (a + (b - a) * t) * 1.06
+            out["STAND_FASCIA"].append(block([p[0] - 0.22, 0.3, p[1] - 0.22], [p[0] + 0.22, high + 0.1, p[1] + 0.22]))
+    out["STAND_FASCIA"].append(block([-half_x - 0.9, high, -half_z - 0.9], [half_x + 0.9, high + 0.35, half_z + 0.9], bottom=True))
+    out["ROOF_TILE"].append(hip_roof(half_x + 1.7, half_z + 1.7, high + 0.3, high + 3.6, 0.25))
+    return out
+
+
 def temple(long=22.0, deep=13.0):
     """A low hall with a big tiled roof and red columns."""
     a, b = long / 2, deep / 2

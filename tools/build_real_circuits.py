@@ -1159,6 +1159,15 @@ class RealCircuit(Circuit):
             ring = np.array((box4 if pitched else simple).exterior.coords)
             if len(ring) < 4 or pitched and len(ring) != 5:
                 continue
+            if pavilion := self.spec.get("pavilions"):          # small halls with a hipped roof, as in a garden
+                low, top = pavilion
+                if low < shape.area < top and middle[1] * self.side > 70:
+                    edge = np.array(box4.exterior.coords)
+                    a, b = edge[1] - edge[0], edge[2] - edge[1]
+                    self.drop(sc.pavilion(np.hypot(*a) / 2, np.hypot(*b) / 2, high), *middle, np.arctan2(-a[1], a[0]), float(self.land.height(ring).max()))
+                    self.built.append(shape.buffer(5))
+                    count += 1
+                    continue
             walls, roof = sc.house(ring, float(self.land.height(ring).min()), high, "pitched" if pitched else "flat")
             style = "SHED_WALL" if small or shape.area > 700 or kind in ("hangar", "industrial", "cowshed", "stable", "farm") else ("HOUSE_WALL", "HOUSE_WALL_B")[count % 3 == 0]
             glass = [h for p, h in self.spec.get("glass", {}).items() if shape.contains(Point(p))]
