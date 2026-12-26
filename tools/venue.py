@@ -1266,6 +1266,28 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
     return out, y + 2.4
 
 
+def old_pits(long=24.0, deep=9.0, stairs=False):
+    """A piece of an old pit building: shuttered garages, a balcony with a rail and white boxes for the guests above. Front at z = 0, open towards -z."""
+    half, bay, out = long / 2, long / 4, {k: [] for k in ("STAND_CONCRETE", "STAND_STEEL", "WHEEL_CABIN", "STAND_FASCIA", "GLASS_CURTAIN", "DARK_STEEL", "STAND_ROOF", "STAND_BACK")}
+    out["STAND_CONCRETE"] += [block([-half, -3, 0.5], [half, 3.5, deep]), block([-half - 0.1, 3.5, -1.8], [half + 0.1, 3.85, deep + 0.2], bottom=True)]
+    for i in range(5):
+        x = -half + i * bay
+        out["STAND_FASCIA"].append(block([x - 0.3, -3, -0.1], [x + 0.3, 3.5, 0.6]))
+        out["DARK_STEEL"].append(block([x - 0.05, 3.85, -1.7], [x + 0.05, 4.95, -1.6]))
+        out["STAND_FASCIA"].append(block([x - 0.16, 3.85, 1.2], [x + 0.16, 6.9, 1.6]))
+    for i in range(4):
+        x = -half + i * bay
+        out["STAND_STEEL" if i % 4 else "WHEEL_CABIN"].append(block([x + 0.5, 0, 0.3], [x + bay - 0.5, 3.0, 0.52]))
+    out["WHEEL_CABIN"].append(block([-half, 3.05, 0.2], [half, 3.45, 0.55]))
+    out["DARK_STEEL"] += [beam([-half, 4.95, -1.65], [half, 4.95, -1.65], 0.07), beam([-half, 4.4, -1.65], [half, 4.4, -1.65], 0.04)]
+    out["GLASS_CURTAIN"].append(quads([[[-half, 4.5, 1.45], [-half, 6.5, 1.45], [half, 6.5, 1.45], [half, 4.5, 1.45]]], [[[long / 24, .5], [long / 24, 0], [0, 0], [0, .5]]]))
+    out["STAND_FASCIA"] += [block([-half, 3.85, 1.4], [half, 4.5, deep]), block([-half, 6.5, 1.4], [half, 6.95, deep]), block([-half, 4.5, 1.6], [half, 6.5, deep])]
+    out["STAND_ROOF"].append(block([-half - 0.1, 6.95, -1.2], [half + 0.1, 7.25, deep + 0.4], bottom=True))
+    if stairs:
+        out["STAND_CONCRETE"] += [block([half + 0.2 + k * 0.6, -3, 2], [half + 0.8 + k * 0.6, 3.6 - k * 0.36, 3.6]) for k in range(10)]
+    return {k: v for k, v in out.items() if v}
+
+
 def control_tower(floors=6, wide=13.0, deep=13.0):
     """Race control at the end of the pits: a glass shaft with white bands and a wider top floor."""
     out = {"GLASS_CURTAIN": [], "STAND_FASCIA": [], "STAND_ROOF": [], "TRUSS": [], "DARK_STEEL": []}

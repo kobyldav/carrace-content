@@ -160,9 +160,38 @@ class RealCircuit(Circuit):
             at = np.arange(n) * STEP
             self.heights += change * smoothstep(m0, (m0 + m1) / 2, at) * smoothstep(m1, (m0 + m1) / 2, at)
         self.length = n * STEP
+        self.tilt = self.banking()
         self.deck = np.zeros(n, bool)
         if cross := self.spec.get("crossing"):
             self.find_crossing(cross)
+
+    def banking(self):
+        """Rise of the road per metre to the right: every bend leans a little to its inside, some much more."""
+        n = len(self.path)
+        at = np.arange(n) * STEP
+        bend = gaussian_filter1d(self.bend, 6, mode="wrap")
+        lean = np.clip(np.abs(bend) / (1 / 120), 0, 1) * self.spec.get("camber", 0.025)
+        for m0, m1, slope in self.spec.get("banked", []):
+            inside = (at >= m0) & (at <= m1)
+            lean = np.where(inside, slope * np.clip(np.abs(bend) / (1 / 200), 0, 1), lean)
+        level = smoothstep(40, 120, self.apart_from_pits())
+        if cross := self.spec.get("crossing"):          # the bridge stays level
+            for k in ("over", "under"):
+                level = level * smoothstep(40, 110, np.abs((at - cross[k] + n * STEP / 2) % (n * STEP) - n * STEP / 2))
+        return gaussian_filter1d(-np.sign(bend) * lean * level, 7, mode="wrap")
+
+    def apart_from_pits(self):
+        """How far along the lap a point is from the level straight at the pits."""
+        a, b = self.spec["pit_straight"]
+        n = len(self.path)
+        level = np.flatnonzero((np.abs(self.path[:, 1]) < 3) & (self.path[:, 0] > a) & (self.path[:, 0] < b))
+        steps = np.abs(np.arange(n)[:, None] - level[None, ::4])
+        return np.minimum(steps, n - steps).min(1) * STEP
+
+    def offset(self, index, distance, lift=0.0):
+        rows = super().offset(index, distance, lift)
+        rows[:, 1] += self.tilt[index] * np.clip(np.reshape(distance, -1), -self.half, self.half)
+        return rows
 
     def find_crossing(self, cross):
         """Where the lap crosses itself: lift one road, lower the other, and cut the bridge out of the ground."""
@@ -236,20 +265,22 @@ class RealCircuit(Circuit):
         # Heights near the road and the pit lane.
         tree = cKDTree(self.path)
         d, i = tree.query(self.lane)
-        lane_height = self.heights[i] * smoothstep(30, 12, d) + (self.land.raster(self.map["ground"], self.lane) - self.base) * (1 - smoothstep(30, 12, d))
+        beside_road = self.heights[i] + self.tilt[i] * np.clip(((self.lane - self.path[i]) * self.right[i]).sum(1), -half, half)
+        lane_height = beside_road * smoothstep(30, 12, d) + (self.land.raster(self.map["ground"], self.lane) - self.base) * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + 40) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
-        self.lane_height = self.heights[i] * beside + self.lane_height * (1 - beside)
+        self.lane_height = beside_road * beside + self.lane_height * (1 - beside)
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
-        self.near_heights = np.r_[np.tile(self.heights[~self.deck], 5), self.lane_height]
+        self.near_heights = np.r_[np.concatenate([(self.heights + self.tilt * o)[~self.deck] for o in offsets]), self.lane_height]
         self.road_points = 5 * (~self.deck).sum()
         self.near_tree = cKDTree(self.near_points)
         self.tree = tree
         a, b = spec["pit_straight"]
         reach = garage.get("yard", 60)
         self.level_zone = box(self.pit_x - width / 2 - 25, min(-side * (half + 4), side * (self.front + reach)), self.pit_x + width / 2 + 25, max(-side * (half + 4), side * (self.front + reach)))
+        self.views = unary_union([unary_union([Point(*target).buffer(size), LineString(self.path[self.span(m0, m1)])]).convex_hull for m0, m1, target, size in spec.get("views", [])] or [Polygon()])          # open ground in front of a sight
         self.ponds = []
         for kind, ring in self.map["water"]:
             shape = Polygon(ring[0]).buffer(0)
@@ -489,10 +520,10 @@ class RealCircuit(Circuit):
         i = np.floor(metres / STEP).astype(int)
         t = (metres / STEP - i)[:, None]
         i, j = i % len(self.path), (i + 1) % len(self.path)
-        p, r, h = (a[i] * (1 - t) + a[j] * t for a in (self.path, self.right, self.heights[:, None]))
+        p, r, h, lean = (a[i] * (1 - t) + a[j] * t for a in (self.path, self.right, self.heights[:, None], self.tilt[:, None]))
         for wheel in (-0.8, 0.8):
             rows = np.stack([p + r * (across + wheel + o)[:, None] for o in (-wide, wide)], 1)
-            y = np.repeat(h, 2, 1)
+            y = h + lean * ((across + wheel)[:, None] + np.array([-wide, wide]))
             off = np.abs(across + wheel) > self.half - 0.1
             if off.any():
                 y[off] = self.land.height(rows[off].reshape(-1, 2)).reshape(-1, 2) + 0.03
@@ -599,7 +630,7 @@ class RealCircuit(Circuit):
 
     def line(self):
         p = self.path + self.right * self.racing_line()[:, None]
-        return np.c_[p[:, 0], self.heights, p[:, 1]]
+        return np.c_[p[:, 0], self.heights + self.tilt * self.racing_line(), p[:, 1]]
 
     # --- ground ---
     def build_land(self):
@@ -1253,6 +1284,7 @@ class RealCircuit(Circuit):
     # --- small things ---
     def build_sights(self):
         """Single buildings that belong to the place: what, metre, side, metres behind the barrier, turn, clear radius."""
+        self.houses = len(self.built)
         for make, metre, side, back, turn, wide in self.spec.get("sights", []):
             for more, along in sorted(((m, a) for m in range(0, 60, 6) for a in range(-80, 81, 16)), key=lambda q: q[0] + abs(q[1]) * 0.4):          # the nearest place where nothing is in the way
                 p, _ = self.edge_of_track(metre + along, side)
@@ -1270,6 +1302,28 @@ class RealCircuit(Circuit):
             self.drop(make(), *p, np.arctan2(*look) + turn, y.max() - 0.3 if np.ptp(y) < 2 else y.mean())
             self.built.append(spot)
             print("  sight at", metre + along, "moved back", more)
+        for m0, m1, side, yard in self.spec.get("old_pits", []):
+            self.build_old_pits(m0, m1, side, yard)
+
+    def build_old_pits(self, m0, m1, side, yard, long=24.0, back=5.0):
+        """A row of old garages along the road, stepped down the hill like the road; up to `yard` it stands on the paved yard."""
+        places = np.arange(m0 + long / 2, m1, long)
+        for k, m in enumerate(places):
+            i = self.at(m)
+            p, d = self.edge_of_track(m, side)
+            if p is None:
+                continue
+            out = self.right[i] * side
+            p = self.path[i] + out * (max(self.edge_of_track(m + t, side)[1] or 0 for t in (-12, 0, 12)) + back)
+            along = self.ahead[i]
+            corners = [p + along * x + out * z for x, z in ((-long / 2, 0), (long / 2, 0), (long / 2, 10), (-long / 2, 10))]
+            shape = Polygon(corners)
+            if m > yard and self.streets.intersects(shape.buffer(-0.5)) or self.free.intersects(shape) or any(b.intersects(shape.buffer(-1)) for b in self.built[:self.houses]) or any(s["shape"].intersects(shape) for s in self.stands):
+                print("  no room for old garages at", m)
+                continue
+            y = self.land.height(np.array([p + along * x for x in (-long / 2, 0, long / 2)]))
+            self.drop(vn.old_pits(long, stairs=k == len(places) - 1), *p, np.arctan2(*out), y.max() + 0.1)
+            self.built.append(shape.buffer(1.5))
 
     def edge_of_track(self, metre, side):
         """Where the barrier is, straight out from a point of the lap."""
@@ -1384,7 +1438,7 @@ class RealCircuit(Circuit):
         spot = Point(p)
         if self.deck.any() and self.bridge.distance(spot) < clear + 4:
             return None
-        if self.free.distance(spot) < min(back, clear) * 0.8 or self.taken.distance(spot) < clear or self.streets_wide.contains(spot) or any(q.contains(spot) for q, _ in self.ponds) or any(np.hypot(*(p - o)) < clear for o, _ in self.spots):
+        if self.free.distance(spot) < min(back, clear) * 0.8 or self.taken.distance(spot) < clear or self.streets_wide.contains(spot) or any(q.contains(spot) for q, _ in self.ponds) or any(np.hypot(*(p - o)) < clear for o, _ in self.spots) or back > 5 and self.views.contains(spot):
             return None
         return p
 
@@ -1632,7 +1686,7 @@ class RealCircuit(Circuit):
                 continue
             for side in ((1, -1) if self.bend[i] < 0 else (-1, 1)):
                 p, d = self.edge_of_track(m, side)
-                if p is not None and d < self.half + 26 and not taken.contains(Point(p + self.right[i] * side * 1.4)) and self.free.distance(Point(p + self.right[i] * side * 1.4)) > 0.7:
+                if p is not None and d < self.half + 26 and not self.views.contains(Point(p + self.right[i] * side * 1.4)) and not taken.contains(Point(p + self.right[i] * side * 1.4)) and self.free.distance(Point(p + self.right[i] * side * 1.4)) > 0.7:
                     break
             else:
                 continue
@@ -1669,6 +1723,7 @@ class RealCircuit(Circuit):
         wood = self.spec["trees"]
         off = unary_union([self.free.buffer(4), self.bridge.buffer(5), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
         off = off.union(unary_union([shapely.affinity.translate(s["shape"], *(s["look"] * t)).buffer(2) for s in self.stands for t in (9, 18, 27)]))
+        off = off.union(self.views)
         if wood.get("clear"):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
