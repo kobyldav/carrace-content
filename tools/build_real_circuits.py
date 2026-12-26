@@ -356,6 +356,17 @@ class RealCircuit(Circuit):
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
         self.lane_height = beside_road * beside + self.lane_height * (1 - beside)
+        # Never steeper than a road: on the outside of a bend the nearest piece of the lap can drop within a few metres.
+        apart, joined = np.maximum(np.hypot(*np.diff(self.lane, axis=0).T), 0.5), d < half + 0.5
+        slope = lambda: np.abs(np.diff(self.lane_height) / apart)
+        before = slope().max()
+        for _ in range(600):
+            steep = slope() > 0.11
+            if not steep.any():
+                break
+            near = np.clip(gaussian_filter1d(np.r_[steep, False].astype(float) + np.r_[False, steep], 2) * 2, 0, 1) * ~(joined | inside)
+            self.lane_height += near * (gaussian_filter1d(self.lane_height, 1.5, mode="nearest") - self.lane_height)
+        print(f"  pit lane slope {before:.2f} -> {slope().max():.2f}")
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
         self.near_heights = np.r_[np.concatenate([(self.heights + self.tilt * o)[~self.deck] for o in offsets]), self.lane_height]
