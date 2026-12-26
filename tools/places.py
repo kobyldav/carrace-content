@@ -1,5 +1,6 @@
 """Parts that only the second group of circuits needs. Same form as in venue.py: lists of parts by material."""
 import numpy as np
+from shapely.geometry import Point, box
 from PIL import Image, ImageDraw
 
 import scenery as sc
@@ -31,3 +32,354 @@ def nation_flags(kind, others):
     for k in range(0, 8, 2):
         strip[:, k * 128:(k + 1) * 128] *= fold[None, k * 128:(k + 1) * 128, None]
     return Image.fromarray(np.uint8(np.clip(strip, 0, 255)))
+
+
+# --- walls of a town ---
+
+def riviera_wall(colour, seed, shutters=(120, 96, 70), modern=False):
+    """Four storeys of a rendered house on the coast, 12 x 12 m: tall windows with shutters, balconies, mouldings."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        size, floor, axis = 768, 192, 192
+        image = Image.new("RGB", (size, size), colour)
+        pen = ImageDraw.Draw(image)
+        tone = lambda c, k: tuple(int(np.clip(v * k, 0, 255)) for v in c)
+        for f in range(4):
+            y = f * floor
+            pen.rectangle([0, y, size, y + 9], fill=tone(colour, 1.13))
+            pen.rectangle([0, y + 10, size, y + 13], fill=tone(colour, 0.7))
+            for a in range(4):
+                x = a * axis + axis // 2
+                dark = rng.uniform(0.7, 1.25)
+                if modern:
+                    pen.rectangle([x - 88, y + 34, x + 88, y + 170], fill=tone((46, 60, 74), dark))
+                    pen.line([(x, y + 34), (x, y + 170)], fill=tone(colour, 0.95), width=5)
+                    pen.polygon([(x - 80, y + 168), (x - 30, y + 36), (x - 4, y + 36), (x - 54, y + 168)], fill=tone((70, 88, 104), dark))
+                    if rng.random() < 0.4:
+                        pen.rectangle([x - 88, y + 34, x + 88, y + 34 + int(rng.uniform(20, 70))], fill=tone((214, 206, 188), rng.uniform(0.85, 1.05)))
+                    continue
+                pen.rectangle([x - 38, y + 26, x + 38, y + 172], fill=tone(colour, 1.16))
+                pen.rectangle([x - 44, y + 20, x + 44, y + 29], fill=tone(colour, 1.2))
+                pen.rectangle([x - 44, y + 30, x + 44, y + 33], fill=tone(colour, 0.68))
+                pen.rectangle([x - 27, y + 36, x + 27, y + 172], fill=tone((40, 50, 62), dark))
+                pen.line([(x, y + 36), (x, y + 172)], fill=(222, 218, 208), width=4)
+                pen.line([(x - 27, y + 78), (x + 27, y + 78)], fill=(222, 218, 208), width=4)
+                if rng.random() < 0.8:
+                    for s in (-1, 1):
+                        x0, x1 = sorted((x + s * 29, x + s * 58))
+                        pen.rectangle([x0, y + 36, x1, y + 172], fill=tone(shutters, rng.uniform(0.9, 1.08)))
+                        for q in range(y + 42, y + 170, 8):
+                            pen.line([(x0 + 3, q), (x1 - 3, q)], fill=tone(shutters, 0.72), width=2)
+                else:
+                    pen.rectangle([x - 27, y + 36, x + 27, y + 100], fill=tone(shutters, 1.0))
+            # a balcony in front of the windows: slab and iron rail
+            if not modern and f % 2 == 1:
+                for k in range(0, size, 12):
+                    pen.line([(k, y + 132), (k, y + 178)], fill=(48, 48, 52), width=3)
+                pen.rectangle([0, y + 129, size, y + 133], fill=(48, 48, 52))
+                pen.rectangle([0, y + 176, size, y + 186], fill=tone(colour, 1.18))
+                pen.rectangle([0, y + 187, size, y + 191], fill=tone(colour, 0.55))
+            if modern:
+                pen.rectangle([0, y + 118, size, y + 176], fill=tone((196, 206, 210), 0.95))
+                pen.rectangle([0, y + 116, size, y + 120], fill=(236, 236, 234))
+                pen.rectangle([0, y + 176, size, y + 188], fill=tone(colour, 1.1))
+        return sc.shade(image, seed, 0.05, (0.8, 8, 60))
+    return draw
+
+
+def shop_front(seed=9):
+    """Ground floors, 24 x 4 m: arches, windows and awnings."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (1536, 256), (206, 196, 178))
+    pen = ImageDraw.Draw(image)
+    awnings = [(150, 40, 44), (34, 74, 60), (232, 226, 212), (40, 60, 104), (196, 156, 84), (120, 40, 50)]
+    for k in range(12):
+        x = k * 128
+        warm = rng.uniform(0.55, 1.05)
+        pen.rectangle([x + 12, 58, x + 116, 246], fill=(34, 40, 48))
+        pen.rectangle([x + 20, 96, x + 60, 220], fill=tuple(int(c * warm) for c in (176, 150, 112)))
+        pen.rectangle([x + 68, 96, x + 108, 246], fill=(52, 60, 70))
+        pen.rectangle([x + 12, 220, x + 62, 246], fill=(70, 62, 54))
+        colour = awnings[int(rng.integers(6))]
+        if rng.random() < 0.75:
+            pen.polygon([(x + 8, 50), (x + 120, 50), (x + 126, 108), (x + 2, 108)], fill=colour)
+            for s in range(x + 8, x + 120, 26):
+                pen.polygon([(s, 50), (s + 12, 50), (s + 13, 108), (s - 1, 108)], fill=tuple(min(255, int(c * 1.0 + 50)) for c in colour))
+        pen.rectangle([x, 22, x + 128, 48], fill=(228, 220, 202))
+    pen.rectangle([0, 0, 1536, 10], fill=(232, 224, 206))
+    pen.rectangle([0, 10, 1536, 14], fill=(120, 112, 98))
+    return sc.shade(image, seed, 0.03)
+
+
+def stone_wall(seed=51, colour=(172, 162, 144)):
+    """A retaining wall of cut stone, 4 x 4 m."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (512, 512), (116, 108, 94))
+    pen = ImageDraw.Draw(image)
+    for row in range(10):
+        y, x = row * 51, -int(rng.integers(0, 60))
+        while x < 512:
+            wide = int(rng.integers(50, 120))
+            k = rng.uniform(0.82, 1.1)
+            for shift in (0, 512):
+                pen.rectangle([x + 2 + shift, y + 2, x + wide - 2 + shift, y + 49], fill=tuple(int(c * k) for c in colour))
+            x += wide
+    return sc.shade(image, seed, 0.1, (1, 5, 40))
+
+
+def paving(seed=52, colour=(150, 142, 130)):
+    """Pavement slabs, 4 x 4 m."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (512, 512), (112, 106, 98))
+    pen = ImageDraw.Draw(image)
+    for y in range(0, 512, 64):
+        for x in range(-32 * (y // 64 % 2), 512, 64):
+            k = rng.uniform(0.93, 1.05)
+            pen.rectangle([x + 1, y + 1, x + 62, y + 62], fill=tuple(int(c * k) for c in colour))
+    return sc.shade(image, seed, 0.08, (1, 8, 60))
+
+
+def grand_wall(colour=(226, 212, 180), seed=33):
+    """The front of a palace of pleasure, 12 x 16 m: a high arched floor below, a row of windows and a cornice above."""
+    image = Image.new("RGB", (768, 1024), colour)
+    pen = ImageDraw.Draw(image)
+    tone = lambda k: tuple(int(np.clip(v * k, 0, 255)) for v in colour)
+    pen.rectangle([0, 0, 768, 30], fill=tone(1.14))
+    pen.rectangle([0, 30, 768, 38], fill=tone(0.6))
+    for k in range(0, 768, 32):
+        pen.rectangle([k + 6, 40, k + 22, 58], fill=tone(1.12))
+    pen.rectangle([0, 330, 768, 372], fill=tone(1.12))
+    pen.rectangle([0, 372, 768, 380], fill=tone(0.6))
+    for a in range(2):
+        x = a * 384 + 192
+        for s in (-1, 1):                     # twin columns
+            for d in (158, 186):
+                pen.rectangle([x + s * d - 9, 400, x + s * d + 9, 980], fill=tone(1.15))
+                pen.rectangle([x + s * d + 5, 400, x + s * d + 9, 980], fill=tone(0.8))
+        pen.pieslice([x - 118, 430, x + 118, 666], 180, 360, fill=(44, 52, 62))
+        pen.rectangle([x - 118, 548, x + 118, 990], fill=(44, 52, 62))
+        pen.arc([x - 130, 418, x + 130, 678], 180, 360, fill=tone(1.2), width=14)
+        for v in (-60, 0, 60):
+            pen.line([(x + v, 440 + abs(v)), (x + v, 990)], fill=(170, 144, 92), width=6)
+        for y in (548, 700, 850):
+            pen.line([(x - 118, y), (x + 118, y)], fill=(170, 144, 92), width=6)
+        for w in (-100, 0, 100):
+            pen.rectangle([x + w - 30, 110, x + w + 30, 300], fill=(44, 52, 62))
+            pen.rectangle([x + w - 38, 96, x + w + 38, 110], fill=tone(1.18))
+            pen.line([(x + w, 110), (x + w, 300)], fill=(206, 196, 170), width=5)
+        pen.ellipse([x - 22, 384, x + 22, 428], fill=(176, 150, 92))
+    pen.rectangle([0, 990, 768, 1024], fill=tone(0.72))
+    return sc.shade(image, seed, 0.04)
+
+
+def brick_wall(seed, colour=(170, 92, 62), render=0.35):
+    """Self-built houses, 12 x 12 m: bare hollow bricks between concrete posts, some storeys rendered and painted."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        size = 768
+        image = Image.new("RGB", (size, size), colour)
+        pen = ImageDraw.Draw(image)
+        paint = [(206, 194, 168), (150, 166, 170), (204, 176, 130), (184, 190, 174), (190, 150, 132), (214, 212, 204)][seed % 6]
+        for y in range(0, size, 12):
+            for x in range(-(y // 12 % 2) * 12, size, 24):
+                k = rng.uniform(0.86, 1.14)
+                pen.rectangle([x, y, x + 22, y + 10], fill=tuple(int(c * k) for c in colour))
+        for f in range(4):
+            y = f * 192
+            for a in range(2):
+                x = a * 384
+                if rng.random() < render:
+                    pen.rectangle([x, y, x + 383, y + 191], fill=paint if rng.random() < 0.8 else (176, 172, 164))
+                for w in (96, 288):
+                    if rng.random() < 0.85:
+                        wide = int(rng.uniform(34, 56))
+                        pen.rectangle([x + w - wide - 5, y + 55, x + w + wide + 5, y + 139], fill=(206, 204, 198))
+                        pen.rectangle([x + w - wide, y + 60, x + w + wide, y + 134], fill=(44, 48, 56))
+                        pen.line([(x + w, y + 60), (x + w, y + 134)], fill=(190, 190, 188), width=4)
+            pen.rectangle([0, y, size, y + 14], fill=(150, 146, 138))
+        for x in (0, 378, 760):
+            pen.rectangle([x, 0, x + 12, size], fill=(150, 146, 138))
+        return sc.shade(image, seed, 0.08, (0.8, 8, 60))
+    return draw
+
+
+def railing():
+    """Iron rail of a balcony or terrace, with gaps."""
+    image = Image.new("RGBA", (256, 128), (60, 60, 64, 0))
+    pen = ImageDraw.Draw(image)
+    for x in range(4, 256, 16):
+        pen.rectangle([x, 0, x + 4, 127], fill=(58, 58, 62, 255))
+    pen.rectangle([0, 0, 255, 12], fill=(58, 58, 62, 255))
+    pen.rectangle([0, 112, 255, 122], fill=(58, 58, 62, 255))
+    return image
+
+
+def cupola(r, y, high, material="COPPER", sides=12):
+    """A dome with a lantern on top, over the middle."""
+    t = np.linspace(0, 2 * np.pi, sides + 1)
+    rings = [(r, 0), (r * 1.04, high * 0.1), (r * 0.92, high * 0.34), (r * 0.66, high * 0.56), (r * 0.3, high * 0.7), (r * 0.22, high * 0.72), (r * 0.22, high * 0.86), (0.05, high)]
+    p = np.array([[[q * np.cos(a), y + h, -q * np.sin(a)] for a in t] for q, h in rings])
+    n = len(rings) - 1
+    return {material: [sc.quads([[p[i, k], p[i, k + 1], p[i + 1, k + 1], p[i + 1, k]] for i in range(n) for k in range(sides)], [[[k / 3, 1], [k / 3 + .33, 1], [k / 3 + .33, 0], [k / 3, 0]] for i in range(n) for k in range(sides)])]}
+
+
+def grand_block(half_x, half_z, high, y=0.0):
+    """Walls in the grand style round a rectangle, and a copper mansard above them."""
+    corners = [(-half_x, half_z), (half_x, half_z), (half_x, -half_z), (-half_x, -half_z)]
+    walls, uvs = [], []
+    for (a, b), (c, d) in zip(corners, corners[1:] + corners[:1]):
+        long = max(1, round(np.hypot(c - a, d - b) / 12))
+        walls.append([[a, y - 3, b], [c, y - 3, d], [c, y + high, d], [a, y + high, b]])
+        uvs.append([[0, 1.0], [long, 1.0], [long, 0], [0, 0]])
+    roof = sc.hip_roof(half_x + 0.5, half_z + 0.5, y + high, y + high + min(half_x, half_z) * 0.5, top=0.62)
+    return {"GRAND_WALL": [sc.quads(walls, uvs)], "COPPER": [roof]}
+
+
+def casino():
+    """A palace of pleasure on a square: long front, two towers with cupolas and a glass canopy. The front looks at +z."""
+    out = vn.join(grand_block(33, 15, 15.5), vn.shifted(grand_block(13, 6, 18.5), 0, 0, 14))
+    for x in (-15.5, 15.5):
+        out = vn.join(out, vn.shifted(grand_block(3.6, 3.6, 25), x, 0, 16), vn.shifted(cupola(4.0, 25.5, 11), x, 0, 16))
+    out = vn.join(out, vn.shifted(cupola(8, 21, 12), 0, 0, 4))
+    out = vn.join(out, {"STAND_ROOF": [sc.block([-9, 5.0, 19.5], [9, 5.3, 25.5], bottom=True)], "DARK_STEEL": [sc.block([x - .12, -1, 25], [x + .12, 5, 25.24]) for x in (-8.6, -3, 3, 8.6)], "STAND_CONCRETE": [sc.block([-24, -2, 14], [24, 0.35, 24.5])]})
+    return out
+
+
+def link_bridge(span, clear=6.6, wide=5.0, high=3.4):
+    """A closed glass footbridge across the road, along z, from a hotel to the pits."""
+    half, top = span / 2, clear + high
+    glass = [[[s * wide / 2, clear + .5, -s * half * -1], [s * wide / 2, clear + .5, s * half * -1], [s * wide / 2, top - .3, s * half * -1], [s * wide / 2, top - .3, -s * half * -1]] for s in (-1, 1)]
+    out = {"GLASS_CURTAIN": [sc.quads(glass, [[[0, 0.9], [span / 24, 0.9], [span / 24, 0.4], [0, 0.4]]] * 2)],
+           "STAND_FASCIA": [sc.block([-wide / 2 - .15, clear - .35, -half], [wide / 2 + .15, clear + .5, half], bottom=True), sc.block([-wide / 2 - .3, top - .3, -half], [wide / 2 + .3, top + .15, half], bottom=True)],
+           "STAND_STEEL": [], "STAND_CONCRETE": []}
+    for z in np.arange(-half, half + 0.1, 5):
+        for s in (-1, 1):
+            out["STAND_STEEL"].append(sc.block([s * (wide / 2 + .03) - .1, clear + .4, z - .1], [s * (wide / 2 + .03) + .1, top - .2, z + .1]))
+    for z in (-half + 1.2, half - 1.2):
+        out["STAND_CONCRETE"].append(sc.block([-1.1, -3, z - .9], [1.1, clear - .3, z + .9]))
+    return out
+
+
+def water_tower(high=26.0):
+    """A concrete water tower like a mushroom."""
+    t = np.linspace(0, 2 * np.pi, 17)
+    rings = [(2.6, -2), (2.0, high * 0.6), (3.2, high * 0.7), (8.5, high * 0.84), (8.8, high * 0.98), (7.6, high), (0.05, high + 1.2)]
+    p = np.array([[[q * np.cos(a), h, -q * np.sin(a)] for a in t] for q, h in rings])
+    return {"STAND_CONCRETE": [sc.quads([[p[i, k], p[i, k + 1], p[i + 1, k + 1], p[i + 1, k]] for i in range(6) for k in range(16)], [[[k / 4, 1], [k / 4 + .25, 1], [k / 4 + .25, 0], [k / 4, 0]] for i in range(6) for k in range(16)])]}
+
+
+def roof_tank(r=0.75, high=1.3):
+    """The blue water tank that stands on every second roof."""
+    t = np.linspace(0, 2 * np.pi, 9)
+    p = np.array([[[q * np.cos(a), h, -q * np.sin(a)] for a in t] for q, h in ((r * .85, 0), (r, high), (0.02, high + .3))])
+    return {"TANK": [sc.quads([[p[i, k], p[i, k + 1], p[i + 1, k + 1], p[i + 1, k]] for i in range(2) for k in range(8)], np.tile([[0, 1], [1, 1], [1, 0], [0, 0]], (16, 1, 1)))]}
+
+
+def hangar(half_x=22.0, half_z=26.0, high=11.0, n=12):
+    """An old aircraft hangar with a round roof; the doors look at +z."""
+    a = np.linspace(0, np.pi, n + 1)
+    x, y = half_x * np.cos(a), 2.2 + (high - 2.2) * np.sin(a)
+    skin = [[[x[i], y[i], half_z], [x[i], y[i], -half_z], [x[i + 1], y[i + 1], -half_z], [x[i + 1], y[i + 1], half_z]] for i in range(n)]
+    out = {"SHED_WALL": [sc.quads(skin, [[[0, i / 2], [half_z / 2, i / 2], [half_z / 2, i / 2 + .5], [0, i / 2 + .5]] for i in range(n)]), sc.block([-half_x, -2, -half_z], [half_x, 2.25, half_z])], "DARK_STEEL": []}
+    for s in (1, -1):
+        fan = [[[x[i], y[i], s * (half_z - .4)], [x[i + 1], y[i + 1], s * (half_z - .4)], [x[i + 1], 2.2, s * (half_z - .4)], [x[i], 2.2, s * (half_z - .4)]][::s] for i in range(n)]
+        out["SHED_WALL"].append(sc.quads(fan, [[[0, 0], [1, 0], [1, 1], [0, 1]]] * n))
+        door = [[-half_x * .72, -1, s * (half_z + .06)], [half_x * .72, -1, s * (half_z + .06)], [half_x * .72, high * .66, s * (half_z + .06)], [-half_x * .72, high * .66, s * (half_z + .06)]]
+        out["DARK_STEEL"].append(sc.quads([door[::s]], [[[0, 1], [4, 1], [4, 0], [0, 0]]]))
+    return out
+
+
+def old_concrete(seed=77):
+    """Weathered slabs of the old banking: joints, repairs, moss and rust."""
+    image = np.asarray(sc.shade(Image.new("RGB", (512, 512), (142, 138, 126)), seed, 0.16, (1, 7, 50)), float).copy()
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:512, :512]
+    moss = np.clip(sc.grain((512, 512), seed + 1, 4, 30), 0, None)
+    moss = np.clip(moss / max(moss.std(), 1e-6) * 0.35 - 0.1, 0, 0.75)[..., None]
+    image = image * (1 - moss) + np.array((84, 92, 56)) * moss
+    out = Image.fromarray(np.uint8(np.clip(image, 0, 255)))
+    pen = ImageDraw.Draw(out)
+    for k in range(0, 512, 128):
+        pen.line([(0, k), (512, k)], fill=(74, 72, 62), width=3)
+    pen.line([(0, 0), (0, 512)], fill=(74, 72, 62), width=4)
+    pen.line([(256, 0), (256, 512)], fill=(74, 72, 62), width=3)
+    for _ in range(14):
+        a, b = rng.uniform(0, 512, 2)
+        path = [(a, b)]
+        for _ in range(7):
+            a, b = a + rng.uniform(-22, 22), b + rng.uniform(6, 34)
+            path.append((a, b))
+        pen.line(path, fill=(82, 80, 70), width=2)
+    return out
+
+
+def suite(k=0, long=42.0, deep=11.0):
+    """A temporary guest pavilion for a race weekend: two glass floors on a steel frame, a roof terrace with sunshades. It looks at +z."""
+    a, b = long / 2, deep / 2
+    glass = lambda y0, y1, z, u: sc.quads([[[-a + .3, y0, z], [a - .3, y0, z], [a - .3, y1, z], [-a + .3, y1, z]]], [[[u, .92], [u + long / 24, .92], [u + long / 24, .4], [u, .4]]])
+    out = {"GLASS_CURTAIN": [glass(1.1, 4.3, b - 1.6, .1), glass(4.9, 8.2, b - .4, .4)], "STAND_FASCIA": [], "STAND_STEEL": [], "AWNING": [], "PEOPLE": []}
+    out["STAND_FASCIA"] += [sc.block([-a, .75, -b], [a, 1.1, b], bottom=True), sc.block([-a, 4.3, -b], [a, 4.9, b], bottom=True), sc.block([-a, 8.2, -b], [a, 8.8, b + .3], bottom=True), sc.block([-a, 1.1, -b], [a, 8.2, -b + .3])]
+    out["STAND_FASCIA"] += [sc.block([x - .15, 1.1, -b], [x + .15, 8.2, b - .3]) for x in (-a + .15, a - .15)]
+    for x in np.arange(-a + .3, a, 6.0):
+        out["STAND_STEEL"] += [sc.block([x - .1, -2, b - .3], [x + .1, 8.2, b - .1]), sc.block([x - .1, -2, -b + .3], [x + .1, .8, -b + .5])]
+    for y in (1.1, 8.8):
+        out["STAND_STEEL"] += [sc.block([-a, y + h, b - .1], [a, y + h + .05, b - .04], bottom=True) for h in (.5, 1.05)]
+        out["PEOPLE"].append(vn.row_of_people(np.array([[x, b - .6] for x in np.linspace(-a + 2, a - 2, 4)]), np.full(4, y), k % 4, k * .37))
+    for n, x in enumerate(np.arange(-a + 3, a - 2, 4.4)):
+        q, v = np.array([[x - 1.6, 11.0, 1.4], [x + 1.6, 11.0, 1.4], [x + 1.6, 11.5, -1.6], [x - 1.6, 11.5, -1.6]]), (k % 4) * .25
+        uv = np.array([[0, v + .24], [.7, v + .24], [.7, v + .01], [0, v + .01]])
+        out["AWNING"] += [sc.quads([q], [uv]), sc.quads([q[::-1]], [uv[::-1]])]
+        out["STAND_STEEL"].append(vn.beam([x, 8.8, 0], [x, 11.2, 0], .09, sides=3))
+    return out
+
+
+def crane(high=38.0, lean=16.0):
+    """A mobile crane with its boom up, as they stand behind the barriers to lift stranded cars or a camera."""
+    out = {"SIGNAL_ORANGE": [sc.block([-1.35, 1.0, -5.5], [1.35, 1.9, 5.5], bottom=True), sc.block([-1.3, 1.9, 3.4], [1.3, 3.3, 5.5]), sc.block([-1.2, 2.0, -3.2], [.2, 3.9, .6])], "DARK_STEEL": [], "TRUSS": []}
+    for z in (-4.2, -2.6, 2.4, 4.0):
+        for x in (-1.15, 1.15):
+            out["DARK_STEEL"].append(vn.beam([x - .2, .65, z], [x + .2, .65, z], 1.25, sides=8))
+    for z in (-5, 1.5):
+        out["DARK_STEEL"].append(sc.block([-3.2, .5, z - .2], [3.2, .8, z + .2]))
+        out["DARK_STEEL"] += [sc.block([x - .4, -.5, z - .4], [x + .4, .5, z + .4]) for x in (-3.1, 3.1)]
+    foot, top = np.array([.7, 2.8, -2.0]), np.array([.7, high, lean - 2.0])
+    middle = foot + (top - foot) * .45
+    out["SIGNAL_ORANGE"].append(vn.beam(foot, middle, .95))
+    out["TRUSS"].append(vn.truss(middle, top, .7))
+    out["DARK_STEEL"] += [vn.beam(top, top - [0, 9.0, 0], .06, sides=3), sc.block(top - [.3, 9.9, .3], top - [-.3, 9.0, -.3])]
+    return out
+
+
+# --- what stands at one place only; each is given the circuit ---
+def place(c, parts, x, z, face, clear, y=None):
+    """A building at a point of the map, looking at another point; nothing else is built within `clear` metres."""
+    if y is None:
+        ring = np.array([x, z]) + clear * 0.7 * np.array([[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]])
+        y = float(np.percentile(c.land.height(ring), 70))
+    c.drop(parts, x, z, np.arctan2(face[0] - x, face[1] - z), y)
+    c.built.append(Point(x, z).buffer(clear + 4))
+
+
+def helene(c):
+    place(c, casino(), 440, 679, (440, 600), 36)
+    place(c, sc.church(True, 15.0), 372, 78, (336, 93), 9)
+    c.moor((-170, 80, 300, 500), 8.0, 150)
+    # the open air pool between the two bends of the harbour front
+    basin, rim = box(52, 41, 100, 60), box(47, 37, 105, 64)
+    basin, rim = (g.difference(c.free.buffer(1.0)).difference(c.garages.buffer(2)) for g in (basin, rim))
+    y = float(c.land.height([[76, 50]])[0])
+    c.flat_shape(rim.difference(basin), y + 0.35, "STAND_CONCRETE", 0.25)
+    c.flat_shape(basin, y + 0.22, "POOL", 0.1)
+    c.built.append(rim.buffer(4))
+
+
+def aldermoor(c):
+    span = 46.0
+    i = c.tree.query([-41, 0])[1]
+    c.drop(link_bridge(span), -41, 1.0, 0, c.heights[i])
+    c.drop({"STAND_FASCIA": [sc.block([-6, -2, -8], [6, 13, 0])], "GLASS_CURTAIN": [sc.quads([[[-5.5, 0.4, 0.05], [5.5, 0.4, 0.05], [5.5, 12.4, 0.05], [-5.5, 12.4, 0.05]]], [[[0, 1], [0.5, 1], [0.5, 0], [0, 0]]])]}, -41, 1.0 - span / 2, 0, c.heights[i])
+
+
+def lagoverde(c):
+    for x, z in ((-560, -120), (330, -560)):
+        place(c, water_tower(), x, z, (0, 0), 10)

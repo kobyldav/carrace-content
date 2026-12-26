@@ -2,6 +2,10 @@
 
 The keys mean the same as in real_circuits.py; build_more.py adds a few of its own.
 """
+import numpy as np
+
+import places as pl
+import scenery as sc
 
 
 def bridge(slot, at, place):
@@ -16,6 +20,21 @@ def tower(slot, position, face, place):
     return {"slot": slot, "kind": "tower", "position": position, "face": face, "place": place}
 
 
+def hairpin(raw):
+    """The map draws the bend below the hotel with a handful of points; lay it out at its real size."""
+    a = np.hypot(*(raw - [608, 790]).T).argmin()
+    b = a + 5 + np.hypot(*(raw[a + 5:a + 120] - [588, 835]).T).argmin()
+    turn = np.radians(np.arange(-90, 91, 15))
+    bend = np.c_[518 - 13 * np.cos(turn), 811 + 13 * np.sin(turn)]
+    way = np.vstack([[(608, 790), (596, 793), (580, 791), (560, 790), (540, 793)], bend, [(535, 822), (552, 815), (566, 810), (575, 809), (582, 812), (587, 819), (588, 829)]])
+    return np.vstack([raw[:a], way, raw[b:]])
+
+
+# Height of the road above the sea at points along the lap: the terrain map mixes the streets with the cliffs and roofs beside them.
+HELENE_HEIGHTS = [((-100, 0), 5.5), ((150, 14), 5.5), ((250, 40), 6.5), ((336, 93), 8), ((325, 300), 19), ((320, 470), 30), ((334, 600), 39), ((435, 628), 44), ((500, 618), 43), ((560, 690), 38), ((618, 770), 30), ((575, 791), 26), ((505, 811), 19.5), ((575, 809), 15.5), ((588, 835), 13), ((586, 890), 8.5),
+                  ((480, 863), 7.5), ((376, 793), 8), ((297, 660), 7), ((285, 620), 6), ((277, 421), 2.8), ((261, 377), 2.3), ((309, 137), 2.2), ((204, 69), 2.0), ((21, 74), 2.0), ((-100, 60), 2.0), ((-184, 69), 2.5), ((-120, 15), 4.2)]
+
+
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
@@ -25,7 +44,7 @@ MORE = {
         "widths": [(560, 650, 1.12), (4830, 5230, 1.08), (3640, 3920, 0.95), (2216, 2380, 0.95)],
         "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 21.5, "depth": 20, "bays": 40, "bay": 6.6, "middle": -22, "lane": 14.0, "floors": 3, "boxes": 13, "yard": 58},
         "remove": [(-55, 40), (115, 40), (-150, 40), (-20, 40), (30, 40), (90, 40)],
-        "tones": {"GRASS_A": (72, 98, 44), "GRASS_B": (74, 98, 46)}, "dry": 0.45,
+        "tones": {"TREES_LEAF": (72, 96, 48), "GRASS_A": (72, 98, 44), "GRASS_B": (74, 98, 46)}, "dry": 0.45,
         "tarmac": [(590, 760, -1, 30, {"lead": 0.6}), (1830, 1960, 1, 16, {"lead": 0.5}), (4800, 4960, -1, 22, {"lead": 0.5}), (3620, 3720, 1, 12, {})],
         "gravel": [(850, 1290, -1, 17, {}), (1850, 1990, 1, 14, {"gap": 18}), (2210, 2440, -1, 22, {}), (2560, 2740, -1, 24, {}), (3640, 3740, 1, 14, {"gap": 14}), (3730, 3870, -1, 17, {}), (3860, 3970, 1, 17, {}), (4860, 5290, -1, 26, {"gap": 6})],
         "paint": [(610, 740, -1, 5, {})],
@@ -43,6 +62,7 @@ MORE = {
         "far": 8600, "far_look": {"wood": (44, 62, 34), "open": (104, 108, 74), "wood_slope": (0.05, 0.16), "bare": (1500, (110, 106, 98))},
         "look": {"wall": (222, 224, 222), "teeth": (30, 110, 62), "scrim": ((22, 104, 58), (240, 240, 236), (196, 34, 42)), "flags": [("v", [(24, 128, 70), (240, 240, 236), (204, 36, 46)]), (204, 36, 46), (24, 128, 70)], "seats": [(176, 40, 44), (200, 204, 206), (40, 108, 70)], "tiles": (150, 84, 58),
                  "house": (226, 206, 164), "house_b": (206, 160, 112), "steel": (54, 96, 74), "accent": (24, 100, 60), "bands": [(0, 1.6, (36, 104, 62)), (1.6, 1.8, (200, 200, 196)), (4.4, 7.4, (150, 30, 36)), (7.8, 8.6, (36, 104, 62))], "paint": ((150, 34, 36), (196, 196, 190)), "turf": (38, 96, 52), "canopy": (62, 78, 42)},
+        "oval": [[231256009, 34404638, 19983025, 1313098146, 1313098145], [1313097098, 19982933, 725687995, 725687994, 34404729, 34404730, 231256008]], "sights": [(lambda: pl.suite(0), 640, 1, 16, 0, 17), (lambda: pl.suite(1), 1780, -1, 16, 0, 17), (lambda: pl.suite(2), 3560, -1, 16, 0, 17), (lambda: pl.suite(3), 4760, 1, 16, 0, 17), (lambda: pl.suite(0), 2160, -1, 16, 0, 17), (lambda: pl.suite(1), 3920, 1, 16, 0, 17), (lambda: sc.church(False, 26), 2620, -1, 90, 0.4, 14), (lambda: pl.crane(38), 560, -1, 11, 1.1, 6), (lambda: pl.crane(44), 1900, -1, 11, 1.1, 6), (lambda: pl.crane(38), 2480, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3800, 1, 11, 2, 6), (lambda: pl.crane(46), 4980, 1, 11, 1.1, 6)],
         "landmarks": [],
         "banners": [bridge("bridge_1", 300, "Bridge over the main straight"), bridge("bridge_2", 1560, "Bridge on the run to the second chicane"), bridge("bridge_3", 2900, "Bridge on the run to the third chicane"), bridge("bridge_4", 4240, "Bridge on the back straight"),
                     row("straight_1", 5440, 5700, -1, "Boards along the main straight"), row("turn_1", 610, 730, -1, "Boards outside the first chicane"), row("turn_3", 960, 1180, -1, "Boards outside the long right"), row("turn_4", 1850, 1950, 1, "Boards outside the second chicane"),
@@ -57,25 +77,26 @@ MORE = {
         "widths": [(720, 980, 1.05), (1760, 2160, 0.95), (3440, 4090, 0.96), (5340, 5660, 1.06)],
         "garages": {"style": "wing", "lean": 1.6, "front": 25.5, "depth": 28, "bays": 44, "bay": 8.0, "middle": -6, "lane": 16.0, "floors": 3, "boxes": 13, "yard": 60, "roof_reach": 9},
         "remove": [(0, 40), (-150, 40), (100, 40), (-41, 20), (-41, -5)],
-        "tones": {"GRASS_A": (78, 104, 48), "GRASS_B": (80, 104, 50)}, "dry": 0.6,
+        "tones": {"TREES_LEAF": (76, 100, 52), "GRASS_A": (78, 104, 48), "GRASS_B": (80, 104, 50)}, "dry": 0.6,
         "tarmac": [(245, 430, -1, 34, {"lead": 0.45}), (440, 620, 1, 18, {}), (690, 850, -1, 26, {"lead": 0.5}), (860, 1010, 1, 22, {}), (1070, 1250, 1, 24, {}), (1730, 1880, 1, 30, {"lead": 0.55}), (1990, 2230, -1, 14, {}), (2880, 3120, -1, 22, {}), (3540, 3690, -1, 12, {}), (4810, 5050, -1, 22, {"lead": 0.4}), (5440, 5720, -1, 26, {})],
         "gravel": [(270, 430, -1, 12, {"gap": 36}), (1750, 1880, 1, 12, {"gap": 32}), (2010, 2240, -1, 18, {"gap": 16}), (2350, 2580, -1, 18, {}), (2900, 3140, -1, 18, {"gap": 24}), (3560, 3700, -1, 16, {"gap": 14}), (3700, 3850, 1, 20, {}), (3860, 4030, -1, 20, {}), (4040, 4160, 1, 16, {}), (4830, 5080, -1, 20, {"gap": 24}), (5480, 5700, -1, 12, {"gap": 28})],
         "paint": [(270, 420, -1, 7, {}), (700, 840, -1, 7, {}), (4830, 5040, -1, 7, {}), (5450, 5700, -1, 7, {})],
         "hard": [(5680, 240, -1, 6), (5680, 240, 1, 4)],
         "verges": [(0, 240, -1, 6), (5690, 5880, -1, 6)],
         "stand_options": {(185, -40): {"depth": 26, "roof": True}, (-160, -42): {"depth": 26}, (520, -400): {"depth": 28}, (630, -505): {"depth": 26}, (790, -525): {"depth": 24}, (900, -515): {"depth": 24}, (755, 585): {"depth": 26}},
-        "stands_at": [(5060, -1, 110, 20, {}), (4900, -1, 90, 20, {}), (5520, -1, 130, 22, {"roof": True}), (5640, -1, 70, 22, {"roof": True}), (4560, -1, 120, 16, {})],
-        "banks": [(1200, 1420, -1, 8, 4), (4180, 4420, -1, 9, 4), (3140, 3380, -1, 9, 4), (2600, 2760, -1, 8, 4), (5120, 5300, -1, 8, 4)],
+        "stands_at": [(5060, -1, 110, 20, {}), (4900, -1, 90, 20, {}), (5520, -1, 130, 22, {"roof": True}), (5640, -1, 70, 22, {"roof": True}), (4560, -1, 120, 16, {}), (1330, 1, 110, 16, {}), (3400, -1, 110, 18, {}), (4300, 1, 100, 16, {})],
+        "banks": [(1200, 1420, -1, 8, 4), (4180, 4420, -1, 9, 4), (3140, 3380, -1, 9, 4), (2600, 2760, -1, 8, 4), (5120, 5300, -1, 8, 4), (3330, 3460, 1, 8, 3), (4480, 4620, -1, 8, 4)],
         "brake_boards": [(725, -1), (1760, 1), (4825, -1), (5345, -1), (2890, -1)],
         "screens": [(420, 1, 13, 8), (830, 1, 13, 8), (1900, 1, 13, 8), (2190, 1, 11, 8), (3040, 1, 13, 8), (3870, -1, 11, 8), (5050, 1, 13, 8), (5700, -1, 11, 28)],
         "flag_rows": [(1260, 1500, -1, 2.5), (4260, 4500, 1, 2.5), (2560, 2760, 1, 2.5), (40, 220, -1, 2.5)], "villages": [(1300, 1390, 1, 14), (4440, 4540, 1, 14), (3170, 3260, 1, 14)], "drs": [(1180, 1), (4120, -1), (1200, -1)],
-        "belts": {"none": 3, "scrim": 4, "TREE_OAK": 2, "TREE_ROWAN": 2, "TREE_BUSH": 4, "mound": 4, "cabins": 2}, "camps": 9,
+        "belts": {"none": 0.5, "scrim": 5, "TREE_OAK": 4, "TREE_ROWAN": 3, "TREE_BUSH": 3, "mound": 3, "cabins": 3}, "camps": 12, "fences": [(1100, 1720, -1), (1280, 1700, 1), (2420, 2860, -1), (4120, 4780, -1), (4160, 4700, 1), (5080, 5340, -1)],
         "bank": (13, 60), "height_smooth": 24, "cars": 1300, "parked": 0.6, "pitched_below": 260,
         "trees": {"detail": 60, "count": 4200, "space": 5.0, "canopy": 13, "loose": 0.002, "size": 1.0, "mix": {"TREE_OAK": 5, "TREE_ROWAN": 3, "TREE_BUSH": 4}},
         "far": 8600, "far_look": {"wood": (44, 62, 34), "open": (96, 110, 58), "wood_slope": (0.05, 0.16)},
         "look": {"wall": (24, 36, 74), "waves": ((190, 30, 44), (226, 228, 232)), "scrim": ((20, 34, 78), (240, 240, 238), (196, 30, 46)), "flags": [(230, 230, 228), (20, 40, 96), (200, 30, 46)], "seats": [(36, 60, 116), (190, 196, 204), (170, 38, 46)], "tiles": (116, 74, 56),
                  "house": (176, 116, 84), "house_b": (206, 196, 174), "bands": [(0, 1.8, (44, 92, 56)), (1.8, 2.0, (200, 200, 196)), (4.4, 7.6, (30, 50, 104)), (8.0, 9.0, (168, 36, 44))], "paint": ((34, 54, 108), (170, 176, 184)), "roof": (206, 210, 214)},
-        "landmarks": [],
+        "glass": {(-42, -50): 16.0}, "sights": [(lambda: pl.suite(0), 1230, -1, 16, 0, 17), (lambda: pl.suite(1), 1500, 1, 16, 0, 17), (lambda: pl.suite(2), 2520, 1, 16, 0, 17), (lambda: pl.suite(3), 2720, -1, 16, 0, 17), (lambda: pl.suite(0), 4200, -1, 16, 0, 17), (lambda: pl.suite(1), 4640, 1, 16, 0, 17), (lambda: pl.suite(2), 5300, -1, 16, 0, 17), (lambda: pl.suite(3), 450, 1, 16, 0, 17), (lambda: pl.suite(1), 1080, -1, 16, 0, 17), (lambda: pl.suite(2), 3300, 1, 16, 0, 17), (sc.big_wheel, 4980, 1, 60, 0, 24), (pl.hangar, 1350, -1, 60, 0.2, 30), (pl.hangar, 4350, -1, 46, -0.1, 30), (pl.hangar, 2620, -1, 40, 0, 30), (lambda: pl.crane(38), 850, 1, 11, 1.1, 6), (lambda: pl.crane(44), 1990, 1, 11, 1.1, 6), (lambda: pl.crane(38), 3000, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3780, -1, 11, 2, 6), (lambda: pl.crane(46), 4860, 1, 11, 1.1, 6), (lambda: pl.crane(36), 5600, 1, 11, 2, 6)],
+        "landmarks": [], "early": [pl.aldermoor],
         "banners": [bridge("bridge_1", 5760, "Bridge at the start of the main straight"), bridge("bridge_2", 1440, "Bridge on the second straight"), bridge("bridge_3", 2660, "Bridge on the old main straight"), bridge("bridge_4", 4480, "Bridge on the long straight"),
                     row("straight_1", 20, 220, -1, "Boards along the main straight"), row("turn_1", 290, 420, -1, "Boards outside turn 1"), row("turn_3", 720, 840, -1, "Boards outside turn 3"), row("turn_6", 1770, 1880, 1, "Boards outside turn 6"),
                     row("turn_7", 2040, 2200, -1, "Boards outside the long right"), row("turn_9", 2920, 3120, -1, "Boards outside turn 9"), row("turn_11", 3570, 3680, -1, "Boards in the fast esses"), row("turn_15", 4840, 5060, -1, "Boards outside turn 15"), row("turn_18", 5480, 5680, -1, "Boards outside the last corner"),
@@ -89,7 +110,7 @@ MORE = {
         "widths": [(240, 460, 1.12), (2240, 2800, 0.95), (3170, 3280, 1.06)], "banked": [(470, 740, 0.05), (3540, 3700, 0.045), (1950, 2170, 0.04)],
         "garages": {"side": -1, "style": "flat", "lean": 0.8, "front": 22.5, "depth": 22, "bays": 40, "bay": 7.0, "middle": 14, "lane": 14.5, "floors": 2, "boxes": 13, "yard": 34, "roof_reach": 7},
         "remove": [(20, -50), (-100, -50), (100, -50), (150, -50), (-150, -45)],
-        "tones": {"GRASS_A": (84, 108, 48), "GRASS_B": (88, 108, 50)}, "dry": 0.8,
+        "tones": {"TREES_LEAF": (70, 96, 46), "GRASS_A": (84, 108, 48), "GRASS_B": (88, 108, 50)}, "dry": 0.8,
         "tarmac": [(240, 370, 1, 24, {"lead": 0.5}), (375, 480, -1, 12, {}), (560, 780, 1, 10, {}), (1310, 1470, 1, 24, {"lead": 0.45}), (3150, 3300, 1, 20, {"lead": 0.45}), (1940, 2110, -1, 14, {}), (2650, 2790, -1, 10, {})],
         "gravel": [(1340, 1480, 1, 12, {"gap": 26}), (1490, 1680, 1, 14, {}), (1960, 2210, -1, 14, {"gap": 16}), (2240, 2380, -1, 13, {}), (2370, 2540, 1, 13, {}), (2850, 3060, 1, 17, {})],
         "paint": [(260, 360, 1, 6, {}), (1330, 1450, 1, 6, {}), (3170, 3290, 1, 6, {})],
@@ -102,18 +123,38 @@ MORE = {
         "screens": [(460, 1, 13, 8), (1480, 1, 11, 8), (2190, -1, 11, 8), (2540, 1, 11, 8), (3310, 1, 13, 8), (4100, 1, 11, 7)],
         "flag_rows": [(3700, 3960, 1, 2.0), (800, 1040, 1, 2.5), (40, 220, 1, 2.0)], "villages": [(1100, 1190, 1, 14)], "drs": [(3780, -1), (820, 1)],
         "belts": {"none": 1.5, "scrim": 4, "TREE_OAK": 4, "TREE_BUSH": 4, "PALM": 2.5, "mound": 1.5, "cabins": 1}, "rows_back": (12.0, 18.5), "palms_back": (12.5,), "camps": 0,
-        "bank": (12, 48), "height_smooth": 17, "cars": 620, "parked": 0.6, "pitched_below": 130, "skyline": [(150, 330, 2600, 60, 150), (150, 330, 3600, 60, 210), (330, 510, 3200, 60, 150)],
+        "bank": (12, 48), "height_smooth": 17, "cars": 620, "parked": 0.6, "pitched_below": 130, "skyline": [(0, 360, 1450, 80, 80), (0, 360, 2100, 80, 120), (150, 330, 2900, 60, 190), (330, 510, 3200, 50, 160)],
         "trees": {"detail": 55, "count": 4600, "space": 4.8, "canopy": 12, "loose": 0.006, "size": 0.95, "mix": {"TREE_OAK": 5, "TREE_ROWAN": 2, "TREE_BUSH": 4, "PALM": 0.8}},
         "far": 8600, "far_look": {"wood": (58, 78, 44), "open": (134, 122, 110), "wood_slope": (0.12, 0.24)},
         "look": {"wall": (246, 206, 40), "waves": ((20, 122, 62), (24, 62, 140)), "scrim": ((20, 116, 60), (244, 216, 60), (26, 62, 142)), "flags": [(24, 128, 66), (240, 206, 50), (36, 72, 150)], "seats": [(230, 180, 40), (36, 116, 66), (40, 78, 150)], "tiles": (158, 92, 62),
                  "house": (214, 196, 168), "house_b": (190, 116, 82), "dirt": (134, 84, 56), "soil": (124, 82, 54), "asphalt": (90, 88, 86), "bands": [(0, 1.8, (34, 110, 62)), (1.8, 2.0, (204, 204, 200)), (4.4, 7.4, (34, 72, 140)), (7.8, 8.6, (216, 176, 50))], "paint": ((34, 72, 140), (214, 180, 60)), "water": (44, 62, 52)},
-        "landmarks": [],
+        "town_style": "brick", "stone": 0.6, "town": (560, 34), "infill": (60, 640, 9.0), "sights": [(lambda: pl.suite(1), 520, -1, 16, 0, 17), (lambda: pl.suite(2), 900, 1, 16, 0, 17), (lambda: pl.suite(3), 1240, 1, 16, 0, 17), (lambda: pl.suite(0), 2560, -1, 16, 0, 17), (lambda: pl.suite(2), 3080, 1, 16, 0, 17), (lambda: pl.suite(1), 3500, -1, 16, 0, 17), (lambda: sc.church(True, 24), 1650, 1, 80, 0.4, 12), (lambda: pl.crane(38), 420, 1, 11, 1.1, 6), (lambda: pl.crane(44), 1500, 1, 11, 1.1, 6), (lambda: pl.crane(38), 2260, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3260, -1, 11, 2, 6)],
+        "landmarks": [], "early": [pl.lagoverde],
         "banners": [bridge("bridge_1", 4140, "Bridge over the main straight"), bridge("bridge_2", 960, "Bridge on the back straight"), bridge("bridge_3", 1790, "Bridge on the run down to the lake"), bridge("bridge_4", 3440, "Bridge on the climb"),
                     row("straight_1", 20, 200, 1, "Boards along the main straight"), row("turn_1", 260, 370, 1, "Boards outside turn 1"), row("turn_3", 580, 740, 1, "Boards outside turn 3"), row("turn_4", 1330, 1450, 1, "Boards outside turn 4"), row("turn_6", 1970, 2170, -1, "Boards outside turn 6"),
                     row("turn_8", 2260, 2360, -1, "Boards outside turn 8"), row("turn_10", 2670, 2780, -1, "Boards outside the slow right"), row("turn_12", 3180, 3290, 1, "Boards outside turn 12"), row("climb", 3700, 3900, 1, "Boards on the climb to the finish"),
                     tower("tower_1", (270, 20), (100, 0), "Tower at turn 1"), tower("tower_2", (-450, -730), (-300, -650), "Tower at turn 4")],
     },
-    "track-helene": {"code": "monaco", "origin": (7.4216384, 43.7338186), "straight": ((7.4218748, 43.7332072), (7.4213902, 43.7344302)), "height_limits": (0, 1300), "near": 1150, "middle": (220, 450), "lap": [1], "pit": [2]},
+    # Streets of a small town between a harbour and a cliff: rails everywhere, a tunnel, a hairpin below a hotel.
+    "track-helene": {
+        "code": "monaco", "origin": (7.4216384, 43.7338186), "straight": ((7.4218748, 43.7332072), (7.4213902, 43.7344302)), "height_limits": (0, 1300), "near": 1150, "middle": (220, 450), "lap": [1], "pit": [2],
+        "name": "Port Helene", "pit_window": (3016, 118), "seed": 174, "width": 9.8, "radius": 900, "verge": 1.5, "start": 70, "grid": 20, "pit_straight": (-66, 80), "pit_ease": 26, "tightest": 11, "smooth": 4, "height_smooth": 8, "lap_fix": hairpin, "sea": 0.3,
+        "profile": HELENE_HEIGHTS, "town_style": "riviera", "even_entry": True, "town": (520, 120), "bank": (7, 30),
+        "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 19.5, "depth": 13, "bays": 24, "bay": 5.2, "middle": 10, "lane": 13.4, "floors": 3, "boxes": 13, "yard": 3, "roof_reach": 3, "tower": 0},
+        "tones": {"TREES_LEAF": (74, 96, 50)}, "dry": 0.8, "hard_verge": 1.5, "stone": 0.72, "terraces": True,
+        "tarmac": [(262, 318, -1, 12, {}), (2095, 2190, 1, 8, {}), (1150, 1215, -1, 5, {})], "gravel": [], "wall_within": 0, "rail_boards": 30, "camps": 0,
+        "stands_at": [(3190, -1, 80, 9, {}), (2230, -1, 60, 11, {}), (2330, -1, 90, 12, {}), (2580, -1, 70, 13, {}), (2700, -1, 70, 13, {}), (2860, -1, 60, 12, {}), (3060, -1, 50, 10, {})],
+        "brake_boards": [(290, -1), (1165, -1), (2100, -1), (2440, 1)], "screens": [(330, -1, 8, 7), (2620, 1, 8, 7), (3020, -1, 8, 8)], "flag_rows": [(60, 230, -1, 1.5), (2220, 2380, -1, 1.5)],
+        "tunnel": ((545, 887), (285, 615)), "tunnel_sides": (1, -1), "clearings": [((440, 679), 40), ((372, 78), 12)], "early": [pl.helene],
+        "belts": {"none": 1}, "cars": 300, "parked": 0.7, "pitched_below": 0,
+        "trees": {"detail": 45, "count": 1500, "space": 6.5, "canopy": 9, "loose": 0.012, "size": 0.75, "mix": {"TREE_OAK": 3, "TREE_ROWAN": 1.5, "TREE_BUSH": 5, "PALM": 2.5}},
+        "far": 8600, "far_look": {"wood": (74, 86, 58), "open": (158, 146, 124), "wood_slope": (0.12, 0.3), "bare": (420, (150, 142, 130))},
+        "look": {"scrim": ((180, 32, 42), (240, 238, 232), (196, 164, 92)), "flags": [("h", [(206, 34, 48), (240, 238, 234)]), (206, 34, 48), (240, 238, 234)], "seats": [(40, 78, 130), (190, 40, 46), (206, 208, 210)], "tiles": (186, 104, 74), "house": (232, 210, 170), "house_b": (226, 178, 150), "water": (20, 74, 92), "asphalt": (92, 91, 90), "rock": (168, 158, 142)},
+        "landmarks": [],
+        "banners": [bridge("bridge_1", 150, "Bridge over the start straight"), bridge("bridge_2", 560, "Bridge on the climb"), bridge("bridge_3", 2290, "Bridge at the harbour"), bridge("bridge_4", 2560, "Bridge before the pool"),
+                    row("straight_1", 20, 140, -1, "Boards along the start straight"), row("turn_1", 270, 330, -1, "Boards outside turn 1"), row("climb", 420, 640, 1, "Boards on the climb"), row("square", 880, 960, -1, "Boards on the square"), row("turn_5", 1150, 1220, -1, "Boards outside turn 5"),
+                    row("hairpin", 1270, 1345, -1, "Boards outside the hairpin"), row("turn_8", 1440, 1505, -1, "Boards before the tunnel"), row("turn_10", 2090, 2190, -1, "Boards at the harbour chicane"), row("turn_12", 2380, 2450, 1, "Boards outside turn 12"), row("pool", 2640, 2740, -1, "Boards at the pool"), row("turn_18", 2990, 3060, -1, "Boards outside the slow right")],
+    },
 }
 for spec in MORE.values():
     spec["raceways"] = "more.pkl"
