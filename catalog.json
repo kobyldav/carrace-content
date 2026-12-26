@@ -130,11 +130,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A fast, flat circuit on an old airfield with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 17231822,
-      "sha256": "8e978709214daecb038fd4cea2a01522befa6610a69adca79ed4fd4a65dd5796",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-aldermoor-8e978709214d.zip",
+      "bytes": 18278419,
+      "sha256": "3a17d5083b3d390923e62e01f19122ae419b3c231441b6783147bce7ff6cbdd8",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-aldermoor-3a17d5083b3d.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-aldermoor.jpg",
-      "preview_id": "11fd45fff2a28ff4"
+      "preview_id": "68a453b3bde4ee5e"
     },
     {
       "key": "track-helene",
@@ -145,11 +145,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A tight street circuit between a harbour and a steep town, with a tunnel, a hairpin and a casino, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 11492702,
-      "sha256": "73be1376e5dce3231a62d0b39327927a82835f77c54c4a60ba70de54a8379a56",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-helene-73be1376e5dc.zip",
+      "bytes": 11804972,
+      "sha256": "16b34e22990cc7a011dc3a70baffeb9cdd3caa13e77130b9a99e882f03743063",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-helene-16b34e22990c.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-helene.jpg",
-      "preview_id": "90e59b6e921e18ba"
+      "preview_id": "415c5b1f04c1b949"
     },
     {
       "key": "track-jinlin",
@@ -190,11 +190,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 16114080,
-      "sha256": "e8f093b23dd00c36fc57638fb1b1a316c1542e508ad354ac27cc96e0330cf3d5",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-e8f093b23dd0.zip",
+      "bytes": 16857642,
+      "sha256": "8ec9764fc544a06d8e09b8a35814fb12cad302c3560e4ba69b0cc2b08e3c9b77",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-8ec9764fc544.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoverde.jpg",
-      "preview_id": "8a04b96ad261dce5"
+      "preview_id": "7376de8ae2d9fc69"
     },
     {
       "key": "track-rimal",
@@ -265,11 +265,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 23705377,
-      "sha256": "c5ac36dd2acbcc4a9178e16e260438fd686eb0f563f88a27e025c4bf5b307aa8",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-c5ac36dd2acb.zip",
+      "bytes": 24651719,
+      "sha256": "2a53c1bf82c15abe5e66122204be1a1a11b18236825958ff5c014df0d755dddb",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-2a53c1bf82c1.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-verdano.jpg",
-      "preview_id": "6f5307173257f390"
+      "preview_id": "876873687d96dc06"
     }
   ]
 }

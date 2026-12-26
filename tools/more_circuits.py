@@ -38,6 +38,7 @@ HELENE_HEIGHTS = [((-100, 0), 5.5), ((150, 14), 5.5), ((250, 40), 6.5), ((336, 9
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
+        "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 5, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
         "code": "monza", "origin": (9.2809913, 45.6178223), "straight": ((9.2807694, 45.616193), (9.2814093, 45.6206107)), "height_limits": (100, 1500), "near": 1600, "middle": (480, 480),
         "lap": [19842206, 179968242, 179968264, 179968220, 179968262, 179968245, 179968263, 179968229, 179968251, 179968230, 179968252, 179968228, 1443867792, 1443867793, 179968254, 179968226, 179968249, 179968239, 179968257, 179968234], "pit": [38168747],
         "name": "Parco Verdano", "seed": 141, "width": 12.0, "radius": 1350, "verge": 8, "start": 86, "grid": 20, "pit_straight": (-260, 190), "pit_ease": 60, "tightest": 18, "smooth": 5,
@@ -71,6 +72,7 @@ MORE = {
     },
     # A former airfield on a windy plateau: wide run-off, long pit building, stands all around.
     "track-aldermoor": {
+        "turns": [296, 494, 760, 914, 1108, 1832, 2050, 2410, 2952, 3482, 3578, 3738, 3884, 4046, 4920, 5376, 5460, 5600], "hills": 8, "names": 6, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 220},
         "code": "silver", "origin": (-1.0219112, 52.0695284), "straight": ((-1.0234882, 52.0682672), (-1.0206534, 52.0705469)), "height_limits": (60, 300), "near": 1500, "middle": (440, 90),
         "lap": [55224167, 169854842, 169800226, 169800223, 169800225, 169848882, 1588401720, 169800224, 169800222, 169618242, 169618240, 169618241, 169618245, 169609611, 169730588, 3571477, 169730585, 169730587, 169733768, 169730586, 430075118, 169733766, 169733769, 169733770, 169848880, 169848884, 169848881, 55224168], "pit": [227902927],
         "name": "Aldermoor", "nation": "union", "seed": 152, "width": 14.0, "radius": 1200, "verge": 9, "start": -20, "grid": 20, "pit_straight": (-215, 195), "pit_ease": 50, "tightest": 18, "smooth": 5, "pit_window": (5170, 470),
@@ -104,6 +106,7 @@ MORE = {
     },
     # A bowl on the edge of a huge city: two lakes, steep ground, houses on every hill, run against the clock.
     "track-lagoverde": {
+        "turns": [306, 412, 596, 1376, 1562, 2054, 2200, 2296, 2436, 2718, 2932, 3220, 3350, 3480, 3614], "hills": 5, "names": 5, "avenues": {"kind": "TREE_ROWAN", "gap": 15, "count": 320},
         "code": "interlagos", "origin": (-46.6997397, -23.7045716), "straight": ((-46.7001272, -23.703224), (-46.6993709, -23.7059045)), "height_limits": (680, 900), "near": 1150, "middle": (-250, -345), "blur": (735, 2.2),
         "lap": [138567241, 131439569, 189535473, 807691487, 138566995, 138567001, 138566996, 807691486, 138567000, 138566997, 138566994, 138567002, 190164735, 138566998, 138566993, 190164734, 138566999, 138567236, 189535472, 190164736, 138567242, 190164737, 138567239, 138567234, 190164733], "pit": [33779109],
         "name": "Lago Verde", "nation": "lozenge", "seed": 163, "width": 13.0, "radius": 900, "verge": 7, "start": -74, "grid": 20, "pit_straight": (-330, 165), "pit_ease": 40, "tightest": 18, "smooth": 5, "pit_window": (3960, 730),
@@ -137,12 +140,13 @@ MORE = {
     },
     # Streets of a small town between a harbour and a cliff: rails everywhere, a tunnel, a hairpin below a hotel.
     "track-helene": {
+        "turns": [292, 570, 804, 978, 1190, 1298, 1392, 1474, 1690, 2112, 2152, 2404, 2530, 2588, 2720, 2772, 2862, 2984, 3060], "hills": 0, "names": 2, "avenues": {"kind": "PALM", "gap": 13, "count": 160}, "loops_off": [850261588, 1470365906, 1081401613, 1081401614, 1081401615, 1081401616, 1081401617, 1470365907, 1148199871, 1388331347],
         "code": "monaco", "origin": (7.4216384, 43.7338186), "straight": ((7.4218748, 43.7332072), (7.4213902, 43.7344302)), "height_limits": (0, 1300), "near": 1150, "middle": (220, 450), "lap": [1], "pit": [2],
         "name": "Port Helene", "pit_window": (3016, 118), "seed": 174, "width": 9.8, "radius": 900, "verge": 1.5, "start": 70, "grid": 20, "pit_straight": (-66, 80), "pit_ease": 26, "tightest": 11, "smooth": 4, "height_smooth": 8, "lap_fix": hairpin, "sea": 0.3,
         "profile": HELENE_HEIGHTS, "town_style": "riviera", "even_entry": True, "town": (520, 120), "bank": (7, 30),
         "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 19.5, "depth": 13, "bays": 24, "bay": 5.2, "middle": 10, "lane": 13.4, "floors": 3, "boxes": 13, "yard": 3, "roof_reach": 3, "tower": 0},
         "tones": {"TREES_LEAF": (74, 96, 50)}, "dry": 0.8, "hard_verge": 1.5, "stone": 0.72, "terraces": True,
-        "tarmac": [(262, 318, -1, 12, {}), (2095, 2190, 1, 8, {}), (1150, 1215, -1, 5, {})], "gravel": [], "wall_within": 0, "rail_boards": 30, "camps": 0,
+        "tarmac": [(262, 312, -1, 4, {}), (2095, 2190, 1, 8, {}), (1150, 1215, -1, 5, {})], "gravel": [], "wall_within": 0, "rail_boards": 30, "camps": 0,
         "stands_at": [(3190, -1, 80, 9, {}), (2230, -1, 60, 11, {}), (2330, -1, 90, 12, {}), (2580, -1, 70, 13, {}), (2700, -1, 70, 13, {}), (2860, -1, 60, 12, {}), (3060, -1, 50, 10, {})],
         "brake_boards": [(290, -1), (1165, -1), (2100, -1), (2440, 1)], "screens": [(330, -1, 8, 7), (2620, 1, 8, 7), (3020, -1, 8, 8)], "flag_rows": [(60, 230, -1, 1.5), (2220, 2380, -1, 1.5)],
         "tunnel": ((545, 887), (285, 615)), "tunnel_sides": (1, -1), "clearings": [((440, 679), 40), ((372, 78), 12)], "early": [pl.helene],

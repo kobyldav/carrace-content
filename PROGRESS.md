@@ -84,14 +84,14 @@ Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 24
 
 | Real circuit | Key | Name | Length | Package |
 | --- | --- | --- | --- | --- |
-| Monza | track-verdano | Parco Verdano | 5739 m | 23.7 MB |
-| Silverstone | track-aldermoor | Aldermoor | 5794 m | 17.2 MB |
-| Monaco | track-helene | Port Helene | 3229 m | 11.5 MB |
-| Interlagos | track-lagoverde | Lago Verde | 4246 m | 16.1 MB |
+| Monza | track-verdano | Parco Verdano | 5739 m | 24.7 MB |
+| Silverstone | track-aldermoor | Aldermoor | 5794 m | 18.3 MB |
+| Monaco | track-helene | Port Helene | 3229 m | 11.8 MB |
+| Interlagos | track-lagoverde | Lago Verde | 4246 m | 16.9 MB |
 
 Built with `tools/build_more.py` from `tools/more_circuits.py`; own buildings are in `tools/places.py`.
 
-- Checked on a computer: nothing on the road (tools/check_circuits.py), races with 7 rivals and a forced stop for each (all stopped and finished), loading and races of 5 rivals in game versions 31004 and 31005, night and rain views. Peak load seen in cockpit views: 933 draw calls and 614k primitives (Parco Verdano).
+- Checked on a computer: nothing on the road (tools/check_circuits.py), races with 7 rivals and a forced stop for each (all stopped and finished), loading and races of 5 rivals in game versions 31004 and 31005, night and rain views. Peak load seen in cockpit views: 933 draw calls and 658k primitives (Parco Verdano).
 - Not checked: a phone, a person driving.
 - Open: at Port Helene one rival touched the wall at the pit exit once (it went on and finished).
 - Not in the live catalog on main.
