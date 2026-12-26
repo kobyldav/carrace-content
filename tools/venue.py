@@ -140,8 +140,8 @@ def asphalt(colour, seed=17):
         tone[:, 511:513] *= 0.93          # end of a day's paving
         for _ in range(5):          # sealed cracks
             x, y = rng.integers(40, 900), rng.integers(40, 980)
-            for _ in range(rng.integers(60, 160)):
-                tone[y:y + 2, x:x + 2] *= 0.8
+            for _ in range(rng.integers(30, 90)):
+                tone[y:y + 2, x:x + 2] *= 0.9
                 x, y = (x + 1) % 1022, int(np.clip(y + rng.integers(-1, 2), 1, 1021))
         x, y = rng.integers(100, 700), rng.integers(380, 600)          # one repaired patch
         tone[y:y + 70, x:x + 210] *= 0.93
@@ -375,6 +375,12 @@ def mast(high=13.5, reach=4.0):
     arm = high - 0.6
     return {"TRUSS": [truss([0, -1, 0], [0, high, 0], 0.62), truss([0, arm, 0.3], [0, arm + 0.5, reach + 0.6], 0.45)],
             "DARK_STEEL": [block([-0.5, -1, -0.5], [0.5, 0.35, 0.5]), beam([0, high, 0], [0, arm + 0.75, reach * 0.8], 0.05)]}
+
+
+def lamp_post(high=13.5, reach=4.0):
+    """A slender steel pole with a curved arm over the road, which lies towards +z."""
+    line = [(0, -1, 0), (0, high * 0.55, 0), (0, high - 1.6, 0.25), (0, high - 0.6, 1.3), (0, high - 0.35, reach + 0.4)]
+    return {"STAND_FASCIA": [beam(a, b, w, sides=6) for a, b, w in zip(line, line[1:], (0.36, 0.28, 0.2, 0.14))], "STAND_CONCRETE": [block([-0.4, -1, -0.4], [0.4, 0.3, 0.4])]}
 
 
 def lamp_head(wide=2.2, deep=0.75):
@@ -678,6 +684,31 @@ def marshal_post():
     return out
 
 
+def scrim(title, colours=((22, 58, 110), (232, 232, 228), (196, 40, 44)), seed=41):
+    """Printed cloth on the outer fence: the name of the circuit on bands of its colours. The tile is 16 m by 2.2 m."""
+    image = Image.new("RGB", (1024, 144), colours[0])
+    pen = ImageDraw.Draw(image)
+    for k in range(3):
+        x = 700 + k * 90
+        pen.polygon([(x, 144), (x + 60, 144), (x + 120, 0), (x + 60, 0)], fill=tuple(colours[1 + k % 2]))
+    pen.text((340, 74), title.upper(), fill=tuple(colours[1]), font=ImageFont.load_default(74 if len(title) < 11 else 60), anchor="mm")
+    fold = 1 + 0.07 * np.sin(np.arange(1024) / 1024 * 2 * np.pi * 8) + 0.03 * np.sin(np.arange(1024) / 1024 * 2 * np.pi * 37)
+    image = Image.fromarray(np.uint8(np.clip(np.asarray(image, float) * fold[None, :, None], 0, 255)))
+    pen = ImageDraw.Draw(image)
+    for x in range(0, 1024, 128):
+        pen.line([(x, 0), (x, 143)], fill=(70, 72, 76), width=4)
+    return image
+
+
+def cabin(k=0, long=6.0):
+    """A site cabin or container with a door and windows."""
+    a = long / 2
+    out = {("HOUSE_BOX", "SHED_WALL")[k % 2]: [block([-a, -0.6, -1.25], [a, 2.75, 1.25])], "DARK_STEEL": []}
+    for x0, x1, y0, y1 in ((-a + 0.5, -a + 1.4, 0.1, 2.1), (-0.4, 0.8, 1.0, 2.0), (1.4, 2.4, 1.0, 2.0)):
+        out["DARK_STEEL"].append(quads([[[x0, y0, 1.27], [x1, y0, 1.27], [x1, y1, 1.27], [x0, y1, 1.27]]], [[[0, 1], [.5, 1], [.5, 0], [0, 0]]]))
+    return out
+
+
 def camera_tower(high=7.5):
     """A scaffold for a television camera; the platform looks towards +z."""
     out = {"TRUSS": [truss([0, -1, 0], [0, high, 0], 2.0)], "DARK_STEEL": [block([-1.35, high, -1.35], [1.35, high + 0.12, 1.35], bottom=True)], "WALL_PAINT": [], "PEOPLE": []}
@@ -840,7 +871,7 @@ def coaster(points, gap=9.0, rail=0.55):
 
 
 # --- pits ---
-def pit_building(bays, bay, depth, floors, roof_reach=6.5):
+def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.3, fins=True):
     """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""
     out = {k: [] for k in ("STAND_CONCRETE", "GARAGE_ROOM", "GARAGE_SIGN", "GLASS_CURTAIN", "STAND_ROOF", "STAND_STEEL", "STAND_FASCIA", "STAND_CROWD", "DARK_STEEL", "STAND_BACK", "GARAGE_FLOOR")}
     half, door = bays * bay / 2, 3.5
@@ -871,14 +902,14 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5):
         # The slab sticks out as a white band; the glass above leans forward on the first floor and stands back on the terrace.
         reach = -2.2 if f == 0 else -0.6
         out["STAND_FASCIA"].append(block([-half - 0.6, y - 0.1, reach], [half + 0.6, y + 0.55, depth + 0.4], bottom=True))
-        low, high = (-0.4, -1.7) if f == 0 else (3.2, 3.2)
+        low, high = (-0.4, -0.4 - lean) if f == 0 else (3.2, 3.2)
         front = [[half, y + 0.55, low], [-half, y + 0.55, low], [-half, y + 4.0, high], [half, y + 4.0, high]]
         out["GLASS_CURTAIN"].append(quads([front], [[[0, 1], [half / 3, 1], [half / 3, 0], [0, 0]]]))
         ends(y + 0.55, y + 4.0, low, depth, "GLASS_CURTAIN", 6)
         rear(y + 0.55, y + 4.0, depth)
         if f == 0:
-            for x in np.arange(-half, half + 0.1, bay):
-                fin = np.array([[x, y + 0.55, -0.4], [x, y + 4.0, -1.7], [x, y + 4.0, -2.3], [x, y + 0.55, -1.6]])
+            for x in np.arange(-half, half + 0.1, bay if fins else 4 * bay):
+                fin = np.array([[x, y + 0.55, -0.4], [x, y + 4.0, -0.4 - lean], [x, y + 4.0, -1.0 - lean], [x, y + 0.55, -1.6]])
                 out["STAND_FASCIA"].append(quads([fin, fin[::-1]], [np.c_[fin[:, 2] / 8, fin[:, 1] / 8], np.c_[fin[::-1, 2] / 8, fin[::-1, 1] / 8]]))
         else:
             for h in (0.95, 1.25, 1.55):
@@ -890,19 +921,43 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5):
                     w, v = 9.0, k / 4
                     out["STAND_CROWD"].append(quads([[[a + w, y + 0.5, z], [a, y + 0.5, z], [a, y + 1.75, z], [a + w, y + 1.75, z]]], [[[0, v + 0.2], [w / 16, v + 0.2], [w / 16, v + 0.004], [0, v + 0.004]]]))
         y += 4.0
-    # Wing roof.
-    t = np.linspace(0, 1, 7)
-    z, r = -roof_reach + (depth + roof_reach + 1.2) * t, y + 0.3 + 1.9 * np.sin((1 - t) * np.pi * 0.55)
+    # The roof: a surface over the whole length, in the style of the place.
     e = half + 1.6
-    for k in range(6):
-        for off, up in ((0.0, False), (0.45, True)):
-            q = np.array([[-e, r[k] + off, z[k]], [-e, r[k + 1] + off, z[k + 1]], [e, r[k + 1] + off, z[k + 1]], [e, r[k] + off, z[k]]])
-            uv = np.array([[0, 0], [0, .8], [half / 2, .8], [half / 2, 0]])
-            out["STAND_ROOF"].append(quads([q if up else q[::-1]], [uv if up else uv[::-1]]))
-        for x, turn in ((-e, False), (e, True)):
-            q = np.array([[x, r[k], z[k]], [x, r[k + 1], z[k + 1]], [x, r[k + 1] + .45, z[k + 1]], [x, r[k] + .45, z[k]]])
-            out["STAND_FASCIA"].append(quads([q[::-1] if turn else q], [np.zeros((4, 2)) + 0.3]))
-    out["STAND_FASCIA"].append(block([-e, r[0] - 0.15, z[0] - 0.12], [e, r[0] + 0.55, z[0] + 0.1], bottom=True))
+    t = np.linspace(0, 1, 7)
+    fine = {"wing": 2, "flat": 2, "wave": 2 * bays, "fold": bays + 1, "tents": 3 * bays}[style]
+    x, z = np.linspace(-e, e, fine), -roof_reach + (depth + roof_reach + 1.2) * t
+    r = y + 0.3 + 1.9 * np.sin((1 - t) * np.pi * 0.55)
+    top = np.tile(r, (len(x), 1))
+    if style == "flat":
+        r = y + 0.35 + 1.5 * (1 - t)
+        top = np.tile(r, (len(x), 1))
+    elif style == "wave":
+        top = top + 1.5 * np.sin(x / 26)[:, None] * (1 - 0.6 * t)[None]
+    elif style == "fold":
+        top = top + 1.3 * np.where(np.arange(len(x)) % 2, 1.0, -0.2)[:, None] * (1 - 0.5 * t)[None]
+    elif style == "tents":
+        away = np.hypot((x[:, None] + e) % 22 - 11, z[None] - depth * 0.35)
+        r = np.full(7, y + 0.6)
+        top = y + 0.6 + 6.0 * np.exp(-away / 4.5) - 0.5 * np.cos(x / 22 * 2 * np.pi)[:, None]
+    skin = "TENT" if style == "tents" else "STAND_ROOF"
+    thick = 0.12 if style == "tents" else 0.45
+    out.setdefault(skin, [])
+    for off, up in ((0.0, False), (thick, True)):
+        a, b = top[:-1] + off, top[1:] + off
+        cells, uv = [], []
+        for k in range(len(x) - 1):
+            for n in range(6):
+                c = [[x[k], a[k, n], z[n]], [x[k], a[k, n + 1], z[n + 1]], [x[k + 1], b[k, n + 1], z[n + 1]], [x[k + 1], b[k, n], z[n]]]
+                w = [[x[k] / 4, z[n] / 4], [x[k] / 4, z[n + 1] / 4], [x[k + 1] / 4, z[n + 1] / 4], [x[k + 1] / 4, z[n] / 4]]
+                cells.append(c if up else c[::-1])
+                uv.append(w if up else w[::-1])
+        out[skin].append(quads(cells, uv))
+    rim = lambda a, b, ya, yb: quads([[[a[0], ya - 0.12, a[1]], [b[0], yb - 0.12, b[1]], [b[0], yb + thick + 0.1, b[1]], [a[0], ya + thick + 0.1, a[1]]]], [np.zeros((4, 2)) + 0.3])
+    for k in range(len(x) - 1):
+        out["STAND_FASCIA"].append(rim((x[k + 1], z[0] - 0.05), (x[k], z[0] - 0.05), top[k + 1, 0], top[k, 0]))
+    for n in range(6):
+        out["STAND_FASCIA"].append(rim((-e, z[n]), (-e, z[n + 1]), top[0, n], top[0, n + 1]))
+        out["STAND_FASCIA"].append(rim((e, z[n + 1]), (e, z[n]), top[-1, n + 1], top[-1, n]))
     for x in np.arange(-half + bay, half - 1, bay * 2):
         out["STAND_STEEL"].append(beam([x, y - 4.0 * (floors - 1) + 0.5, -0.4], [x, r[1] - 0.1, z[1]], 0.26))
     return out, y + 2.4

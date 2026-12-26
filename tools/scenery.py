@@ -172,10 +172,10 @@ def mesh_fence():
 def canopy(colour=(46, 66, 36), seed=21):
     """A wood seen from above and from the side; one tile is 48 m."""
     def draw():
-        a = grain((512, 512), seed, 7)
-        b = grain((512, 512), seed + 1, 2.2)
-        c = grain((512, 512), seed + 2, 40)
-        tone = np.clip(0.82 + 0.26 * a + 0.12 * b, 0.25, 1.8)
+        a = grain((1024, 1024), seed, 13)
+        b = grain((1024, 1024), seed + 1, 1.3, 4)
+        c = grain((1024, 1024), seed + 2, 70)
+        tone = np.clip(0.86 + 0.17 * a + 0.22 * b, 0.3, 1.9)
         pixels = np.array(colour)[None, None] * tone[..., None] * (1 + 0.1 * c[..., None] * [1.4, 0.6, 0.4])
         return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)))
     return draw

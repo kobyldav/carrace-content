@@ -295,6 +295,15 @@ class RealCircuit(Circuit):
         self.streets = unary_union([g for g in lines_of(self.streets) if g.area > 30])
         self.dirt = unary_union([g for g in lines_of(self.dirt) if g.area > 30])
         self.find_stands(clear)
+        # A service road behind the barriers, where nothing stands in its way.
+        lane = self.free.buffer(self.SERVICE[1]).difference(self.free.buffer(self.SERVICE[0])).intersection(self.outline.buffer(-20))
+        off = [self.garages.buffer(6), self.paddock.buffer(1), self.bridge.buffer(14), self.pit.buffer(6)] + [q["shape"].buffer(1.0) for q in self.stands] + [q.buffer(2) for q, _ in self.ponds]
+        off += [Polygon(r[0]).buffer(1.5) for _, _, _, r in self.map["buildings"]]
+        off += [self.strip(m0, m1, where, half, half + 90) for m0, m1, where, *_ in spec.get("banks", [])]
+        off += [self.strip(m - 25, m + 25, where, half, half + 60) for m, where, *_ in spec.get("screens", [])]
+        lane = whole(lane.difference(unary_union(off)).buffer(-0.8).buffer(0.8).simplify(0.2))
+        self.service = unary_union([g for g in lines_of(lane) if g.area > 250])
+        self.streets = unary_union([self.streets, self.service]).buffer(0)
         self.woods = self.cover(("forest", "wood"))
         self.fields = self.cover(("farmland",))
         self.scrub = self.cover(("scrub",))
@@ -417,8 +426,12 @@ class RealCircuit(Circuit):
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 6)[:, None], (d - 1.85) / reach), -1)
                 self.add("RUNOFF_BANDS", upright(sheet(rows, uv)))
 
+    SERVICE = (5.6, 9.4)
+
     def build_turf(self):
         """Artificial grass behind the kerbs, where no asphalt follows them."""
+        if "turf" in self.spec.get("look", {}) and not self.spec["look"]["turf"]:
+            return
         for side in (-1, 1):
             keep = self.kerbs[side].copy()
             for i in np.flatnonzero(keep):
@@ -596,7 +609,8 @@ class RealCircuit(Circuit):
         height[:, 0] -= 0.6
         size = spec.get("far", 8600)
         uv = (flat - self.land.centre) / (2 * size) + 0.5
-        self.add("FAR_LAND", upright(sheet(np.stack([flat[..., 0], height, flat[..., 1]], -1), uv)))
+        near, shrink = self.nearer(flat)
+        self.add("FAR_LAND", upright(sheet(np.stack([near[..., 0], height * shrink, near[..., 1]], -1), uv)))
         if spec["sea"] is not None:
             rows = np.array([[[self.land.centre[0] + x, spec["sea"] - 0.7 - self.base, self.land.centre[1] + z] for z in (-size, size)] for x in (-size, size)])
             self.add("SEA", upright(sheet(rows, np.array([[[0, 0], [0, 160]], [[160, 0], [160, 160]]], float))))
@@ -633,7 +647,7 @@ class RealCircuit(Circuit):
             "HOUSE_WALL": (sc.house_wall(look.get("house", (226, 220, 204)))(), None, 0.95, 500), "HOUSE_WALL_B": (sc.house_wall(look.get("house_b", (214, 190, 140)), 14, (70, 84, 70))(), None, 0.95, 500),
             "SHED_WALL": (sc.cladding(look.get("shed", (170, 172, 168)))(), None, 0.8, 500), "ROOF_TILE": (sc.tiles(look.get("tiles", (134, 74, 54)))(), None, 0.95, 500),
             "ROOF_FLAT": (sc.concrete((96, 96, 95), 19)(), None, 0.95, 500), "DEBRIS_FENCE": (sc.mesh_fence(), "BLEND", 0.8, 300),
-            "CANOPY": (sc.canopy(look.get("canopy", (70, 98, 42)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
+            "CANOPY": (sc.canopy(look.get("canopy", (56, 74, 40)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000),
             "FIELD": (self.field_picture(look.get("field", (112, 104, 56))), None, 1.0, 500), "WOODLAND": (sc.shade(Image.new("RGB", (256, 256), look.get("floor", (58, 62, 38))), 23, 0.16, (1, 4, 14)), None, 1.0, 500),
             "DIRT": (sc.shade(Image.new("RGB", (256, 256), look.get("dirt", (96, 84, 64))), 24, 0.1, (1, 5)), None, 1.0, 400),
             "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
@@ -651,10 +665,11 @@ class RealCircuit(Circuit):
             "GLASS_CURTAIN": (vn.curtain(), None, 0.25, 400), "GARAGE_ROOM": (vn.garages(), None, 0.8, 400), "GARAGE_SIGN": (vn.headers(), None, 0.6, 400), "GARAGE_FLOOR": (sc.shade(Image.new("RGB", (128, 128), (150, 152, 156)), 10, 0.03), None, 0.5, 400),
             "LED_PANEL": (vn.panel(), None, 0.5, 400), "SIGNAL_GLASS": (Image.new("RGB", (16, 16), (26, 24, 26)), None, 0.3, 200), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
+            "SCRIM": (vn.scrim(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
             "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
             "BULL": (sc.shade(Image.new("RGB", (256, 256), look.get("bull", (122, 74, 44))), 18, 0.16, (1, 5, 24)), None, 0.7, 600), "COASTER": (sc.shade(Image.new("RGB", (32, 32), look.get("coaster", (190, 44, 48))), 19, 0.03), None, 0.5, 500),
             "DRS_BOARD": (vn.drs_picture(), None, 0.7, 500), "SKYLINE": (vn.towers_picture(), None, 0.9, 6000),
-            "TURF": (sc.shade(Image.new("RGB", (128, 128), look.get("turf", (40, 92, 56))), 17, 0.08, (0.7, 3)), None, 1.0, 300),
+            "TURF": (sc.shade(Image.new("RGB", (128, 128), look.get("turf") or (40, 84, 54)), 17, 0.08, (0.7, 3)), None, 1.0, 300),
             "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (44, 78, 88))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
@@ -662,7 +677,9 @@ class RealCircuit(Circuit):
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "GRASS_A": (74, 98, 46), "GRASS_B": (80, 96, 50)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "GRASS_A": (74, 98, 46), "GRASS_B": (80, 96, 50), "GRAVEL": (96, 88, 74)}.get(name)
+        if name in self.spec.get("ground_images", {}):
+            aim = None
         if not aim:
             return image
         pixels = np.asarray(image, float).copy()
@@ -731,6 +748,8 @@ class RealCircuit(Circuit):
                 rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, -0.4), (-0.3, -0.45))], 1)
                 self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
             fenced = tidy(wall | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
+            for m0, m1, where in self.spec.get("fences", []):
+                fenced |= (metre >= m0) & (metre <= m1) & (side == where) & ~hidden
             for run in pieces_of(fenced):
                 run = strips(run)
                 for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run]).items():
@@ -788,7 +807,7 @@ class RealCircuit(Circuit):
     def build_pits(self):
         g, side = self.spec["garages"], self.side
         width, y = g["bays"] * g["bay"], lambda x: x * self.grade
-        building, self.pit_top = vn.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 6.5))
+        building, self.pit_top = vn.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 6.5), g.get("style", "wing"), g.get("lean", 1.3), g.get("fins", True))
         self.drop(building, self.pit_x, side * self.front, 0 if side > 0 else np.pi, y(self.pit_x), self.grade * side)
         # Pit wall between the lane and the road, with a fence.
         z = side * (self.half + (self.lane_z - 3.2 - self.half) * 0.5)
@@ -1078,14 +1097,98 @@ class RealCircuit(Circuit):
             i = self.at(m)
             p = self.path[i] + self.right[i] * side * (min(d or 99, self.half + 5) - 0.4)
             self.drop(vn.drs_board(), *p, np.arctan2(*-self.ahead[i]))
+        self.build_belts()
         # A skyline far away: (bearing from, to, distance, how many, tallest).
         for a0, a1, away, many, tall in spec.get("skyline", []):
             for a in self.rng.uniform(a0, a1, many):
                 r = away * self.rng.uniform(0.85, 1.25)
                 spot = self.land.centre + np.array([np.cos(np.radians(a)), np.sin(np.radians(a))]) * r
                 high = tall * self.rng.uniform(0.35, 1.0) ** 1.5
-                part = vn.tower_block(self.rng.uniform(22, 48), self.rng.uniform(20, 40), high, self.rng.integers(4))
-                self.add("SKYLINE", sc.moved(part, spot[0], self.land.height([spot])[0], spot[1], self.rng.uniform(0, 1.5)))
+                (x, z), shrink = self.nearer(spot)
+                part = vn.tower_block(self.rng.uniform(22, 48) * shrink, self.rng.uniform(20, 40) * shrink, high * shrink, self.rng.integers(4))
+                self.add("SKYLINE", sc.moved(part, x, self.land.height([spot])[0] * shrink, z, self.rng.uniform(0, 1.5)))
+
+    def nearer(self, spots):
+        """Pull far land closer and shrink it to match: phones draw no further than about 1.8 km."""
+        away = np.asarray(spots, float) - self.land.centre
+        r = np.hypot(away[..., 0], away[..., 1])
+        edge, depth = self.land.radius * np.cos(np.pi / 96), 620.0
+        out = np.where(r > edge, edge + depth * (1 - np.exp(-(r - edge) / depth)), r)
+        shrink = out / np.maximum(r, 1e-6)
+        return self.land.centre + away * shrink[..., None], shrink
+
+    def build_belts(self):
+        """Fill the land behind the barriers: stretches of trees, printed fences, cabins and grassy mounds in turn."""
+        plan = self.spec.get("belts")
+        if not plan:
+            return
+        kinds, shares = zip(*plan.items())
+        count = {}
+        trees = {k: [one_sided(name) for name in variants(k)[:12]] for k in ("TREE_OAK", "TREE_ROWAN", "TREE_PINE", "TREE_BUSH")}
+        palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), 1.0) for _ in range(6)]
+        for side in (-1, 1):
+            m = 0.0
+            while m < self.length - 40:
+                span = self.rng.uniform(60, 150)
+                kind = self.rng.choice(kinds, p=np.array(shares) / sum(shares))
+                stops = np.arange(m, min(m + span, self.length - 10), 8.0)
+                m += span + 6
+                count[kind] = count.get(kind, 0) + 1
+                if kind == "none":
+                    continue
+                if kind in trees or kind == "PALM":
+                    gap = {"PALM": 16, "TREE_BUSH": 4}.get(kind, 9)
+                    for x in np.arange(stops[0], stops[-1], gap):
+                        for back in ((12.5,) if kind in ("PALM", "TREE_BUSH") else (12.5, 19.0)):
+                            p = self.behind(x + self.rng.uniform(-2, 2), side, back + self.rng.uniform(-1.2, 1.2), 3.0)
+                            if p is None or (not self.woods.is_empty and self.woods.contains(Point(p))):
+                                continue
+                            if kind == "PALM":
+                                self.drop(palms[self.rng.integers(6)], *p, self.rng.uniform(0, 6.28))
+                            else:
+                                group = trees[kind]
+                                self.put(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), self.land.height([p])[0] - 0.15, self.rng.uniform(0.8, 1.15) * self.spec["trees"].get("size", 1.0), "TREES_CONIFER" if kind == "TREE_PINE" else None)
+                            self.spots.append((p, 3))
+                elif kind == "cabins":
+                    for k, x in enumerate(np.arange(stops[0], min(stops[-1], stops[0] + 70), 7.5)):
+                        p = self.behind(x, side, 12.5, 4.0)
+                        if p is not None:
+                            self.drop(vn.cabin(int(self.rng.integers(6))), *p, np.arctan2(*(-self.right[self.at(x)] * side)))
+                            self.spots.append((p, 5))
+                elif kind in ("scrim", "mound"):
+                    line = []
+                    reach = (4.4,) if kind == "scrim" else (11.0, 18.0, 26.0)
+                    for x in list(stops) + [None]:
+                        p = [None if x is None else self.behind(x, side, b, 1.0 if kind == "scrim" else 2.5) for b in reach]
+                        if all(q is not None for q in p):
+                            line.append((p[0], self.right[self.at(x)] * side))
+                            continue
+                        if len(line) > (2 if kind == "scrim" else 4):
+                            at, out = (np.array(v) for v in zip(*line))
+                            along = np.r_[0, np.cumsum(np.hypot(*np.diff(at, axis=0).T))]
+                            if kind == "scrim":
+                                y = self.land.height(at)
+                                rows = np.stack([np.c_[at[:, 0], y + h, at[:, 1]] for h in (0.1, 2.3)], 1)
+                                for turn in (1, -1):
+                                    part = sheet(rows, np.stack(np.broadcast_arrays((along / 16 * -side)[:, None], np.array([1.0, 0.0])[None]), -1))
+                                    if turn < 0:
+                                        part = {"vertices": part["vertices"] * ([1, 1, 1, -1, -1, -1, -1, 1]), "faces": part["faces"][:, ::-1].copy()}
+                                    self.add("SCRIM", part)
+                            else:
+                                ease = np.minimum(1, np.minimum(np.arange(len(at)), np.arange(len(at))[::-1]) / 2.5)
+                                high = self.rng.uniform(2.6, 4.2)
+                                ds, hs = np.linspace(0, 16, 7), high * np.sin(np.linspace(0, np.pi, 7)) ** 1.3
+                                rows = []
+                                for d, h in zip(ds, hs):
+                                    q = at + out * d
+                                    rows.append(np.c_[q[:, 0], self.land.height(q) - 0.25 + h * ease, q[:, 1]])
+                                rows = np.stack(rows, 1)
+                                part = upright(sheet(rows, rows[..., [0, 2]] * 0.42))
+                                self.add("GRASS_A" , part)
+                                for a, *_ in line:
+                                    self.spots.append((a + out[0] * 8, 9))
+                        line = []
+        print("  belts", count)
 
     def build_lights(self, taken):
         """Floodlights: masts round the lap, and one long girder above the wall opposite the pits."""
@@ -1107,6 +1210,7 @@ class RealCircuit(Circuit):
                     q = run[k - 1] + 24 * t
                     self.drop({"DARK_STEEL": [vn.beam([0, 10.6, 0], [0, 10.6, -s * 2.0], 0.14)]}, q, z, 0, y(q))
                     head((q, z - s * 2.0), 0, y(q) + 10.3)
+        posts = []
         for m in np.arange(0, self.length, self.spec.get("lamp_gap", 46)):
             i = self.at(m)
             if x0 - 20 < self.path[i, 0] < x1 + 20 and abs(self.path[i, 1]) < 3:
@@ -1121,7 +1225,10 @@ class RealCircuit(Circuit):
             inner = -self.right[i] * side
             yaw, reach = np.arctan2(*inner), min(5.5, d - self.half + 1)
             y0 = self.land.height([p])[0]
-            self.drop(vn.mast(13.0, reach), *p, yaw, y0)
+            if any(np.hypot(*(p - q)) < 16 for q in posts):
+                continue
+            posts.append(p)
+            self.drop((vn.mast if self.spec.get("lattice") else vn.lamp_post)(13.0, reach), *p, yaw, y0)
             head(p + inner * (reach + 0.3), yaw, y0 + 12.2)
             self.spots.append((p, 4))
         self.add("LAMP_FACE", self.heads.pop())

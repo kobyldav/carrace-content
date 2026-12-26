@@ -68,7 +68,12 @@ def one_sided(name):
         normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
         keep = np.abs(normal[:, 1]) < 0.5 * np.linalg.norm(normal, axis=1)
         used, order = np.unique(p["faces"][keep], return_inverse=True)
-        out.append({"kind": p["kind"], "vertices": p["vertices"][used], "faces": order.reshape(-1, 3)})
+        v = p["vertices"][used].copy()
+        # Light falls on the crown as on a round body, so that single cards do not show.
+        middle = np.array([0, v[:, 1].max() * 0.35, 0])
+        round_ = (v[:, :3] - middle) / np.maximum(np.ptp(v[:, :3], axis=0), 0.1) + [0, 0.75, 0]
+        v[:, 3:6] = round_ / np.maximum(np.linalg.norm(round_, axis=1, keepdims=True), 1e-6)
+        out.append({"kind": p["kind"], "vertices": v, "faces": order.reshape(-1, 3)})
     return out
 
 
