@@ -697,3 +697,22 @@ def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
         rings = [np.c_[np.cos(round_) * r * k, np.full(n + 1, h), np.sin(round_) * r * k] for k, h in ((1.35, -0.3), (0.7, high * 0.55))]
         out["PALM_TRUNK"] = [quads([[rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]] for k in range(n)], [[[k / n, 3], [(k + 1) / n, 3], [(k + 1) / n, 0], [k / n, 0]] for k in range(n)])]
     return out
+
+
+def rock(rng, size=1.0):
+    """A boulder half sunk in the ground."""
+    a, b = np.linspace(0, 2 * np.pi, 7)[:-1], np.array([1.0, 0.82, 0.42])
+    rough = rng.uniform(0.78, 1.2, (3, 6))
+    ring = np.stack([np.cos(a)[None] * b[:, None] * rough, np.array([-0.3, 0.34, 0.72])[:, None] * np.ones((1, 6)) * rng.uniform(0.85, 1.15, (3, 6)), np.sin(a)[None] * b[:, None] * rough], -1)
+    ring *= np.array([1.0, rng.uniform(0.5, 0.95), rng.uniform(0.6, 1.0)]) * size
+    top = ring[2].mean(0) + [0, 0.12 * size, 0]
+    faces, uv = [], []
+    for i in range(2):
+        for k in range(6):
+            j = (k + 1) % 6
+            faces.append([ring[i, j], ring[i, k], ring[i + 1, k], ring[i + 1, j]])
+            uv.append([[k / 3 + 0.33, i / 2 + 0.5], [k / 3, i / 2 + 0.5], [k / 3, i / 2], [k / 3 + 0.33, i / 2]])
+    for k in range(0, 6, 2):
+        faces.append([ring[2, (k + 2) % 6], ring[2, k + 1], ring[2, k], top])
+        uv.append([[0.6, 0.1], [0.4, 0], [0.2, 0.1], [0.4, 0.4]])
+    return quads(faces, uv)

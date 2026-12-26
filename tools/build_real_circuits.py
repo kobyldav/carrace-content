@@ -680,6 +680,7 @@ class RealCircuit(Circuit):
             "LED_PANEL": (vn.panel(), None, 0.5, 400), "SIGNAL_GLASS": (Image.new("RGB", (16, 16), (26, 24, 26)), None, 0.3, 200), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
             "SCRIM": (vn.scrim(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
+            "ROCK": (sc.shade(Image.new("RGB", (256, 256), look.get("rock", (128, 104, 74))), 71, 0.22, (1, 4, 18)), None, 1.0, 400),
             "RAIL_BOARDS": (vn.rail_boards(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.8, 400),
             "CAR_PAINT": (vn.paints(), None, 0.35, 300),
             "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
@@ -691,7 +692,7 @@ class RealCircuit(Circuit):
 
     glow = {"LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
     # Windows that show light after dark: strength, size of a pane in the picture (x, y), share of lit panes.
-    WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.14, 64, 512, 0.5), "SKYLINE": (0.4, 10, 12, 0.35)}
+    WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.06, 1024, 512, 1.0), "SKYLINE": (0.4, 10, 12, 0.35)}
 
     def light(self, name, image):
         if name == "GRID_SHELL" and self.spec.get("shell_light"):
@@ -1213,7 +1214,7 @@ class RealCircuit(Circuit):
                 if kind == "none":
                     continue
                 if kind == "PALM" or kind.startswith("TREE_"):
-                    gap = {"PALM": 16, "TREE_BUSH": 4}.get(kind, 8)
+                    gap = {"PALM": 11, "TREE_BUSH": 4}.get(kind, 8)
                     for x in np.arange(stops[0], stops[-1], gap):
                         for back in ((12.5,) if kind in ("PALM", "TREE_BUSH") else self.spec.get("rows_back", (12.5, 19.0))):
                             p = self.behind(x + self.rng.uniform(-2, 2), side, back + self.rng.uniform(-1.2, 1.2), 2.2)
@@ -1373,6 +1374,22 @@ class RealCircuit(Circuit):
                 continue
             self.put(names[kind][self.rng.integers(len(names[kind]))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.75, 1.2) * wood.get("size", 1.0), "TREES_CONIFER")
         print(f"  {len(spots)} trees")
+        self.build_rocks(off)
+
+    def build_rocks(self, off):
+        """Groups of boulders on open ground beside the lap."""
+        kinds = [sc.rock(self.rng, 1.0) for _ in range(9)]
+        for _ in range(self.spec.get("rocks", 0)):
+            i, side = self.rng.integers(len(self.path)), self.rng.choice([-1, 1])
+            middle = self.path[i] + self.right[i] * side * (self.half + 9 + self.rng.exponential(28))
+            for _ in range(self.rng.integers(2, 7)):
+                p = middle + self.rng.normal(0, 3.2, 2)
+                if off.contains(Point(p)) or self.near_tree.query(p)[0] < self.half + 7:
+                    continue
+                size = self.rng.uniform(0.3, 1.0) ** 2 * 1.9
+                shape = sc.moved(kinds[self.rng.integers(9)], 0, 0, 0, 0)
+                shape["vertices"][:, :3] *= size
+                self.drop({"ROCK": [shape]}, *p, self.rng.uniform(0, 6.28))
 
     def moor(self, inside, gap=15.0, count=60):
         """Yachts along the quays within a rectangle."""

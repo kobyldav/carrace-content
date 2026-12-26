@@ -707,7 +707,7 @@ def rail_boards(title, colours):
     image = Image.new("RGB", (1024, 512), colours[0])
     pen = ImageDraw.Draw(image)
     dark, light, strong = sorted(map(tuple, colours), key=sum)[0], sorted(map(tuple, colours), key=sum)[2], tuple(colours[2])
-    grounds = [(tuple(colours[0]), tuple(colours[1])), (light, dark), (strong if strong != light else dark, light if strong != light else strong), (dark, light)]
+    grounds = [(tuple(colours[0]), tuple(colours[1])), (light, dark), (strong, light) if sum(strong) < 420 else (dark, light), (dark, light)]
     for row, (ground, ink) in enumerate(grounds):
         y = row * 128
         pen.rectangle([0, y, 1023, y + 127], fill=ground)
