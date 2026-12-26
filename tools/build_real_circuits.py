@@ -1295,6 +1295,16 @@ class RealCircuit(Circuit):
                 continue
             self.drop(vn.marshal_post(), *p, np.arctan2(*(-self.right[i] * side)))
             self.spots.append((p, 6))
+            # Beside every second post a tractor or an ambulance waits.
+            if k % 2 == 0:
+                for shift in (9, -9, 13, -13):
+                    q, e = self.edge_of_track(m + shift, side)
+                    q = None if q is None else q + self.right[self.at(m + shift)] * side * 4.6
+                    if q is not None and not taken.contains(Point(q)) and self.free.distance(Point(q)) > 2.6 and not any(pond.contains(Point(q)) for pond, _ in self.ponds):
+                        parts = vn.recovery_tractor(10) if k % 4 == 0 else vn.rescue_van(11, 8)
+                        self.drop(parts, *q, np.arctan2(*(self.ahead[self.at(m + shift)] * np.sign(shift))))
+                        self.spots.append((q, 5))
+                        break
         self.build_lights(taken)
         self.build_life(taken)
         self.signals = []

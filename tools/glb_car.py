@@ -16,7 +16,7 @@ class Source:
         data = path.read_bytes()
         length = struct.unpack_from("<I", data, 12)[0]
         self.doc = json.loads(data[20:20 + length])
-        self.bin = data[28 + length:]
+        self.bin = memoryview(data)[28 + length:]
 
     def view(self, index):
         view = self.doc["bufferViews"][index]

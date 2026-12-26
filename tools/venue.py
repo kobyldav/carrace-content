@@ -999,6 +999,33 @@ def small_car(kind, paint, plain=False):
     return {"CAR_PAINT": parts}
 
 
+def recovery_tractor(paint):
+    """A telescopic handler that lifts stranded cars away, facing +z, about 150 triangles."""
+    parts = loft([(-2.4, 0.62, 1.35, 0.95, 0.92), (-1.0, 0.55, 1.42, 1.0, 0.95), (1.5, 0.55, 1.2, 1.0, 0.95), (2.2, 0.65, 1.1, 0.95, 0.9)], paint)
+    cab = [(-0.55, 1.2, 2.35, 0.42, 0.36), (0.75, 1.2, 2.3, 0.42, 0.34)]
+    left = loft(cab, GLASS_CELL)
+    for part in left:
+        part["vertices"][:, 0] -= 0.5
+    roof = loft([(-0.62, 2.33, 2.43, 0.44, 0.44), (0.72, 2.3, 2.4, 0.44, 0.44)], paint)
+    for part in roof:
+        part["vertices"][:, 0] -= 0.5
+    boom = loft([(-2.2, 1.75, 2.1, 0.17, 0.17), (1.6, 1.95, 2.25, 0.15, 0.15), (4.3, 2.35, 2.58, 0.11, 0.11)], paint)
+    boom += loft([(4.15, 1.2, 2.4, 0.5, 0.5), (4.3, 1.2, 2.4, 0.5, 0.5)], GLASS_CELL)
+    for part in boom:
+        part["vertices"][:, 0] += 0.35
+    return {"CAR_PAINT": parts + left + roof + boom + wheels([(x, z) for x in (-1.12, 1.12) for z in (-1.55, 1.45)], 0.62)}
+
+
+def rescue_van(paint, stripe):
+    """An ambulance: a tall van with a coloured band and a light bar, facing +z."""
+    parts = small_car("van", paint)["CAR_PAINT"]
+    for x in (-0.915, 0.915):
+        turn = np.sign(x)
+        parts.append(patch([[x, 0.72, -2.3 * turn], [x, 0.72, 1.6 * turn], [x, 1.02, 1.6 * turn], [x, 1.02, -2.3 * turn]], stripe))
+    parts += loft([(0.55, 2.05, 2.2, 0.6, 0.6), (0.85, 2.05, 2.2, 0.6, 0.6)], stripe)
+    return {"CAR_PAINT": parts}
+
+
 def tent(paint, wide=1.5, high=1.3, long=1.9):
     """A small camping tent with a rounded back."""
     ring = np.array([[-wide, -long * 0.6], [-wide * 0.7, -long], [wide * 0.7, -long], [wide, -long * 0.6], [wide, long * 0.7], [-wide, long * 0.7]])
