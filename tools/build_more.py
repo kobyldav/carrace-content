@@ -147,7 +147,7 @@ class MoreCircuit(base.RealCircuit):
 
     def part_roads(self):
         """A barrier on either side where one road runs above another."""
-        n, reach = len(self.path), 2 * (self.half + self.spec["verge"]) + 9
+        n, reach = len(self.path), 36.0
         apart = np.hypot(*(self.path[:, None] - self.path[None]).transpose(2, 0, 1))
         steps = np.abs(np.arange(n)[:, None] - np.arange(n)[None])
         apart[np.minimum(steps, n - steps) < 12] = 1e9
@@ -159,7 +159,27 @@ class MoreCircuit(base.RealCircuit):
             return
         cut = unary_union(cuts).difference(self.road.buffer(0.8)).difference(self.pit.buffer(0.5))
         self.free = max(lines_of(self.free.difference(cut)), key=lambda g: g.area)
+        # The wall itself is a narrow strip of its own: level ground up to its foot, then straight up.
+        self.dirt = unary_union([g for g in lines_of(self.dirt.union(cut)) if g.area > 1]).buffer(0)
+        self.streets = self.streets.difference(cut)
         print(f"  roads at different heights parted along {sum(len(r) for r in base.pieces_of(above)) * base.STEP:.0f} m")
+
+    def lay_strips(self):
+        """Turf ends at the barrier; where the road runs along a wall it would climb it."""
+        if self.spec.get("terraces"):
+            room = self.free.buffer(-0.35)
+            shapely.prepare(room)
+            for n, (material, rows, uv, lift, more) in enumerate(self.laid):
+                if material not in ("TURF", "EDGE_WEAR"):
+                    continue
+                near = np.hypot(*(rows[:, [0, -1]][..., [0, 2]] - self.path[self.tree.query(rows[:, [0, -1]][..., [0, 2]])[1]]).transpose(2, 0, 1)).argmin(1)
+                foot = rows[np.arange(len(rows)), np.where(near == 0, 0, rows.shape[1] - 1)][:, None]
+                rows = rows.copy()
+                for _ in range(12):
+                    out = ~shapely.contains(room, shapely.points(rows[..., [0, 2]]))
+                    rows = np.where(out[..., None], foot + (rows - foot) * 0.8, rows)
+                self.laid[n] = (material, rows, uv, lift, more)
+        super().lay_strips()
 
     # --- the old banked oval beside the lap ---
     def plan_oval(self, chains):
@@ -302,7 +322,7 @@ class MoreCircuit(base.RealCircuit):
     # --- ground ---
     def ground_part(self, flat, height, normal, faces, material, tag, scale):
         """Steep ground of a town stands behind stone walls, and between its houses it is paved."""
-        if len(faces) and material in ("GRASS_A", "GRASS_B", "ASPHALT_PLAIN", "PIT_CONCRETE") and tag != "asphalt_pit" and self.spec.get("stone", 0):
+        if len(faces) and material in ("GRASS_A", "GRASS_B", "ASPHALT_PLAIN", "PIT_CONCRETE", "DIRT") and tag != "asphalt_pit" and self.spec.get("stone", 0):
             corners = np.c_[flat[:, 0], height, flat[:, 1]][faces]
             up = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
             up /= np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-9)

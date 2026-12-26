@@ -61,6 +61,7 @@ A board without its own sponsor shows whoever has the whole circuit or `all`, ot
 | `track-helene/bridge_3` | 8:1 | Bridge at the harbour |  |
 | `track-helene/bridge_4` | 8:1 | Bridge before the pool |  |
 | `track-helene/climb` | 4:1 | Boards on the climb |  |
+| `track-helene/hairpin` | 4:1 | Boards outside the hairpin |  |
 | `track-helene/pool` | 4:1 | Boards at the pool |  |
 | `track-helene/square` | 4:1 | Boards on the square |  |
 | `track-helene/straight_1` | 4:1 | Boards along the start straight |  |

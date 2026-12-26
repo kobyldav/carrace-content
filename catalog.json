@@ -145,11 +145,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A tight street circuit between a harbour and a steep town, with a tunnel, a hairpin and a casino, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 11478700,
-      "sha256": "acafe23e0c3d781e74abf4934ca3370418fba360ba5f88d0b8b57b09e6d77a80",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-helene-acafe23e0c3d.zip",
+      "bytes": 11492702,
+      "sha256": "73be1376e5dce3231a62d0b39327927a82835f77c54c4a60ba70de54a8379a56",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-helene-73be1376e5dc.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-helene.jpg",
-      "preview_id": "b73a36bfcea594d0"
+      "preview_id": "90e59b6e921e18ba"
     },
     {
       "key": "track-jinlin",
