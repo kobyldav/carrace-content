@@ -1288,6 +1288,35 @@ def old_pits(long=24.0, deep=9.0, stairs=False):
     return {k: v for k, v in out.items() if v}
 
 
+def pump_jack(nod=0.18):
+    """An oil pump of the desert: a nodding beam on a steel frame, with its engine and a low fence."""
+    lift, away = np.sin(nod), np.cos(nod)
+    head, tail = np.array([0, 5.6 + 4.2 * lift, -4.2 * away]), np.array([0, 5.6 - 3.0 * lift, 3.0 * away])
+    out = {"STAND_CONCRETE": [block([-1.6, -1, -2.2], [1.6, 0.35, 5.2])], "DARK_STEEL": [], "SIGNAL_ORANGE": [], "STAND_STEEL": []}
+    for x in (-1.0, 1.0):
+        out["SIGNAL_ORANGE"] += [beam([x, 0.3, -1.5], [x * 0.25, 5.5, 0], 0.26), beam([x, 0.3, 1.5], [x * 0.25, 5.5, 0], 0.26)]
+        out["DARK_STEEL"].append(beam([x * 0.7, 1.5, 3.4], tail + [x * 0.4, 0, 0], 0.16))
+    out["SIGNAL_ORANGE"].append(beam(head, tail, 0.5))
+    curve = [head + [0, 1.1 * np.cos(t) - 0.4, -0.9 * np.sin(t) - 0.2] for t in np.linspace(0.1, 2.6, 5)]
+    out["SIGNAL_ORANGE"] += [beam(p, q, 0.42) for p, q in zip(curve[:-1], curve[1:])]
+    out["DARK_STEEL"] += [beam([0, head[1] - 0.9, head[2] - 0.9], [0, 0.3, head[2] - 0.9], 0.07), block([-0.35, -0.5, head[2] - 1.25], [0.35, 1.2, head[2] - 0.55]), block([-1.25, 0.35, 2.6], [-0.75, 2.5, 4.4]), block([0.75, 0.35, 2.6], [1.25, 2.5, 4.4])]
+    out["STAND_STEEL"].append(block([-0.6, 0.35, 2.9], [0.6, 1.8, 5.0]))
+    ring = [(-5, -8), (5, -8), (5, 8), (-5, 8), (-5, -8)]
+    for (x0, z0), (x1, z1) in zip(ring[:-1], ring[1:]):
+        out["DARK_STEEL"] += [beam([x0, h, z0], [x1, h, z1], 0.05) for h in (0.6, 1.2)] + [beam([x0, -0.5, z0], [x0, 1.3, z0], 0.09)]
+    return out
+
+
+def pipeline(long=60.0, pipes=2):
+    """Pipes on low trestles."""
+    out = {"STAND_STEEL": [], "DARK_STEEL": []}
+    for k in range(pipes):
+        out["STAND_STEEL"].append(beam([-long / 2, 1.1, k * 0.8], [long / 2, 1.1, k * 0.8], 0.42, sides=6))
+    for x in np.arange(-long / 2 + 2, long / 2, 7.5):
+        out["DARK_STEEL"] += [beam([x, -1.5, -0.35], [x, 1.0, -0.35], 0.16), beam([x, -1.5, pipes * 0.8 - 0.4], [x, 1.0, pipes * 0.8 - 0.4], 0.16), beam([x, 0.85, -0.5], [x, 0.85, pipes * 0.8 - 0.2], 0.14)]
+    return out
+
+
 def control_tower(floors=6, wide=13.0, deep=13.0):
     """Race control at the end of the pits: a glass shaft with white bands and a wider top floor."""
     out = {"GLASS_CURTAIN": [], "STAND_FASCIA": [], "STAND_ROOF": [], "TRUSS": [], "DARK_STEEL": []}

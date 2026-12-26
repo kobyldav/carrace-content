@@ -160,6 +160,16 @@ class RealCircuit(Circuit):
             at = np.arange(n) * STEP
             self.heights += change * smoothstep(m0, (m0 + m1) / 2, at) * smoothstep(m1, (m0 + m1) / 2, at)
         self.length = n * STEP
+        # The road is wider in some places. All that lies beside it is measured in this vector, so it moves along.
+        wide, at = np.ones(n), np.arange(n) * STEP
+        for m0, m1, factor in self.spec.get("widths", []):
+            wide = np.where((at >= m0) & (at <= m1), factor, wide)
+        level = smoothstep(30, 90, self.apart_from_pits())
+        if cross := self.spec.get("crossing"):
+            for k in ("over", "under"):
+                level = level * smoothstep(60, 120, np.abs((at - cross[k] + self.length / 2) % self.length - self.length / 2))
+        wide = 1 + (gaussian_filter1d(wide, 9, mode="wrap") - 1) * level
+        self.right = self.right * wide[:, None]
         self.tilt = self.banking()
         self.deck = np.zeros(n, bool)
         if cross := self.spec.get("crossing"):
