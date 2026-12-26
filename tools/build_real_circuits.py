@@ -882,7 +882,7 @@ class RealCircuit(Circuit):
             # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
             "ASPHALT": (vn.asphalt(look.get("asphalt", (95, 93, 90)))(), None, 1.0, 200),
             "TREES_SPRUCE": (sc.needles()(), "MASK", 1.0, 400),
-            "TREES_LEAF": (sc.leaves()(), "MASK", 1.0, 400),
+            "TREES_LEAF": (sc.leaves()(), "MASK", 1.0, 400), **({"TREES_BLOSSOM": (sc.leaves(62, ((214, 160, 176), (226, 186, 196)))(), "MASK", 1.0, 600)} if s.get("blossom") else {}),
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
@@ -940,7 +940,7 @@ class RealCircuit(Circuit):
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "TREES_SPRUCE": (72, 94, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (108, 103, 93)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "TREES_SPRUCE": (72, 94, 58), "TREES_BLOSSOM": (204, 154, 168), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (108, 103, 93)}.get(name)
         if name in self.spec.get("ground_images", {}):
             aim = None
         if not aim:
@@ -1552,6 +1552,12 @@ class RealCircuit(Circuit):
             i = self.at(m)
             p = self.path[i] + self.right[i] * side * (min(d or 99, self.half + 5) - 0.4)
             self.drop(vn.drs_board(), *p, np.arctan2(*-self.ahead[i]))
+        for m0, m1, side in self.spec.get("blossom", []):          # rows of cherry trees
+            for m in np.arange(m0, m1, 8.5):
+                p = self.behind(m, side, 9.5 + self.rng.uniform(-0.6, 0.6), 3.0)
+                if p is not None:
+                    self.drop(self.broadleaf("TREE_SAKURA", True), *p, self.rng.uniform(0, 6.28), self.surface([p])[0] - 0.15)
+                    self.spots.append((p, 4))
         self.build_belts()
         self.build_camps()
         # A skyline far away: (bearing from, to, distance, how many, tallest).
@@ -1743,7 +1749,7 @@ class RealCircuit(Circuit):
         print(f"  {len(self.heads)} floodlights")
 
     # kind: lowest, highest, half width against height, boughs, bare share of the trunk
-    BROAD = {"TREE_PINE": (13, 25, 0.19, 15, 0), "TREE_OAK": (9, 14, 0.42, 20, 0.12), "TREE_ROWAN": (7.5, 12, 0.31, 16, 0.1), "TREE_BUSH": (1.8, 4.2, 0.6, 6, 0.0)}
+    BROAD = {"TREE_PINE": (13, 25, 0.19, 15, 0), "TREE_OAK": (9, 14, 0.42, 20, 0.12), "TREE_ROWAN": (7.5, 12, 0.31, 16, 0.1), "TREE_BUSH": (1.8, 4.2, 0.6, 6, 0.0), "TREE_SAKURA": (5.5, 8.0, 0.52, 18, 0.22)}
 
     def broadleaf(self, kind, near):
         """One of a few grown trees; the far ones are three pictures of a crown."""
@@ -1755,6 +1761,9 @@ class RealCircuit(Circuit):
                 self.grown[kind, near] = [sc.spruce(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.85, 1.2), cards if near else 0) for _ in range(14)]
                 return self.grown[kind, near][0]
             self.grown[kind, near] = [sc.broadleaf(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.9, 1.15), cards if near else 0, bare, kind != "TREE_BUSH") for _ in range(14)]
+            if kind == "TREE_SAKURA":
+                for tree in self.grown[kind, near]:
+                    tree["TREES_BLOSSOM"] = tree.pop("TREES_LEAF")
         return self.grown[kind, near][self.rng.integers(14)]
 
     def build_trees(self):

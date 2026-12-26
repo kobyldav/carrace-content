@@ -607,7 +607,7 @@ def grid_shell(length, depth, high, low=9.0, wave=0.12):
     return {"GRID_SHELL": [quads(shape, uv)]}
 
 
-def leaves(seed=61):
+def leaves(seed=61, hues=((74, 98, 50), (92, 108, 54))):
     """Leaf pictures for broadleaf trees: two whole crowns above, two single boughs below. The two columns differ in tone."""
     def draw():
         rng = np.random.default_rng(seed)
@@ -615,7 +615,7 @@ def leaves(seed=61):
         sheet_ = np.zeros((size * 2, size * 2, 4), np.uint8)
         for row in range(2):
             for column in range(2):
-                hue = ((74, 98, 50), (92, 108, 54))[column]
+                hue = hues[column]
                 image = Image.new("RGBA", (size * big, size * big), (*[int(c * 0.6) for c in hue], 0))
                 pen = ImageDraw.Draw(image)
                 if row == 0:          # a crown out of many boughs, lit from above
