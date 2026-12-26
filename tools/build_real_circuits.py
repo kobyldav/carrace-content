@@ -635,6 +635,14 @@ class RealCircuit(Circuit):
                    ("streets", "ASPHALT_PLAIN", "grass_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
         shapes.update({"fields": self.fields, "woods": self.woods})
         layers += [("fields", "FIELD", "grass_land", 0.1), ("woods", "WOODLAND", "grass_land", 0.2)]
+        if self.deck.any():          # where the bridge begins, its ground starts below the road: level with it, older versions of the game find grass on the road
+            corner = shapely.contains(self.gap.buffer(0.5), shapely.points(flat))
+            low = np.where(corner, np.minimum(height, self.heights[self.tree.query(flat)[1]] - 0.5), height)
+            near = np.flatnonzero(corner[faces].any(1) & ~shapely.contains(self.road, middle))
+            below = np.zeros(len(faces), bool)
+            below[near] = shapely.area(shapely.intersection(shapely.polygons(flat[faces[near]]), self.bridge)) > 0.3
+            left &= ~below
+            self.ground_part(flat, low, normal, faces[below], "GRASS_A", "grass_land", 0.42)
         for name, material, tag, scale in layers:
             inside = left & (shapely.contains(shapes[name], middle) if not shapes[name].is_empty else False)
             left &= ~inside
