@@ -5,12 +5,12 @@ Deadline 26 December 2026, 11:00 Prague.
 
 | Real circuit | Key | Name | State |
 | --- | --- | --- | --- |
-| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, rounds 3-22 |
-| Spa-Francorchamps | track-valbrume | Valbrume | complete, rounds 3-22 |
-| Bahrain | track-rimal | Rimal Sands | complete, rounds 3-22 |
-| Suzuka | track-tsubaki | Tsubaki | complete, rounds 3-22 |
-| Yas Marina | track-lagoon | Azure Marina | complete, rounds 3-22 |
-| Shanghai | track-jinlin | Jinlin | complete, rounds 3-22 |
+| Red Bull Ring | track-steinfeld | Steinfeld Ring | complete, rounds 3-24 |
+| Spa-Francorchamps | track-valbrume | Valbrume | complete, rounds 3-24 |
+| Bahrain | track-rimal | Rimal Sands | complete, rounds 3-24 |
+| Suzuka | track-tsubaki | Tsubaki | complete, rounds 3-24 |
+| Yas Marina | track-lagoon | Azure Marina | complete, rounds 3-24 |
+| Shanghai | track-jinlin | Jinlin | complete, rounds 3-24 |
 
 Build: `python3 tools/build_real_circuits.py <Rowan Park GLB> <out folder> <key>`; data per circuit in `tools/real_circuits.py`, parts in `tools/venue.py` and `tools/scenery.py`.
 Check a package: `python3 tools/check_circuits.py <zip ...>` (things on the road, steps beside it).
@@ -32,10 +32,27 @@ Publish after approval: `python3 tools/publish.py items/<key>.json <package>` fo
 - Level or better: run-off, kerbs, boards, stands, trees, landmarks, distant scenery.
 - Below: signs and small print at the roadside are repeated more often; no photographed textures.
 
+## Final checks, 26 December, on a computer
+Four rivals each forced to stop in a race: all 24 came in and went out again, none stopped outside the pits, no script errors.
+Game versions 31004 and 31005 load all six and rivals drive. Nothing stands on the road except one kerb corner at Valbrume 3140 m.
+
+Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 240k-810k primitives):
+
+| Key | Draw calls mean / peak | Primitives mean / peak | Package |
+| --- | --- | --- | --- |
+| track-steinfeld | 526 / 705 | 446k / 648k | 13.9 MB |
+| track-valbrume | 544 / 861 | 538k / 856k | 20.4 MB |
+| track-rimal | 498 / 746 | 574k / 838k | 14.1 MB |
+| track-tsubaki | 615 / 922 | 603k / 971k | 19.4 MB |
+| track-lagoon | 509 / 788 | 466k / 675k | 12.7 MB |
+| track-jinlin | 533 / 747 | 599k / 817k | 17.2 MB |
+
 ## Open
 - Nothing was tried on a phone.
 - Laps are 1.2 to 2.4 percent shorter than the published lengths.
+- Banking (except turn 9 of Azure Marina) and road widths are estimates.
+- Tsubaki's triangle peak is above Singapore's.
 
 ## Next
-1. Final races, draw calls and triangles for all six, both older game versions.
-2. New preview pictures from the final packages.
+1. Publish after approval.
+2. Adjust after a drive on a phone.
