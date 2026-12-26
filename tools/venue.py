@@ -5,6 +5,7 @@ Everything here is drawn and modelled for this project. A part is a dict of list
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+from scipy.ndimage import gaussian_filter
 from scenery import block, grain, quads, shade
 
 font = ImageFont.load_default
@@ -128,13 +129,14 @@ def asphalt(colour, seed=17):
     """Fine dark racing asphalt with two paving seams. u is 32 m along the road, v runs across it."""
     def draw():
         rng = np.random.default_rng(seed)
-        fine = grain((1024, 1024), seed, 0.7)
-        patch = grain((1024, 1024), seed + 1, 30, 90)
-        tone = 1 + 0.035 * fine + 0.05 * patch
+        # A pixel is 31 mm along the road and 12 mm across it: grains of stone have to be wider in pixels across.
+        noise = np.random.default_rng(seed)
+        round_ = lambda along, across: (lambda n: n / n.std())(gaussian_filter(noise.standard_normal((1024, 1024)), (across, along), mode="wrap"))
+        tone = 1 + 0.035 * round_(0.45, 1.2) + 0.018 * round_(3, 8) + 0.03 * round_(26, 60)
         streak = np.random.default_rng(seed + 2).normal(0, 1, 1024)          # wear along the lanes
-        tone *= 1 + 0.02 * np.convolve(np.r_[streak, streak[:40]], np.ones(14) / 14 ** 0.5, "same")[:1024][:, None]
+        tone *= 1 + 0.008 * np.convolve(np.r_[streak, streak[:40]], np.ones(14) / 14 ** 0.5, "same")[:1024][:, None]
         for lane in (300, 724):          # wheel tracks, darker and smoother
-            tone *= 1 - 0.07 * np.exp(-((np.arange(1024) - lane) / 70.0) ** 2)[:, None]
+            tone *= 1 - 0.05 * np.exp(-((np.arange(1024) - lane) / 70.0) ** 2)[:, None]
         for seam in (341, 682):
             tone[seam - 1:seam + 1] *= 0.86
         tone[:, 511:513] *= 0.93          # end of a day's paving
@@ -698,6 +700,34 @@ def scrim(title, colours=((22, 58, 110), (232, 232, 228), (196, 40, 44)), seed=4
     for x in range(0, 1024, 128):
         pen.line([(x, 0), (x, 143)], fill=(70, 72, 76), width=4)
     return image
+
+
+def rail_boards(title, colours):
+    """Four kinds of printed boards for the guardrail, one below the other. Each is 8 m by 0.9 m and repeats sideways."""
+    image = Image.new("RGB", (1024, 512), colours[0])
+    pen = ImageDraw.Draw(image)
+    dark, light, strong = sorted(map(tuple, colours), key=sum)[0], sorted(map(tuple, colours), key=sum)[2], tuple(colours[2])
+    grounds = [(tuple(colours[0]), tuple(colours[1])), (light, dark), (strong if strong != light else dark, light if strong != light else strong), (dark, light)]
+    for row, (ground, ink) in enumerate(grounds):
+        y = row * 128
+        pen.rectangle([0, y, 1023, y + 127], fill=ground)
+        if row == 2:          # arrows
+            for x in range(0, 1024, 128):
+                pen.polygon([(x + 20, y + 14), (x + 62, y + 14), (x + 104, y + 64), (x + 62, y + 114), (x + 20, y + 114), (x + 62, y + 64)], fill=ink)
+        else:
+            word = title.upper() if row < 2 else "APEX VERITY"
+            size = 84
+            while pen.textlength(word, font=font(size)) > (760 if row == 1 else 860):
+                size -= 4
+            pen.text((430 if row == 1 else 512, y + 64), word, fill=ink, font=font(size), anchor="mm")
+            if row == 1:
+                for k in range(2):
+                    x = 850 + k * 66
+                    pen.polygon([(x, y + 128), (x + 38, y + 128), (x + 86, y), (x + 48, y)], fill=strong if k else dark)
+        pen.rectangle([0, y, 1023, y + 4], fill=(120, 122, 126))
+        pen.rectangle([0, y + 123, 1023, y + 127], fill=(60, 62, 66))
+        pen.line([(1022, y), (1022, y + 127)], fill=(50, 52, 56), width=3)
+    return shade(image, 63, 0.03, (1, 12))
 
 
 def cabin(k=0, long=6.0):

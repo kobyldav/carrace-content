@@ -664,7 +664,8 @@ class RealCircuit(Circuit):
             "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
             "PAINTED_RUNOFF": (self.painted(look.get("paint", ((120, 26, 24), (150, 150, 147)))), None, 0.9, 300),
             # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
-            "ASPHALT": (vn.asphalt(look.get("asphalt", (90, 91, 94)))(), None, 1.0, 200),
+            "ASPHALT": (vn.asphalt(look.get("asphalt", (95, 93, 90)))(), None, 1.0, 200),
+            "TREES_LEAF": (sc.leaves()(), "MASK", 1.0, 400),
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
@@ -677,6 +678,7 @@ class RealCircuit(Circuit):
             "LED_PANEL": (vn.panel(), None, 0.5, 400), "SIGNAL_GLASS": (Image.new("RGB", (16, 16), (26, 24, 26)), None, 0.3, 200), "DISTANCE_BOARD": (vn.digits(), None, 0.7, 400), "LAMP_FACE": (vn.lamp(), None, 0.5, 6000),
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
             "SCRIM": (vn.scrim(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
+            "RAIL_BOARDS": (vn.rail_boards(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.8, 400),
             "CAR_PAINT": (vn.paints(), None, 0.35, 300),
             "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
             "BULL": (sc.shade(Image.new("RGB", (256, 256), look.get("bull", (122, 74, 44))), 18, 0.16, (1, 5, 24)), None, 0.7, 600), "COASTER": (sc.shade(Image.new("RGB", (32, 32), look.get("coaster", (190, 44, 48))), 19, 0.03), None, 0.5, 500),
@@ -689,7 +691,7 @@ class RealCircuit(Circuit):
 
     def finish(self, name, image):
         """The game brightens dark leaves and leaves grass as it is, so give both the tone they should have."""
-        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
+        aim = self.spec.get("tones", {}).get(name) or {"TREES": (76, 92, 50), "TREES_CONIFER": (66, 86, 54), "TREES_LEAF": (90, 112, 58), "GRASS_A": (74, 98, 46), "GRASS_B": (72, 96, 48), "GRAVEL": (96, 88, 74)}.get(name)
         if name in self.spec.get("ground_images", {}):
             aim = None
         if not aim:
@@ -697,7 +699,7 @@ class RealCircuit(Circuit):
         pixels = np.asarray(image, float).copy()
         solid = pixels[..., 3] > 127 if pixels.shape[2] == 4 else np.ones(pixels.shape[:2], bool)
         mean = pixels[solid][:, :3].mean(0)
-        contrast = 0.95 if name.startswith("TREES") else 0.6
+        contrast = 0.75 if name == "TREES_LEAF" else 0.95 if name.startswith("TREES") else 0.6
         pixels[..., :3] = np.array(aim) * (1 + contrast * (pixels[..., :3] / mean - 1))
         return Image.fromarray(np.uint8(np.clip(pixels, 0, 255)), image.mode)
 
@@ -746,6 +748,8 @@ class RealCircuit(Circuit):
             wall = (watched | rows | close) & ~foam & ~hidden
             wall = tidy(wall, 4) & ~foam & ~hidden
             self.rail(points, inward, ground, np.flatnonzero(~hidden & ~wall & ~foam))
+            self.rail_boards(points, inward, ground, ~hidden & ~wall & ~foam & (np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("rail_boards", 17)))
+            self.rail_boards(points, inward, ground, wall & ~boards, 0.06, (0.3, 1.04), self.spec.get("wall_boards", 9))
             self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, 1.1, 0.0), "used": hidden})
             strips = lambda run: np.r_[run, run[-1] + 1]
             for run in pieces_of(foam):
@@ -768,6 +772,25 @@ class RealCircuit(Circuit):
                 for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run]).items():
                     for part in parts:
                         self.add(name, part)
+
+    def rail_boards(self, points, inward, ground, where, out=0.11, high=(0.22, 1.14), rest=26):
+        """Printed boards in front of the guardrail, in stretches, wherever it stands near the road."""
+        for run in pieces_of(where):
+            at = 2 + int(self.rng.integers(0, 6))
+            while at + 6 < len(run):
+                long_ = int(self.rng.integers(6, 23))
+                part = run[at:min(at + long_, len(run) - 2)]
+                at += long_ + int(self.rng.integers(4, rest))
+                if len(part) < 5:
+                    continue
+                part = np.r_[part, part[-1] + 1]
+                forward = points[part[1]] - points[part[0]]
+                way = np.sign(forward[0] * inward[part[0], 1] - forward[1] * inward[part[0], 0]) or 1
+                row = int(self.rng.choice(4, p=[0.34, 0.26, 0.16, 0.24]))
+                u = np.arange(len(part)) * 0.5 * way
+                shape = [np.c_[points[part, 0] + inward[part, 0] * out, ground[part] + y, points[part, 1] + inward[part, 1] * out] for y in high]
+                v = np.array([row * 0.25 + 0.249, row * 0.25 + 0.001])
+                self.add("RAIL_BOARDS", sheet(np.stack(shape, 1), np.stack(np.broadcast_arrays(u[:, None], v[None]), -1)))
 
     def build_bridge(self):
         """The road over the road: shoulders, side beams, underside, parapets and the walls it rests on."""
@@ -1151,8 +1174,8 @@ class RealCircuit(Circuit):
         if not plan:
             return
         kinds, shares = zip(*plan.items())
-        count = {}
-        trees = {k: [one_sided(name) for name in variants(k)[:12]] for k in ("TREE_OAK", "TREE_ROWAN", "TREE_PINE", "TREE_BUSH")}
+        count, tried = {}, (0, 0)
+        pines = [one_sided(name) for name in variants("TREE_PINE")[:12]]
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), 1.0) for _ in range(6)]
         for side in (-1, 1):
             m = 0.0
@@ -1164,18 +1187,22 @@ class RealCircuit(Circuit):
                 count[kind] = count.get(kind, 0) + 1
                 if kind == "none":
                     continue
-                if kind in trees or kind == "PALM":
-                    gap = {"PALM": 16, "TREE_BUSH": 4}.get(kind, 9)
+                if kind == "PALM" or kind.startswith("TREE_"):
+                    gap = {"PALM": 16, "TREE_BUSH": 4}.get(kind, 8)
                     for x in np.arange(stops[0], stops[-1], gap):
-                        for back in ((12.5,) if kind in ("PALM", "TREE_BUSH") else (12.5, 19.0)):
-                            p = self.behind(x + self.rng.uniform(-2, 2), side, back + self.rng.uniform(-1.2, 1.2), 3.0)
+                        for back in ((12.5,) if kind in ("PALM", "TREE_BUSH") else self.spec.get("rows_back", (12.5, 19.0))):
+                            p = self.behind(x + self.rng.uniform(-2, 2), side, back + self.rng.uniform(-1.2, 1.2), 2.2)
+                            tried = np.array(tried) + (1, p is not None)
                             if p is None or (not self.woods.is_empty and self.woods.contains(Point(p))):
                                 continue
                             if kind == "PALM":
                                 self.drop(palms[self.rng.integers(6)], *p, self.rng.uniform(0, 6.28))
                             else:
-                                group = trees[kind]
-                                self.put(group[self.rng.integers(len(group))], *p, self.rng.uniform(0, 6.28), self.land.height([p])[0] - 0.15, self.rng.uniform(0.8, 1.15) * self.spec["trees"].get("size", 1.0), "TREES_CONIFER" if kind == "TREE_PINE" else None)
+                                y = self.land.height([p])[0] - 0.15
+                                if kind == "TREE_PINE":
+                                    self.put(pines[self.rng.integers(len(pines))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.8, 1.15) * self.spec["trees"].get("size", 1.0), "TREES_CONIFER")
+                                else:
+                                    self.drop(self.broadleaf(kind, True), *p, self.rng.uniform(0, 6.28), y)
                             self.spots.append((p, 3))
                 elif kind == "cabins":
                     for k, x in enumerate(np.arange(stops[0], min(stops[-1], stops[0] + 70), 7.5)):
@@ -1216,7 +1243,7 @@ class RealCircuit(Circuit):
                                 for a, *_ in line:
                                     self.spots.append((a + out[0] * 8, 9))
                         line = []
-        print("  belts", count)
+        print("  belts", {str(k): v for k, v in count.items()}, "trees tried and set", *tried)
 
     def build_lights(self, taken):
         """Floodlights: masts round the lap, and one long girder above the wall opposite the pits."""
@@ -1262,13 +1289,25 @@ class RealCircuit(Circuit):
         self.add("LAMP_FACE", self.heads.pop())
         print(f"  {len(self.heads)} floodlights")
 
+    # kind: lowest, highest, half width against height, boughs, bare share of the trunk
+    BROAD = {"TREE_OAK": (9, 14, 0.42, 20, 0.12), "TREE_ROWAN": (7.5, 12, 0.31, 16, 0.1), "TREE_BUSH": (1.8, 4.2, 0.6, 6, 0.0)}
+
+    def broadleaf(self, kind, near):
+        """One of a few grown trees; the far ones are three pictures of a crown."""
+        self.grown = getattr(self, "grown", {})
+        if (kind, near) not in self.grown:
+            low, high, wide, cards, bare = self.BROAD[kind]
+            size = self.spec["trees"].get("size", 1.0)
+            self.grown[kind, near] = [sc.broadleaf(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.9, 1.15), cards if near else 0, bare, kind != "TREE_BUSH") for _ in range(14)]
+        return self.grown[kind, near][self.rng.integers(14)]
+
     def build_trees(self):
         """Single trees along the edges of the woods, in the scrub and on their own."""
         wood = self.spec["trees"]
         off = unary_union([self.free.buffer(4), self.bridge.buffer(5), self.streets.buffer(1.5), self.dirt.buffer(0.5), self.garages.buffer(12)] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds])
         if wood.get("clear"):
             off = off.union(unary_union([Polygon(p) for p in wood["clear"]]))
-        names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"] if k != "PALM"}
+        names = {k: [one_sided(name) for name in variants(k)[:12]] for k in wood["mix"] if k == "TREE_PINE"}
         palms = [sc.palm(self.rng, self.rng.uniform(6.5, 10.5), self.rng.uniform(0.9, 1.15)) for _ in range(10)] if "PALM" in wood["mix"] else []
         r = self.land.radius - 12
         pool = self.rng.uniform(-r, r, (260000, 2))
@@ -1304,7 +1343,10 @@ class RealCircuit(Circuit):
             if kind == "PALM":
                 self.drop(palms[self.rng.integers(len(palms))], *p, self.rng.uniform(0, 6.28), y)
                 continue
-            self.put(names[kind][self.rng.integers(len(names[kind]))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.75, 1.2) * wood.get("size", 1.0), "TREES_CONIFER" if kind == "TREE_PINE" else None)
+            if kind != "TREE_PINE":
+                self.drop(self.broadleaf(kind, self.near_tree.query(p)[0] < wood.get("detail", 75)), *p, self.rng.uniform(0, 6.28), y)
+                continue
+            self.put(names[kind][self.rng.integers(len(names[kind]))], *p, self.rng.uniform(0, 6.28), y, self.rng.uniform(0.75, 1.2) * wood.get("size", 1.0), "TREES_CONIFER")
         print(f"  {len(spots)} trees")
 
     def moor(self, inside, gap=15.0, count=60):

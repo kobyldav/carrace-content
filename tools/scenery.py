@@ -605,3 +605,95 @@ def grid_shell(length, depth, high, low=9.0, wave=0.12):
     uv = np.stack([uu * length / 32, vv * depth / 32], -1)
     uv = np.stack([uv[:-1, :-1], uv[1:, :-1], uv[1:, 1:], uv[:-1, 1:]], 2).reshape(-1, 4, 2)
     return {"GRID_SHELL": [quads(shape, uv)]}
+
+
+def leaves(seed=61):
+    """Leaf pictures for broadleaf trees: two whole crowns above, two single boughs below. The two columns differ in tone."""
+    def draw():
+        rng = np.random.default_rng(seed)
+        size, big = 512, 2
+        sheet_ = np.zeros((size * 2, size * 2, 4), np.uint8)
+        for row in range(2):
+            for column in range(2):
+                hue = ((82, 104, 50), (104, 116, 54))[column]
+                image = Image.new("RGBA", (size * big, size * big), (*[int(c * 0.6) for c in hue], 0))
+                pen = ImageDraw.Draw(image)
+                if row == 0:          # a crown out of many boughs, lit from above
+                    puffs = []
+                    for _ in range(46):
+                        a, r = rng.uniform(0, 2 * np.pi), rng.uniform(0, 1) ** 0.6
+                        puffs.append((0.5 + 0.36 * r * np.cos(a), 0.5 - 0.37 * r * np.sin(a), rng.uniform(0.07, 0.12)))
+                    puffs.sort(key=lambda p: rng.uniform(0, 0.5) + p[1] * 0.2)
+                    count, leaf = 210, 0.0085
+                else:
+                    puffs = [(0.5 + 0.27 * np.cos(a) * r, 0.5 + 0.27 * np.sin(a) * r, rng.uniform(0.11, 0.17)) for a, r in zip(rng.uniform(0, 2 * np.pi, 17), rng.uniform(0.1, 1, 17))]
+                    count, leaf = 200, 0.021
+                for k, (x, y, r) in enumerate(puffs):
+                    depth = 0.62 + 0.38 * k / len(puffs)
+                    for j in range(count):
+                        a, d = rng.uniform(0, 2 * np.pi), r * rng.uniform(0, 1) ** 0.5
+                        px, py = x + d * np.cos(a), y + d * np.sin(a)
+                        light = depth * (0.92 - 0.5 * (py - y) / r) * (0.7 + 0.3 * j / count) * rng.uniform(0.8, 1.2)
+                        if row == 0:
+                            light *= 1.18 - 0.45 * py
+                        turn, long_ = rng.uniform(0, np.pi), leaf * rng.uniform(0.7, 1.3)
+                        u, v = np.array([np.cos(turn), np.sin(turn)]) * long_, np.array([-np.sin(turn), np.cos(turn)]) * long_ * 0.5
+                        at = np.clip(np.array([px, py]), 0.03, 0.97)
+                        pen.polygon([tuple((at + o) * size * big) for o in (u, v, -u, -v)], fill=(*[int(min(255, c * light)) for c in hue], 255))
+                sheet_[row * size:(row + 1) * size, column * size:(column + 1) * size] = np.asarray(image.resize((size, size), Image.LANCZOS))
+        return Image.fromarray(sheet_)
+    return draw
+
+
+def broadleaf(rng, high=11.0, wide=0.4, cards=17, low=0.2, trunk=True):
+    """A tree of boughs around a round crown, with whole-crown pictures inside against gaps. cards = 0 is the far version."""
+    out = {"TREES_LEAF": []}
+    column = int(rng.integers(2))
+    middle = np.array([0, high * (1 + low) / 2, 0])
+    half = np.array([high * wide, high * (1 - low) / 2, high * wide])
+    faces, uv, normals = [], [], []
+
+    def card(centre, across, up, row, flip=False):
+        corners = [centre - across - up, centre + across - up, centre + across + up, centre - across + up]
+        u = [column * 0.5, column * 0.5 + 0.5]
+        square = [[u[0], row * 0.5 + 0.5], [u[1], row * 0.5 + 0.5], [u[1], row * 0.5], [u[0], row * 0.5]]
+        if flip:
+            corners, square = corners[::-1], square[::-1]
+        faces.append(corners)
+        uv.append(square)
+        for c in corners:
+            n = (np.array(c) - middle) / half + [0, 0.55, 0]
+            normals.append(n / max(np.linalg.norm(n), 1e-6))
+
+    lobes = np.c_[rng.uniform(-0.3, 0.3, 4), [0.22, -0.1, -0.22, 0.05], rng.uniform(-0.3, 0.3, 4)]          # no crown is a ball
+    start = rng.uniform(0, np.pi)
+    size = 1.18 if cards == 0 else 0.9
+    for k in range(3 if cards == 0 or high > 4 else 1):
+        a = start + k * np.pi / 3
+        across = np.array([np.cos(a), 0, np.sin(a)]) * half[0] * size
+        for flip in (False, True):
+            card(middle, across, np.array([0, half[1] * size, 0]), 0, flip)
+    for k in range(cards):
+        y = 1 - 1.75 * (k + 0.5) / cards
+        a = k * 2.399963 + rng.uniform(-0.3, 0.3)
+        out_ = np.array([np.sqrt(max(0, 1 - y * y)) * np.cos(a), y, np.sqrt(max(0, 1 - y * y)) * np.sin(a)])
+        centre = middle + (out_ * rng.uniform(0.6, 0.82) + lobes[k % 4] * (cards > 8)) * half
+        face = out_ * [1, 0.35, 1] + rng.normal(0, 0.22, 3)          # upright: a bough seen on edge is a streak in the sky
+        face /= np.linalg.norm(face)
+        across = np.cross([0, 1, 0], face)
+        across = across / np.linalg.norm(across) if np.linalg.norm(across) > 0.05 else np.array([1.0, 0, 0])
+        up = np.cross(face, across)
+        turn = rng.uniform(-0.6, 0.6)
+        across, up = across * np.cos(turn) + up * np.sin(turn), up * np.cos(turn) - across * np.sin(turn)
+        s = half[0] * rng.uniform(0.6, 0.8)
+        card(centre, across * s, up * s, 1)
+    crown = quads(faces, uv)
+    crown["vertices"][:, 3:6] = normals
+    out["TREES_LEAF"].append(crown)
+    if trunk:
+        n = 5 if cards else 3
+        round_ = np.linspace(0, 2 * np.pi, n + 1)[::-1]
+        r = high * 0.018 + 0.06
+        rings = [np.c_[np.cos(round_) * r * k, np.full(n + 1, h), np.sin(round_) * r * k] for k, h in ((1.35, -0.3), (0.7, high * 0.55))]
+        out["PALM_TRUNK"] = [quads([[rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]] for k in range(n)], [[[k / n, 3], [(k + 1) / n, 3], [(k + 1) / n, 0], [k / n, 0]] for k in range(n)])]
+    return out
