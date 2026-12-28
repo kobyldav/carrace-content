@@ -108,6 +108,15 @@ class RealLand:
         return out
 
 
+def sideways(part, aside):
+    """Every point [x, z] in nested lists, moved to the left."""
+    if isinstance(part, list):
+        if len(part) == 2 and all(isinstance(v, (int, float)) for v in part):
+            return [part[0], part[1] - aside]
+        return [sideways(p, aside) for p in part]
+    return part
+
+
 class RealCircuit(dt.Details, Circuit):
     CELL = 1.7          # few triangles, so fewer and larger pieces
 
@@ -117,6 +126,12 @@ class RealCircuit(dt.Details, Circuit):
         self.map = json.loads(gzip.decompress((MAPS / f"{key}.json.gz").read_bytes()))
         for name in ("ground", "far"):
             self.map[name]["heights"] = np.array(self.map[name]["heights"])
+        if aside := self.spec.get("aside"):          # the middle of the main straight lies this far to the right of the line on the map
+            for name, part in self.map.items():
+                if name in ("ground", "far"):
+                    part["low"][1] -= aside
+                else:
+                    self.map[name] = sideways(part, aside)
         self.half = spec["width"] / 2
         self.visual, self.solid, self.slots, self.own = {}, {}, {}, self.materials()
         self.find_lap()
@@ -164,6 +179,13 @@ class RealCircuit(dt.Details, Circuit):
         self.path = np.roll(path, -first, 0)
         file = MAPS / f"{self.key}.measured.json"
         self.measured = Measured(file, self.path, STEP) if file.exists() else None
+        if self.measured and (aside := self.spec.get("aside")):
+            for name in ("areas", "lines", "stands", "posts", "woods"):
+                if name in self.measured.data:
+                    part = self.measured.data[name]
+                    self.measured.data[name] = {**part, "shapes": sideways(part["shapes"], aside)} if name == "woods" else sideways(part, aside)
+            for spot in self.measured.data.get("terrain", []):
+                spot[1] -= aside
         wide = self.true_edges() if self.measured and "edges" in self.measured else None
         n = len(self.path)
         ahead = np.roll(self.path, -1, 0) - np.roll(self.path, 1, 0)
@@ -500,12 +522,19 @@ class RealCircuit(dt.Details, Circuit):
         self.kerb_wide = {s: np.full(n, 1.9) for s in (-1, 1)}
         self.kerb_kind = {s: np.full(n, "block", dtype=object) for s in (-1, 1)}
         listed = self.measured and "kerbs" in self.measured
-        for m0, m1, where, wide, kind in (self.measured.data["kerbs"] if listed else []):
+        self.kerb_shape = {s: np.full((n, 4), np.nan) for s in (-1, 1)}
+        for m0, m1, where, wide, kind, *shape in (self.measured.data["kerbs"] if listed else []):
             a, b = self.tree.query(self.measured.place([m0, m1], [0, 0]))[1]
             index = self.span(a * STEP, b * STEP)
             self.kerbs[where][index] = True
             self.kerb_wide[where][index] = wide
             self.kerb_kind[where][index] = kind
+            if shape:
+                self.kerb_shape[where][index] = shape[0]
+        self.kerb_line = {s: np.zeros(n, bool) for s in (-1, 1)}
+        for m0, m1, where in (self.measured.data.get("blue", []) if self.measured else []):          # a painted line between the white one and the kerb
+            a, b = self.tree.query(self.measured.place([m0, m1], [0, 0]))[1]
+            self.kerb_line[where][self.span(a * STEP, b * STEP)] = True
         for turn in (() if listed else (-1, 1)):
             for run in runs(self.bend * turn > 1 / spec.get("kerb_radius", 240)):
                 if len(run) < 4:
@@ -700,12 +729,26 @@ class RealCircuit(dt.Details, Circuit):
                 low = np.where(kinds == "flat", 0.25, 1.0)
                 profile = [(-0.05, 0.004), (0.25, 0.045), (1.3, 0.06), (1.85, -0.03)]
                 rows = np.stack([self.offset(run, side * (half + (o * broad if o > 0 else o)), up * ease * low + (0.004 if up > 0 else 0)) for o, up in profile], 1)
+                exact = self.kerb_shape[side][run]
+                known = np.isfinite(exact[:, 0])
+                if known.any():          # measured heights above the plane of the road, from its edge to the far side of the kerb
+                    lean = side * self.tilt[run] / self.wide[run]
+                    for k, share in enumerate((0.0, 0.35, 0.7, 1.0)):
+                        d = -0.05 if k == 0 else share * self.kerb_wide[side][run]
+                        real = self.offset(run, side * (half + d), 0)
+                        real[:, 1] += np.maximum(d, 0) * lean + (0.004 if k == 0 else exact[:, k] * np.maximum(ease, 0.3))
+                        rows[known, k] = real[known]
                 if self.measured:          # beside a tilted road the ground can rise above the kerb
-                    for k, up in ((1, 0.02), (2, 0.035), (3, -0.02)):
+                    for k, up in ((1, 0.012), (2, 0.018), (3, -0.02)) if known.any() else ((1, 0.02), (2, 0.035), (3, -0.02)):
                         rows[:, k, 1] = np.maximum(rows[:, k, 1], self.land.height(rows[:, k][:, [0, 2]]) + up * ease * low)
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.2, 0.7, 1.0])[None]), -1)
                 part = upright(sheet(rows, uv))
                 self.add_solid("curb_kerbs", part)
+                for piece in pieces_of(self.kerb_line[side][run]):
+                    if len(piece) > 1:
+                        t = (0.02, 0.24)          # share of the first part of the kerb, which lies 0 to 35 % across
+                        line = np.stack([rows[piece, 0] * (1 - q) + rows[piece, 1] * q + [0, 0.007, 0] for q in t], 1)
+                        self.add("KERB_LINE", upright(sheet(line, uv[piece][:, :2])))
                 for piece in pieces_of(kinds == "flat"):
                     self.kerb_piece("KERB_FLAT", rows, uv, piece)
                 for kind, colours in KERBS.items():
@@ -1187,6 +1230,8 @@ class RealCircuit(dt.Details, Circuit):
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
             "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78)), wave=look.get("waves"), teeth=look.get("teeth")), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
+            "GLASS_DARK": (vn.dark_glass(look.get("glass", (26, 52, 48))), None, 0.22, 400),
+            "KERB_LINE": (sc.shade(Image.new("RGB", (64, 64), look.get("kerb_line", (34, 66, 168))), 73, 0.06, (1, 8)), None, 0.9, 120),
             "TYRE_STACK": (vn.tyre_wall(*look.get("tyres", ((178, 28, 34), (206, 206, 202)))), None, 0.9, 300),
             "CATCH_FENCE": (vn.mesh(), "BLEND", 0.8, 300), "DARK_STEEL": (sc.shade(Image.new("RGB", (64, 64), (44, 46, 50)), 8, 0.05), None, 0.7, 300), "TRUSS": (vn.lattice(), "MASK", 0.6, 400),
             "TEAM_KIT": (vn.kit_colours(), None, 0.4, 400), "PIT_CONCRETE": (vn.slabs(), None, 0.95, 400),
@@ -1375,10 +1420,15 @@ class RealCircuit(dt.Details, Circuit):
                 at += long_ + int(self.rng.integers(4, rest))
                 if len(part) < 5:
                     continue
+                share = self.spec.get("board_share", 1.0)          # some circuits leave most of their guardrails bare
+                if share < 1 and self.rng.random() > share:
+                    continue
                 part = np.r_[part, part[-1] + 1]
                 forward = points[part[1]] - points[part[0]]
                 way = np.sign(forward[0] * inward[part[0], 1] - forward[1] * inward[part[0], 0]) or 1
                 row = int(self.rng.choice(4, p=[0.34, 0.26, 0.16, 0.24]))
+                if row == 2 and share < 1 and abs(self.bend[self.tree.query(points[part[len(part) // 2]])[1]]) < 1 / 400:          # arrows only where the road turns
+                    row = 0
                 u = np.arange(len(part)) * 0.5 * way
                 shape = [np.c_[points[part, 0] + inward[part, 0] * out, ground[part] + y, points[part, 1] + inward[part, 1] * out] for y in high]
                 v = np.array([row * 0.25 + 0.249, row * 0.25 + 0.001])

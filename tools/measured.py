@@ -7,7 +7,8 @@ edges     [[m, left, right], ...]                       the white lines, left ne
 heights   [[m, y], ...]                                 along the middle of the road
 cross     [[m, percent], ...]                           above zero when the right side is higher
 terrain   [[x, z, y], ...]                              heights of the ground beside the road, same zero as heights
-kerbs     [[m0, m1, side, width, kind], ...]            block or redwhite in the colours of the circuit, one of KERBS, flat for a painted strip
+kerbs     [[m0, m1, side, width, kind], ...]            block or redwhite in the colours of the circuit, one of KERBS, flat for a painted strip;
+                                                        a sixth entry gives its heights above the plane of the road at 0, 35, 70 and 100 % of its width
 zones     [[kind, side, [[m, near, far], ...]], ...]    gravel, asphalt, grass, concrete, paint (lanes), green, teal, red, white, sky, blue, mint, coral, amber, turf, sand,
                                                         yard (paved ground behind the barriers)
 areas     [[kind, [[x, z], ...], hole, ...], ...]       the same kinds as whole outlines

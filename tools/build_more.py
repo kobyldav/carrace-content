@@ -46,11 +46,12 @@ class MoreCircuit(base.RealCircuit):
         n = len(self.path)
         road = base.gaussian_filter1d(self.measured.along("heights", self.measured.metres(self.path)[0])[:, 0], 2, mode="wrap") + start
         self.base = float(road[np.hypot(*self.path.T).argmin()])
-        self.land.zero, self.grade, self.level = start, 0.0, 0.0
+        self.land.zero, self.grade, self.level = start, self.spec.get("pit_grade", 0.0), 0.0
         self.heights = road - self.base
         level = (np.abs(self.path[:, 1]) < 3) & (self.path[:, 0] > self.spec["pit_straight"][0]) & (self.path[:, 0] < self.spec["pit_straight"][1])
         far = np.minimum(np.abs(np.arange(n)[:, None] - np.flatnonzero(level)), n - np.abs(np.arange(n)[:, None] - np.flatnonzero(level))).min(1) * base.STEP
-        self.heights *= smoothstep(0, 70, far)          # flat at the pits, and into it without a step
+        even = self.path[:, 0] * self.grade          # one slope at the pits, and into it without a step
+        self.heights = even + (self.heights - even) * smoothstep(0, 70, far)
         print(f"  road between {road.min():.1f} and {road.max():.1f} m above the sea, steepest {np.abs(np.diff(self.heights)).max() / base.STEP:.2f}")
 
     def shorter_lane(self, start, end, reach=48.0):
@@ -192,7 +193,7 @@ class MoreCircuit(base.RealCircuit):
             bend = turn.sum()
             curved = smoothstep(1 / 900, 1 / 420, np.abs(base.gaussian_filter1d(turn, 9, mode="nearest")))
             out = np.c_[go[:, 1], -go[:, 0]] * np.sign(bend)          # away from the middle of the bend
-            crossing = shapely.intersects(self.free, shapely.linestrings(np.stack([p - out * 6, p + out * 7], 1)))
+            crossing = shapely.intersects(self.free.buffer(6.0), shapely.linestrings(np.stack([p - out * 6, p + out * 7], 1)))
             near = d < 17
             # The ends lie beside the main straight: only what is well clear of the road is built.
             good = np.flatnonzero(~crossing)

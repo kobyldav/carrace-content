@@ -241,7 +241,11 @@ class Details:
             index = np.arange(i - 1, i + 2) % len(self.path)
             if not self.kerbs[side][index].all() or self.deck[index].any():
                 continue
-            rows = np.stack([self.offset(index, side * np.full(3, self.half + d), h) for d, h in ((1.95, -0.02), (2.05, 0.05), (2.3, 0.075), (2.55, 0.05), (2.65, -0.02))], 1)
+            places = self.spec.get("humps")
+            if isinstance(places, list) and not any(m0 <= i * STEP <= m1 for m0, m1 in places):
+                continue
+            back = float(self.kerb_wide[side][index].min()) - 1.95 if isinstance(places, list) else 0.0          # right behind a narrow kerb
+            rows = np.stack([self.offset(index, side * np.full(3, self.half + d + back), h) for d, h in ((1.95, -0.02), (2.05, 0.05), (2.3, 0.075), (2.55, 0.05), (2.65, -0.02))], 1)
             self.add("SIGNAL_ORANGE", upright(sheet(rows, np.zeros((*rows.shape[:2], 2)) + 0.4)))
 
     # --- people ---

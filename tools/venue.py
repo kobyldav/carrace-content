@@ -241,6 +241,24 @@ def facade(panel=(196, 199, 204), glass=(40, 54, 68), accent=(30, 48, 92)):
     return shade(image, 65, 0.025, (1, 20))
 
 
+def dark_glass(tone=(26, 52, 48), seed=68):
+    """Dark tinted glass by day: narrow panes in thin bright frames, no two alike, with the sky in them. 6 m wide, one storey high."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("RGB", (1024, 512))
+    pen = ImageDraw.Draw(image)
+    for k in range(4):
+        for row in range(2):
+            share = rng.uniform(0.75, 1.2)
+            for y in range(256):
+                t = 1.55 - 0.9 * (y + 256 * row) / 511
+                pen.line([k * 256, row * 256 + y, k * 256 + 255, row * 256 + y], fill=tuple(int(min(v * t * share + 8 * t, 255)) for v in tone))
+        pen.polygon([(k * 256 + 90, 0), (k * 256 + 150, 0), (k * 256 + 60, 511), (k * 256, 511)], fill=tuple(int(v) for v in np.array(image.getpixel((k * 256 + 200, 220))) * 1.25))
+        pen.rectangle([k * 256, 0, k * 256 + 5, 511], fill=(150, 158, 158))
+    for y in (0, 256):
+        pen.rectangle([0, y, 1023, y + 7], fill=(150, 158, 158))
+    return image
+
+
 def curtain(seed=66):
     """Curtain wall seen by day: dark glass, bright mullions, lit rooms behind. 6 m wide, one storey high."""
     rng = np.random.default_rng(seed)

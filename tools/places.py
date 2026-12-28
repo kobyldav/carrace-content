@@ -532,6 +532,68 @@ def drum_tower(radius=5.6, floors=4, storey=3.6):
     return out
 
 
+def lane_tower(radius=2.9, foot=5.2, high=16.2, stairs=11.0):
+    """A slim tower beside the main straight: dark glass bent towards the road, a white slab behind it, two legs and a long stair down to the park. The road lies at +z."""
+    t = np.linspace(np.pi, 0, 13)
+    bow = lambda y, r=radius: np.c_[np.cos(t) * r, np.full(len(t), y), np.sin(t) * r * 1.15]
+    out = {"GLASS_DARK": [], "DARK_STEEL": [_band(bow(foot), bow(foot + 1.9))], "STAND_FASCIA": [], "STAND_CONCRETE": [], "STAND_STEEL": []}
+    for y in np.arange(foot + 1.9, high - 1.0, 1.8):
+        out["GLASS_DARK"].append(_band(bow(y), bow(min(y + 1.8, high - 0.8)), 0.06, 0.45))
+        out["STAND_STEEL"].append(_band(bow(y - 0.05, radius + 0.05), bow(y + 0.07, radius + 0.05)))
+    out["STAND_FASCIA"] += [_band(bow(high - 0.8, radius + 0.12), bow(high, radius + 0.12)), sc.block([-radius - 0.15, foot - 0.4, -1.5], [radius + 0.15, high + 0.5, 0.0], bottom=True)]
+    lid = bow(high, radius + 0.12)
+    out["STAND_FASCIA"].append(sc.quads([[lid[i], lid[i + 1], [0, high, 0], [0, high, 0]] for i in range(len(lid) - 1)], np.zeros((len(lid) - 1, 4, 2)) + 0.3))
+    under = bow(foot)
+    out["STAND_FASCIA"].append(sc.quads([[under[i + 1], under[i], [0, foot, 0], [0, foot, 0]] for i in range(len(under) - 1)], np.zeros((len(under) - 1, 4, 2)) + 0.3))
+    out["STAND_CONCRETE"] += [sc.block([s * 1.5 - 0.45, -3, -1.3], [s * 1.5 + 0.45, foot, 0.4]) for s in (-1, 1)]
+    a, b = np.array([0, foot - 0.2, -1.4]), np.array([0, 0.0, -1.4 - stairs])
+    for s in (-0.95, 0.95):
+        out["STAND_CONCRETE"].append(vn.beam(a + [s, 0, 0], b + [s, 0, 0], 0.34))
+        out["STAND_STEEL"].append(vn.beam(a + [s, 1.1, 0], b + [s, 1.1, 0], 0.06))
+    for k in range(18):
+        p = a + (b - a) * (k + 0.5) / 18
+        out["STAND_CONCRETE"].append(sc.block([-0.95, p[1] - 0.12, p[2] - 0.3], [0.95, p[1], p[2] + 0.3], bottom=True))
+    return out
+
+
+def glass_hall(long, deep, high, bend=9.0):
+    """The guests' hall beside the pits: dark glass in four storeys with white floors, one end rounded, under a dark roof that stands out to the road. The road lies at -z."""
+    half, front, back = long / 2, -deep / 2, deep / 2
+    t = np.linspace(0, np.pi / 2, 9)
+    def rim(y, out=0.0):
+        """Outline from the back on the rounded side, along the road, to the back on the far side."""
+        r = bend + out
+        curve = [[-half - out + r - r * np.cos(a), y, front - out + r - r * np.sin(a)] for a in t]
+        along = [[x, y, front - out] for x in np.linspace(-half + bend, half + out, 13)[1:]]
+        return np.array([[-half - out, y, back]] + curve + along + [[half + out, y, back]])
+    out = {k: [] for k in ("GLASS_DARK", "STAND_FASCIA", "STAND_CONCRETE", "DARK_STEEL", "STAND_STEEL", "STAND_ROOF", "PEOPLE")}
+    out["STAND_CONCRETE"].append(_band(rim(-2, -0.8), rim(0.9, -0.8)))
+    levels = np.linspace(0.9, high - 2.2, 5)
+    for k, (y0, y1) in enumerate(zip(levels[:-1], levels[1:])):
+        o = 0.35 * k
+        out["GLASS_DARK"].append(_band(rim(y0, o - 0.3), rim(y1 - 0.35, o - 0.3), 0.28, 0.9))
+        out["STAND_FASCIA" if k < 3 else "DARK_STEEL"] += [_band(rim(y1 - 0.4, o + 0.05), rim(y1, o + 0.05)), _band(rim(y1 - 0.4, o - 0.35), rim(y1 - 0.4, o + 0.05)), _band(rim(y1, o + 0.05), rim(y1, o - 0.5))]
+    # the open terrace below the roof
+    y = levels[-1]
+    out["STAND_STEEL"] += [_band(rim(y + h, 1.0), rim(y + h + 0.06, 1.0)) for h in (0.5, 1.05)]
+    spots = np.array([[x, front - 0.5] for x in np.linspace(-half + bend + 2, half - 3, 26)])
+    out["PEOPLE"].append(vn.row_of_people(spots, np.full(len(spots), y), 1, 0.4))
+    out["STAND_CONCRETE"].append(sc.block([-half + 1, y, front + 4], [half - 1, high - 0.4, back - 1]))
+    for x in np.arange(-half + bend, half + 1, 7.5):
+        out["DARK_STEEL"].append(vn.beam([x, y, front + 0.6], [x, high + 1.0, front - 1.6], 0.22))
+    a, b = high + 1.3, high - 0.6          # it falls towards the back
+    lip, tail = front - 4.6, back + 0.6
+    top = lambda d: [[-half - 0.6, a + d, lip], [-half - 0.6, b + d, tail], [half + 1.4, b + d, tail], [half + 1.4, a + d, lip]]
+    u = [[0, 0], [0, deep / 4], [long / 4, deep / 4], [long / 4, 0]]
+    out["STAND_ROOF"].append(sc.quads([top(0.5)], [u]))
+    out["DARK_STEEL"].append(sc.quads([top(0.0)[::-1]], [u]))
+    c, d = top(0.0), top(0.5)
+    out["DARK_STEEL"].append(sc.quads([[c[(i + 1) % 4], c[i], d[i], d[(i + 1) % 4]] for i in range(4)], np.zeros((4, 4, 2)) + 0.3))
+    # the back wall
+    out["STAND_FASCIA"].append(sc.block([-half, -2, back - 0.4], [half, high - 0.6, back]))
+    return {k: v for k, v in out.items() if v}
+
+
 def underpass_walls(near, far, wide=9.0, high=1.1):
     """What is seen of a road under the track from the car: a concrete head wall with a railing, and the cutting's side walls."""
     s = np.sign(far)
