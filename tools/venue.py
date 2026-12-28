@@ -113,10 +113,26 @@ def tecpro(a=(206, 208, 212), b=(178, 28, 34)):
     return shade(image, 62, 0.04, (1, 12))
 
 
-def kerb(a=(176, 22, 26), b=(214, 214, 210)):
-    """Ridged kerb in two colours; u is 4 m along the road, v runs across it."""
+def tyre_wall(a=(178, 28, 34), b=(206, 206, 202)):
+    """Stacked tyres behind a painted belt, two colours in blocks of 3 m. The tile is 6 m by 1.2 m."""
+    image = Image.new("RGB", (1024, 208), (18, 18, 19))
+    pen = ImageDraw.Draw(image)
+    for k in range(10):
+        for row in range(5):
+            x, y = k * 102.4, 4 + row * 41
+            colour = np.array(a if x < 512 else b)
+            for i in range(100):          # every tyre is round
+                pen.line([x + i, y, x + i, y + 34], fill=tuple(int(v * (0.35 + 0.65 * np.sin(np.pi * (i + 5) / 110))) for v in colour))
+            pen.line([x, y + 36, x + 102, y + 36], fill=(16, 16, 17), width=5)
+    return shade(image, 61, 0.06, (1, 12))
+
+
+def kerb(a=(176, 22, 26), b=(214, 214, 210), blocks=None):
+    """Ridged kerb in two or more colours; u is 4 m along the road (2 blocks), v runs across it."""
     pixels = np.zeros((128, 512, 3))
-    pixels[:, :256], pixels[:, 256:] = a, b
+    colours = blocks or (a, b)
+    for k, colour in enumerate(colours):
+        pixels[:, k * 512 // len(colours): (k + 1) * 512 // len(colours)] = colour
     x = np.arange(512)
     pixels *= (1 - 0.16 * (np.sin(x / 512 * 2 * np.pi * 16) < -0.35))[None, :, None]
     y = np.arange(128) / 127
