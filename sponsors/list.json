@@ -1,21 +1,8 @@
 {
   "sponsors": [
     {
-      "name": "TEST",
-      "from": "2026-12-24",
-      "until": "2027-01-25",
-      "where": [
-        "all"
-      ],
-      "pictures": {
-        "8:1": "treti.jpeg",
-        "4:1": "druha.jpeg",
-        "1:1": "prvni.jpeg"
-      }
-    },
-    {
       "name": "David",
-      "from": "2026-12-31",
+      "from": "2026-12-1",
       "until": "2027-01-30",
       "where": [
         "car-norden-rs/windscreen",
