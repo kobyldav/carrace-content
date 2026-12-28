@@ -495,7 +495,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-lagoverde/bridge_4` | 8:1 | Bridge before the main straight |  |
 | `track-lagoverde/climb` | 4:1 | Boards on the climb to the finish |  |
 | `track-lagoverde/straight_1` | 4:1 | Boards along the main straight |  |
-| `track-lagoverde/tower_1` | 1:1 | Tower at turn 1 |  |
+| `track-lagoverde/tower_1` | 1:1 | Tower at turn 2 |  |
 | `track-lagoverde/tower_2` | 1:1 | Tower at turn 4 |  |
 | `track-lagoverde/turn_1` | 4:1 | Boards outside turn 1 |  |
 | `track-lagoverde/turn_10` | 4:1 | Boards outside the slow right |  |

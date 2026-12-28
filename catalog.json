@@ -340,9 +340,9 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 17629806,
-      "sha256": "6e945f4f5e5ed811780578ed876fe6c7eff90ea08aa9128811f0ba44685ec3cf",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-6e945f4f5e5e.zip",
+      "bytes": 17629649,
+      "sha256": "c0deedb10e73335f5d1ef560f19ca36927ab154d03af074165e063e1bc15d11e",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-c0deedb10e73.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoverde.jpg",
       "preview_id": "d4386be85abceda9"
     },

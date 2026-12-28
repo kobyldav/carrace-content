@@ -101,7 +101,7 @@ MORE = {
         "banners": [bridge("bridge_1", 248, "Footbridge over the main straight", shell=2.3), bridge("bridge_2", 950, "Bridge on the back straight"), bridge("bridge_3", 3775, "Bridge at the top of the climb"), bridge("bridge_4", 4215, "Bridge before the main straight"),
                     row("straight_1", 20, 200, 1, "Boards along the main straight"), row("turn_1", 260, 370, 1, "Boards outside turn 1"), row("turn_3", 580, 740, 1, "Boards outside turn 3"), row("turn_4", 1330, 1450, 1, "Boards outside turn 4"), row("turn_6", 1970, 2170, -1, "Boards outside turn 6"),
                     row("turn_8", 2260, 2360, -1, "Boards outside turn 8"), row("turn_10", 2670, 2780, -1, "Boards outside the slow right"), row("turn_12", 3180, 3290, 1, "Boards outside turn 12"), row("climb", 3700, 3900, 1, "Boards on the climb to the finish"),
-                    tower("tower_1", (270, 20), (100, 0), "Tower at turn 1"), tower("tower_2", (-450, -730), (-300, -650), "Tower at turn 4")],
+                    tower("tower_1", (179, -165), (212, -75), "Tower at turn 2"), tower("tower_2", (-434, -711), (-320, -650), "Tower at turn 4")],
     },
     # Streets of a small town between a harbour and a cliff: rails everywhere, a tunnel, a hairpin below a hotel.
     "track-helene": {
