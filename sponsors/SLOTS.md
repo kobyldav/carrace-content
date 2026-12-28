@@ -1,7 +1,382 @@
-# Boards for sponsors
+# Places for sponsors
 
-Written by `tools/publish_sponsors.py`, do not edit by hand. Put the name in the first column into `where` in `list.json`.
+Written by `tools/publish_sponsors.py`, do not edit by hand. Put the name from the column Board or Logo into `where` in `list.json`.
 A board without its own sponsor shows whoever has the whole circuit or `all`, otherwise a neutral picture.
+A place on a car without its own sponsor shows whoever has the whole car or `cars`, otherwise the bare paint.
+
+[Cars](#cars), [circuits](#circuits)
+
+# Cars
+
+## Albrecht GT3 (`car-albrecht-gt3`)
+
+![Numbered places on the Albrecht GT3](cars/car-albrecht-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-albrecht-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-albrecht-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-albrecht-gt3/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-albrecht-gt3/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-albrecht-gt3/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-albrecht-gt3/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-albrecht-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-albrecht-gt3/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-albrecht-gt3/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-albrecht-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-albrecht-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-albrecht-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-albrecht-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-albrecht-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-albrecht-gt3/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-albrecht-gt3/roof` | 4:1 | roof |  |
+| 17 | `car-albrecht-gt3/roof-edge` | 8:1 | above the side window, both sides |  |
+| 18 | `car-albrecht-gt3/flank` | 1:1 | before the rear wheel, both sides |  |
+| 19 | `car-albrecht-gt3/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 20 | `car-albrecht-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-albrecht-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-albrecht-gt3/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-albrecht-gt3/deck` | 8:1 | rear deck |  |
+| 24 | `car-albrecht-gt3/tail` | 8:1 | tail, upper field |  |
+| 25 | `car-albrecht-gt3/bumper-rear` | 8:1 | rear bumper, middle |  |
+| 26 | `car-albrecht-gt3/tail-side` | 4:1 | tail, outside, both sides |  |
+| 27 | `car-albrecht-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 28 | `car-albrecht-gt3/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 29 | `car-albrecht-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 30 | `car-albrecht-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+
+## Falke G8 Sport (`car-falke-g8-sport`)
+
+![Numbered places on the Falke G8 Sport](cars/car-falke-g8-sport.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-falke-g8-sport/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-falke-g8-sport/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-falke-g8-sport/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-falke-g8-sport/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-falke-g8-sport/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 6 | `car-falke-g8-sport/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 7 | `car-falke-g8-sport/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-falke-g8-sport/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-falke-g8-sport/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-falke-g8-sport/door-low` | 8:1 | door, lower edge, both sides |  |
+| 11 | `car-falke-g8-sport/skirt` | 8:1 | side skirt, both sides |  |
+| 12 | `car-falke-g8-sport/roof` | 4:1 | roof |  |
+| 13 | `car-falke-g8-sport/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-falke-g8-sport/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-falke-g8-sport/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 16 | `car-falke-g8-sport/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 17 | `car-falke-g8-sport/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 18 | `car-falke-g8-sport/rear-window` | 8:1 | top edge of the rear window |  |
+| 19 | `car-falke-g8-sport/tail` | 8:1 | tail, upper field |  |
+| 20 | `car-falke-g8-sport/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 21 | `car-falke-g8-sport/tail-side` | 4:1 | tail, outside, both sides |  |
+| 22 | `car-falke-g8-sport/mirror` | 4:1 | door mirrors, both sides |  |
+| 23 | `car-falke-g8-sport/nose` | 4:1 | front bumper beside the badge, both sides |  |
+| 24 | `car-falke-g8-sport/wing-back` | 4:1 | front wing behind the wheel, both sides |  |
+| 25 | `car-falke-g8-sport/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 26 | `car-falke-g8-sport/window` | 4:1 | rear side window, both sides |  |
+| 27 | `car-falke-g8-sport/window-rear-door` | 4:1 | rear door window, both sides |  |
+| 28 | `car-falke-g8-sport/door-rear` | 4:1 | rear door, lower field, both sides |  |
+| 29 | `car-falke-g8-sport/spoiler` | 8:1 | roof spoiler, upper side |  |
+| 30 | `car-falke-g8-sport/tailgate` | 4:1 | tailgate below the window, both sides |  |
+
+## Harlan S500 (`car-harlan-s500`)
+
+![Numbered places on the Harlan S500](cars/car-harlan-s500.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-harlan-s500/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-harlan-s500/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-harlan-s500/nose` | 8:1 | nose above the grille |  |
+| 4 | `car-harlan-s500/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-harlan-s500/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 6 | `car-harlan-s500/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 7 | `car-harlan-s500/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 8 | `car-harlan-s500/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 9 | `car-harlan-s500/door-number` | 1:1 | door, start number field, both sides |  |
+| 10 | `car-harlan-s500/door-large` | 4:1 | door, large field, both sides |  |
+| 11 | `car-harlan-s500/door-top` | 8:1 | door, below the window, both sides |  |
+| 12 | `car-harlan-s500/door-low` | 8:1 | door, lower edge, both sides |  |
+| 13 | `car-harlan-s500/skirt` | 8:1 | side skirt, both sides |  |
+| 14 | `car-harlan-s500/window` | 4:1 | rear side window, both sides |  |
+| 15 | `car-harlan-s500/roof` | 4:1 | roof |  |
+| 16 | `car-harlan-s500/roof-edge` | 8:1 | above the side window, both sides |  |
+| 17 | `car-harlan-s500/flank` | 1:1 | before the rear wheel, both sides |  |
+| 18 | `car-harlan-s500/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 19 | `car-harlan-s500/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 20 | `car-harlan-s500/rear-window` | 8:1 | top edge of the rear window |  |
+| 21 | `car-harlan-s500/deck` | 8:1 | rear deck |  |
+| 22 | `car-harlan-s500/tail` | 8:1 | tail, upper field |  |
+| 23 | `car-harlan-s500/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 24 | `car-harlan-s500/tail-side` | 4:1 | tail, outside, both sides |  |
+| 25 | `car-harlan-s500/wing-main` | 4:1 | rear wing, upper side |  |
+| 26 | `car-harlan-s500/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 27 | `car-harlan-s500/mirror` | 4:1 | door mirrors, both sides |  |
+| 28 | `car-harlan-s500/lid-side` | 4:1 | bonnet beside the vent, both sides |  |
+| 29 | `car-harlan-s500/haunch-back` | 4:1 | rear bumper side, both sides |  |
+| 30 | `car-harlan-s500/door-rear` | 4:1 | door, second row, both sides |  |
+
+## Kaido GX-R (`car-kaido-gx-r`)
+
+![Numbered places on the Kaido GX-R](cars/car-kaido-gx-r.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kaido-gx-r/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kaido-gx-r/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kaido-gx-r/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kaido-gx-r/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-kaido-gx-r/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-kaido-gx-r/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-kaido-gx-r/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-kaido-gx-r/door-number` | 1:1 | door, start number field, both sides |  |
+| 9 | `car-kaido-gx-r/door-large` | 4:1 | door, large field, both sides |  |
+| 10 | `car-kaido-gx-r/door-top` | 8:1 | door, below the window, both sides |  |
+| 11 | `car-kaido-gx-r/door-low` | 8:1 | door, lower edge, both sides |  |
+| 12 | `car-kaido-gx-r/skirt` | 8:1 | side skirt, both sides |  |
+| 13 | `car-kaido-gx-r/window` | 4:1 | rear side window, both sides |  |
+| 14 | `car-kaido-gx-r/roof` | 4:1 | roof |  |
+| 15 | `car-kaido-gx-r/roof-edge` | 8:1 | above the side window, both sides |  |
+| 16 | `car-kaido-gx-r/flank` | 1:1 | before the rear wheel, both sides |  |
+| 17 | `car-kaido-gx-r/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 18 | `car-kaido-gx-r/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 19 | `car-kaido-gx-r/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 20 | `car-kaido-gx-r/rear-window` | 8:1 | top edge of the rear window |  |
+| 21 | `car-kaido-gx-r/deck` | 8:1 | rear deck |  |
+| 22 | `car-kaido-gx-r/tail` | 8:1 | tail, upper field |  |
+| 23 | `car-kaido-gx-r/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 24 | `car-kaido-gx-r/tail-side` | 4:1 | tail, outside, both sides |  |
+| 25 | `car-kaido-gx-r/wing-main` | 4:1 | rear wing, upper side |  |
+| 26 | `car-kaido-gx-r/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 27 | `car-kaido-gx-r/mirror` | 4:1 | door mirrors, both sides |  |
+| 28 | `car-kaido-gx-r/wing-back` | 8:1 | front wing behind the vent, both sides |  |
+| 29 | `car-kaido-gx-r/door-rear` | 4:1 | door, second row, both sides |  |
+| 30 | `car-kaido-gx-r/haunch-low` | 4:1 | rear bumper side, both sides |  |
+
+## Kestra C3 CS (`car-kestra-c3-cs`)
+
+![Numbered places on the Kestra C3 CS](cars/car-kestra-c3-cs.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kestra-c3-cs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kestra-c3-cs/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kestra-c3-cs/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kestra-c3-cs/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-kestra-c3-cs/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-kestra-c3-cs/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-kestra-c3-cs/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-kestra-c3-cs/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-kestra-c3-cs/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-kestra-c3-cs/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-kestra-c3-cs/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-kestra-c3-cs/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-kestra-c3-cs/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-kestra-c3-cs/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-kestra-c3-cs/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-kestra-c3-cs/roof` | 4:1 | roof |  |
+| 17 | `car-kestra-c3-cs/roof-edge` | 8:1 | above the side window, both sides |  |
+| 18 | `car-kestra-c3-cs/flank` | 1:1 | before the rear wheel, both sides |  |
+| 19 | `car-kestra-c3-cs/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 20 | `car-kestra-c3-cs/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-kestra-c3-cs/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-kestra-c3-cs/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-kestra-c3-cs/deck` | 8:1 | rear deck |  |
+| 24 | `car-kestra-c3-cs/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 25 | `car-kestra-c3-cs/tail-side` | 4:1 | tail, outside, both sides |  |
+| 26 | `car-kestra-c3-cs/mirror` | 4:1 | door mirrors, both sides |  |
+| 27 | `car-kestra-c3-cs/tail` | 4:1 | number plate field |  |
+| 28 | `car-kestra-c3-cs/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 29 | `car-kestra-c3-cs/door-rear` | 4:1 | door, second row, both sides |  |
+
+## Meridian S65 GT3 (`car-meridian-s65-gt3`)
+
+![Numbered places on the Meridian S65 GT3](cars/car-meridian-s65-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-meridian-s65-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-meridian-s65-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-meridian-s65-gt3/nose` | 8:1 | nose above the mouth |  |
+| 4 | `car-meridian-s65-gt3/mouth` | 4:1 | small plate in the mouth |  |
+| 5 | `car-meridian-s65-gt3/lamp-inside` | 1:1 | between lid and lamp, both sides |  |
+| 6 | `car-meridian-s65-gt3/arch-front` | 4:1 | front wing ahead of the wheel, both sides |  |
+| 7 | `car-meridian-s65-gt3/bumper-low` | 4:1 | bumper corner, below, both sides |  |
+| 8 | `car-meridian-s65-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 9 | `car-meridian-s65-gt3/wing-back` | 1:1 | behind the front wheel, both sides |  |
+| 10 | `car-meridian-s65-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-meridian-s65-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-meridian-s65-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-meridian-s65-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-meridian-s65-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-meridian-s65-gt3/channel` | 4:1 | dark channel before the intake, both sides |  |
+| 16 | `car-meridian-s65-gt3/intake` | 1:1 | below the side intake, both sides |  |
+| 17 | `car-meridian-s65-gt3/window` | 4:1 | rear side window, both sides |  |
+| 18 | `car-meridian-s65-gt3/roof` | 4:1 | roof, front part |  |
+| 19 | `car-meridian-s65-gt3/roof-side` | 8:1 | above the side window, both sides |  |
+| 20 | `car-meridian-s65-gt3/scoop` | 4:1 | sides of the roof scoop, both sides |  |
+| 21 | `car-meridian-s65-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 22 | `car-meridian-s65-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 23 | `car-meridian-s65-gt3/shoulder` | 4:1 | engine deck, outside, both sides |  |
+| 24 | `car-meridian-s65-gt3/deck` | 8:1 | engine deck, rear edge |  |
+| 25 | `car-meridian-s65-gt3/tail` | 8:1 | tail above the mesh |  |
+| 26 | `car-meridian-s65-gt3/bumper-rear` | 8:1 | rear bumper below the mesh |  |
+| 27 | `car-meridian-s65-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 28 | `car-meridian-s65-gt3/wing-flap` | 8:1 | rear wing flap, seen from behind |  |
+| 29 | `car-meridian-s65-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 30 | `car-meridian-s65-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+
+## Norden RS (`car-norden-rs`)
+
+![Numbered places on the Norden RS](cars/car-norden-rs.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle |  |
+| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field |  |
+| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille |  |
+| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides |  |
+| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille |  |
+| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides |  |
+| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides |  |
+| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides |  |
+| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides |  |
+| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides |  |
+| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides |  |
+| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides |  |
+| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides |  |
+| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides |  |
+| 17 | `car-norden-rs/roof` | 4:1 | roof |  |
+| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides |  |
+| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides |  |
+| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille |  |
+| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail |  |
+| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides |  |
+| 26 | `car-norden-rs/plate` | 4:1 | number plate field |  |
+| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side |  |
+| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind |  |
+| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
+
+## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
+
+![Numbered places on the Rosetti R48 GT3](cars/car-rosetti-r48-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-rosetti-r48-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-rosetti-r48-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-rosetti-r48-gt3/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-rosetti-r48-gt3/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-rosetti-r48-gt3/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-rosetti-r48-gt3/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-rosetti-r48-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-rosetti-r48-gt3/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-rosetti-r48-gt3/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-rosetti-r48-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-rosetti-r48-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-rosetti-r48-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-rosetti-r48-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-rosetti-r48-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-rosetti-r48-gt3/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-rosetti-r48-gt3/roof` | 4:1 | roof |  |
+| 17 | `car-rosetti-r48-gt3/roof-edge` | 8:1 | above the side window, both sides |  |
+| 18 | `car-rosetti-r48-gt3/flank` | 1:1 | before the rear wheel, both sides |  |
+| 19 | `car-rosetti-r48-gt3/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 20 | `car-rosetti-r48-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-rosetti-r48-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-rosetti-r48-gt3/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-rosetti-r48-gt3/deck` | 8:1 | rear deck |  |
+| 24 | `car-rosetti-r48-gt3/tail` | 8:1 | tail, upper field |  |
+| 25 | `car-rosetti-r48-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 26 | `car-rosetti-r48-gt3/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 27 | `car-rosetti-r48-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 28 | `car-rosetti-r48-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+| 29 | `car-rosetti-r48-gt3/light-pod` | 8:1 | front lip below the openings |  |
+| 30 | `car-rosetti-r48-gt3/bumper-rear` | 4:1 | rear bumper beside the exhaust, both sides |  |
+
+## Tensho Sora 3.0 (`car-tensho-sora`)
+
+![Numbered places on the Tensho Sora 3.0](cars/car-tensho-sora.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-tensho-sora/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-tensho-sora/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-tensho-sora/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-tensho-sora/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-tensho-sora/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-tensho-sora/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-tensho-sora/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-tensho-sora/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-tensho-sora/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-tensho-sora/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-tensho-sora/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-tensho-sora/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-tensho-sora/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-tensho-sora/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-tensho-sora/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-tensho-sora/roof-edge` | 8:1 | above the side window, both sides |  |
+| 17 | `car-tensho-sora/flank` | 1:1 | before the rear wheel, both sides |  |
+| 18 | `car-tensho-sora/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 19 | `car-tensho-sora/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 20 | `car-tensho-sora/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 21 | `car-tensho-sora/rear-window` | 8:1 | top edge of the rear window |  |
+| 22 | `car-tensho-sora/deck` | 8:1 | rear deck |  |
+| 23 | `car-tensho-sora/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 24 | `car-tensho-sora/tail-side` | 4:1 | tail, outside, both sides |  |
+| 25 | `car-tensho-sora/mirror` | 4:1 | door mirrors, both sides |  |
+| 26 | `car-tensho-sora/roof` | 4:1 | roof, on each bubble |  |
+| 27 | `car-tensho-sora/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 28 | `car-tensho-sora/door-rear` | 4:1 | door, second row, both sides |  |
+| 29 | `car-tensho-sora/lip` | 8:1 | front bumper, below the outer openings, both sides |  |
+
+## Vantero V10 GT3 (`car-vantero-v10-gt3`)
+
+![Numbered places on the Vantero V10 GT3](cars/car-vantero-v10-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-vantero-v10-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-vantero-v10-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-vantero-v10-gt3/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-vantero-v10-gt3/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-vantero-v10-gt3/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-vantero-v10-gt3/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-vantero-v10-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-vantero-v10-gt3/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-vantero-v10-gt3/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-vantero-v10-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-vantero-v10-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-vantero-v10-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-vantero-v10-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-vantero-v10-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 15 | `car-vantero-v10-gt3/window` | 4:1 | rear side window, both sides |  |
+| 16 | `car-vantero-v10-gt3/roof` | 4:1 | roof |  |
+| 17 | `car-vantero-v10-gt3/roof-edge` | 8:1 | above the side window, both sides |  |
+| 18 | `car-vantero-v10-gt3/flank` | 1:1 | before the rear wheel, both sides |  |
+| 19 | `car-vantero-v10-gt3/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 20 | `car-vantero-v10-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-vantero-v10-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-vantero-v10-gt3/deck` | 8:1 | rear deck |  |
+| 23 | `car-vantero-v10-gt3/tail` | 8:1 | tail, upper field |  |
+| 24 | `car-vantero-v10-gt3/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 25 | `car-vantero-v10-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 26 | `car-vantero-v10-gt3/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 27 | `car-vantero-v10-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 28 | `car-vantero-v10-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+| 29 | `car-vantero-v10-gt3/scoop` | 4:1 | sides of the roof scoop, both sides |  |
+| 30 | `car-vantero-v10-gt3/cover-side` | 8:1 | beside the engine cover, both sides |  |
+
+# Circuits
 
 ## Singapore, built into the game (`singapore`)
 

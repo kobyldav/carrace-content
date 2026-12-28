@@ -24,7 +24,7 @@ SHAPES = {"8:1": ((2048, 256), 1024), "4:1": ((1024, 256), 768), "1:1": ((512, 5
 KNOWN = {"name", "from", "until", "where", "pictures"}
 MAX_PICTURE = 1024 * 1024
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-SLOT = re.compile(r"[a-z0-9_]+")
+SLOT = re.compile(r"[a-z0-9_-]+")
 Image.MAX_IMAGE_PIXELS = 64_000_000
 
 
@@ -44,6 +44,22 @@ def read_circuits():
     return circuits
 
 
+def read_cars():
+    """Every car in the catalogue that declares places for logos."""
+    cars = {}
+    for item in json.loads((ROOT / "catalog.json").read_text("utf-8"))["items"]:
+        path = ROOT / "packages" / item["url"].rsplit("/", 1)[1]
+        if item["kind"] != "cars" or not zipfile.is_zipfile(path):
+            continue
+        with zipfile.ZipFile(path) as package:
+            meta = json.loads(package.read("car.json"))
+        rows = meta.get("sponsor_places", {}).get("banners", [])
+        boards = {b["slot"]: {**b, "number": n} for n, b in enumerate(rows, 1) if SLOT.fullmatch(b["slot"]) and b["shape"] in SHAPES}
+        if boards:
+            cars[item["key"]] = {"title": item["title"], "boards": boards, "ready": "car-" + str(meta.get("key", "")).removeprefix("car-") == item["key"]}
+    return cars
+
+
 def read_date(value, label, problems):
     if value == "":
         return ""
@@ -57,7 +73,18 @@ def read_date(value, label, problems):
     return value
 
 
+def small_file(image, name, label, problems):
+    for quality in (90, 80, 70):
+        output = io.BytesIO()
+        image.save(output, "WEBP", quality=quality, method=6)
+        if output.tell() <= MAX_PICTURE:
+            return output.getvalue()
+    problems.append(f"{label}: {name} cannot be made small enough")
+    return None
+
+
 def read_picture(name, shape, label, problems):
+    """The picture for boards, and for cars the same one with its transparent ground if it has any."""
     path = FOLDER / "pictures" / str(name)
     if path.name != str(name) or not path.is_file():
         problems.append(f"{label}: sponsors/pictures/{name} is missing (capital letters matter)")
@@ -78,18 +105,14 @@ def read_picture(name, shape, label, problems):
     # Boards are opaque; transparent parts become white.
     flat = Image.new("RGBA", image.size, "white")
     flat.alpha_composite(image)
-    flat = flat.convert("RGB").resize(size, Image.LANCZOS)
-    for quality in (90, 80, 70):
-        output = io.BytesIO()
-        flat.save(output, "WEBP", quality=quality, method=6)
-        if output.tell() <= MAX_PICTURE:
-            return output.getvalue()
-    problems.append(f"{label}: {name} cannot be made small enough")
-    return None
+    board = small_file(flat.convert("RGB").resize(size, Image.LANCZOS), name, label, problems)
+    clear = small_file(image.resize(size, Image.LANCZOS), name, label, problems) if image.getextrema()[3][0] < 250 else None
+    return board and (board, clear)
 
 
-def check(source, circuits):
+def check(source, circuits, cars):
     problems, entries, files = [], [], {}
+    places = {**circuits, **cars}
     if not isinstance(source, dict) or not isinstance(source.get("sponsors"), list):
         return ['list.json must look like {"sponsors": [ ... ]}'], [], {}
     for number, sponsor in enumerate(source["sponsors"], 1):
@@ -108,29 +131,38 @@ def check(source, circuits):
             problems.append(f"{label}: add at least one picture")
             pictures = {}
         published = {}
+        where = sponsor.get("where")
+        on_cars = isinstance(where, list) and any(str(p) == "cars" or str(p).startswith("car-") for p in where)
         for shape, name in pictures.items():
             if shape not in SHAPES:
                 problems.append(f'{label}: "{shape}" is not a shape, use {", ".join(SHAPES)}')
                 continue
-            data = read_picture(name, shape, label, problems)
-            if data is not None:
-                digest = hashlib.sha256(data).hexdigest()
-                files[digest] = data
-                published[shape] = {"sha256": digest, "bytes": len(data)}
-        where = sponsor.get("where")
+            both = read_picture(name, shape, label, problems)
+            if both is None:
+                continue
+            rows = []
+            for data in both:
+                if data is not None:
+                    digest = hashlib.sha256(data).hexdigest()
+                    rows.append({"sha256": digest, "bytes": len(data)})
+                    if not rows[1:] or on_cars:
+                        files[digest] = data
+            published[shape] = rows[0]
+            if rows[1:] and on_cars:
+                published[shape]["clear"] = rows[1]
         if not isinstance(where, list) or not where:
             problems.append(f'{label}: "where" needs a list, for example ["all"]')
             where = []
         for place in where:
             circuit, _, slot = str(place).partition("/")
-            if place == "all":
+            if place in ("all", "cars"):
                 continue
-            if circuit not in circuits:
-                problems.append(f'{label}: there is no circuit "{circuit}"')
+            if circuit not in places:
+                problems.append(f'{label}: there is no circuit or car "{circuit}"')
             elif slot:
-                board = circuits[circuit]["boards"].get(slot)
+                board = places[circuit]["boards"].get(slot)
                 if board is None:
-                    problems.append(f'{label}: {circuit} has no board "{slot}", see SLOTS.md')
+                    problems.append(f'{label}: {circuit} has no place "{slot}", see SLOTS.md')
                 elif board["shape"] not in pictures:
                     problems.append(f'{label}: {place} is {board["shape"]} and that picture is missing')
         entries.append({"name": label, "from": start, "until": end, "where": where, "pictures": published})
@@ -147,36 +179,50 @@ def check(source, circuits):
     return problems, entries, files
 
 
-def slots_page(circuits, entries):
+def slots_page(circuits, cars, entries):
     lines = [
-        "# Boards for sponsors",
+        "# Places for sponsors",
         "",
-        "Written by `tools/publish_sponsors.py`, do not edit by hand. Put the name in the first column into `where` in `list.json`.",
+        "Written by `tools/publish_sponsors.py`, do not edit by hand. Put the name from the column Board or Logo into `where` in `list.json`.",
         "A board without its own sponsor shows whoever has the whole circuit or `all`, otherwise a neutral picture.",
+        "A place on a car without its own sponsor shows whoever has the whole car or `cars`, otherwise the bare paint.",
+        "",
+        "[Cars](#cars), [circuits](#circuits)",
+        "",
+        "# Cars",
     ]
+
+    def sold(place):
+        return ", ".join(f'{e["name"]} ({e["from"] or "now"} to {e["until"] or "no end"})' for e in entries if place in e["where"]).replace("|", "/")
+
+    for key, car in sorted(cars.items()):
+        lines += ["", f'## {car["title"]} (`{key}`)', ""]
+        if (FOLDER / "cars" / f"{key}.jpg").is_file():
+            lines += [f'![Numbered places on the {car["title"]}](cars/{key}.jpg)', ""]
+        lines += ["| No. | Logo | Shape | Place | Sold to |", "| --- | --- | --- | --- | --- |"]
+        for slot, board in car["boards"].items():
+            lines.append(f'| {board["number"]} | `{key}/{slot}` | {board["shape"]} | {str(board.get("place", "")).replace("|", "/")} | {sold(key + "/" + slot)} |')
+    lines += ["", "# Circuits"]
     for key, circuit in sorted(circuits.items()):
         if not circuit["boards"]:
             continue
         lines += ["", f'## {circuit["title"]} (`{key}`)', "", "| Board | Shape | Place | Sold to |", "| --- | --- | --- | --- |"]
         for slot, board in sorted(circuit["boards"].items()):
             place = f"{key}/{slot}"
-            sold = [f'{e["name"]} ({e["from"] or "now"} to {e["until"] or "no end"})' for e in entries if place in e["where"]]
-            lines.append(f'| `{place}` | {board["shape"]} | {str(board.get("place", "")).replace("|", "/")} | {", ".join(sold).replace("|", "/")} |')
-    if len(lines) == 4:
-        lines += ["", "No circuit in the catalogue has boards yet."]
+            lines.append(f'| `{place}` | {board["shape"]} | {str(board.get("place", "")).replace("|", "/")} | {sold(place)} |')
     return "\n".join(lines) + "\n"
 
 
 def main():
-    circuits = read_circuits()
-    for key, circuit in circuits.items():
+    circuits, cars = read_circuits(), read_cars()
+    for key, circuit in {**circuits, **cars}.items():
         if circuit["boards"] and not circuit["ready"]:
-            sys.exit(f'{key}: track.json needs "key": "{key}", publish the circuit again')
+            sys.exit(f'{key}: track.json or car.json needs "key": "{key}", publish it again')
     try:
         source = json.loads((FOLDER / "list.json").read_text("utf-8-sig"))
     except json.JSONDecodeError as error:
         sys.exit(f"sponsors/list.json, line {error.lineno}: a comma, quote or bracket is missing or extra near here")
-    problems, entries, files = check(source, circuits)
+    problems, entries, files = check(source, circuits, cars)
     if problems:
         sys.exit("Nothing was published:\n- " + "\n- ".join(problems))
     live = FOLDER / "live"
@@ -187,7 +233,7 @@ def main():
         if old.stem not in files:
             old.unlink()
     (FOLDER / "live.json").write_text(json.dumps({"schema": 1, "sponsors": entries}, indent=2, ensure_ascii=False) + "\n", "utf-8")
-    (FOLDER / "SLOTS.md").write_text(slots_page(circuits, entries), "utf-8")
+    (FOLDER / "SLOTS.md").write_text(slots_page(circuits, cars, entries), "utf-8")
     print(f"Published {len(entries)} sponsors, {len(files)} pictures")
 
 
