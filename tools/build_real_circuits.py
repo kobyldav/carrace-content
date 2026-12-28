@@ -253,6 +253,11 @@ class RealCircuit(dt.Details, Circuit):
             return gaussian_filter1d(slope * level, 2, mode="wrap") * self.wide
         return gaussian_filter1d(-np.sign(bend) * lean * level, 7, mode="wrap")
 
+    @property
+    def start_line(self):
+        """Where the line and the grid are painted; "start" alone says where the metres of the lap begin."""
+        return self.spec.get("line", self.spec["start"])
+
     def apart_from_pits(self):
         """How far along the lap a point is from the level straight at the pits."""
         a, b = self.spec["pit_straight"]
@@ -532,6 +537,8 @@ class RealCircuit(dt.Details, Circuit):
             free = unary_union([self.road.buffer(1.2), self.measured.inside(), self.pit.buffer(2.0)])
         wall = spec.get("pit_wall_side", half + 3.0)
         free = free.difference(self.garages.buffer(0.2)).buffer(2.5).buffer(-5).buffer(2.5)
+        if self.measured and "lines" in self.measured:
+            free = free.difference(self.measured.cuts().buffer(0.05)).union(self.road.buffer(1.2))
         self.free = max(lines_of(free), key=lambda g: g.area).union(self.pit).difference(self.garages)
         self.free = max(lines_of(self.free), key=lambda g: g.area)
         self.free = Polygon(self.free.exterior, [r for r in self.free.interiors if Polygon(r).area > 900]).simplify(0.08)
@@ -566,6 +573,11 @@ class RealCircuit(dt.Details, Circuit):
         self.service = unary_union([g for g in lines_of(lane) if g.area > 250])
         self.streets = unary_union([self.streets, self.service]).buffer(0)
         self.woods = self.cover(("forest", "wood"))
+        if self.measured and "woods" in self.measured:
+            plan = self.measured.data["woods"]
+            seen = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in plan["shapes"]]).difference(unary_union([p.buffer(4) for p, _ in self.ponds]))
+            near = LineString(self.path).buffer(plan["reach"])
+            self.woods = whole(self.woods.difference(near).union(seen).difference(unary_union(off)).buffer(-1).buffer(1).simplify(0.5))
         self.fields = self.cover(("farmland",))
         self.scrub = self.cover(("scrub",))
 
@@ -613,7 +625,7 @@ class RealCircuit(dt.Details, Circuit):
         for shape, extra in listed:
             centre = np.array(shape.centroid.coords[0])
             options = [o for (x, z), o in self.spec.get("stand_options", {}).items() if np.hypot(centre[0] - x, centre[1] - z) < 40]
-            options = dict({"roof": False}, **extra, **(options[0] if options else {}))
+            options = {"roof": False, **extra, **(options[0] if options else {})}
             if options.get("skip"):
                 continue
             frame = np.array(shape.minimum_rotated_rectangle.exterior.coords)[:4]
@@ -704,7 +716,7 @@ class RealCircuit(dt.Details, Circuit):
                     self.lane_lines = getattr(self, "lane_lines", []) + [(edge[run], self.lane_height[at[run]])]
         quad = lambda x0, x1, z0, z1, uv: self.add("WHITELINE_MARKINGS", upright(sheet(
             np.array([[[x0, y(x0) + 0.024, z0], [x0, y(x0) + 0.024, z1]], [[x1, y(x1) + 0.024, z0], [x1, y(x1) + 0.024, z1]]]), np.array(uv, float))))
-        start, pole = self.spec["start"], self.spec.get("pole", 1)
+        start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):
             x, z = start - 6 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
             quad(x + 0.35, x - 0.35, z - 1.3, z + 1.3, [[[0.292, 0.99], [0.78, 0.99]], [[0.292, 0.549], [0.78, 0.549]]])
@@ -847,7 +859,7 @@ class RealCircuit(dt.Details, Circuit):
                     stop = np.argmin(fine) if not fine.all() else len(fine)
                     if stop > 6 and abs(across[stop - 1]) > self.half + 2.5:
                         self.mark(m[:stop], across[:stop], rng.integers(4), 0.13)
-        start, pole = self.spec["start"], self.spec.get("pole", 1)
+        start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):                                 # black stripes in front of every starting place
             x, z = start - 8 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
             y = lambda q: q * self.grade
@@ -1451,7 +1463,7 @@ class RealCircuit(dt.Details, Circuit):
         for k, a in enumerate(np.linspace(self.pit_x - width / 2 + 12, self.pit_x + width / 2 - 12, 10)):
             self.drop(vn.perch(k), a, z + side * 0.55, 0 if side > 0 else np.pi, y(a))
         # Start gantry.
-        start = self.spec["start"] + 12
+        start = self.start_line + 12
         lights, lamps = vn.start_lights()
         self.drop(vn.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
@@ -1539,7 +1551,9 @@ class RealCircuit(dt.Details, Circuit):
             simple = shape.simplify(0.6)
             box4 = shape.minimum_rotated_rectangle
             pitched = shape.area < self.spec.get("pitched_below", 420) and shape.area / max(box4.area, 1) > 0.72
-            small = kind in ("garage", "shed", "hut", "outbuilding", "allotment_house") or shape.area < 45
+            hall = any(box(*b).contains(Point(middle)) for b in self.spec.get("halls", []))          # no homes in the paddock
+            pitched = pitched and not hall
+            small = hall or kind in ("garage", "shed", "hut", "outbuilding", "allotment_house") or shape.area < 45
             high = high or floors * 3.1 or self.spec.get("heights", {}).get(kind) or (2.6 if small else 5.8 if shape.area < 420 else 7.5 if shape.area < 1500 else 9.0)
             ring = np.array((box4 if pitched else simple).exterior.coords)
             if len(ring) < 4 or pitched and len(ring) != 5:
@@ -2194,7 +2208,7 @@ class RealCircuit(dt.Details, Circuit):
                 writer.mesh(f"CarraceBanner_{name}_{i}", part, len(writer.doc["materials"]) - 1)
                 total += len(part["faces"])
         # One node for each floodlight: the game places its lamps by them.
-        lamp = next(i for i, m in enumerate(writer.doc["materials"]) if m["name"] == "LAMP_FACE")
+        lamp = next(i for i, m in enumerate(writer.doc["materials"]) if m["name"] == "LAMP_FACE") if self.heads else None
         for i, part in enumerate(self.heads):
             writer.mesh(f"FLOODLIGHT_LED_{i}", part, lamp)
             total += len(part["faces"])
@@ -2222,7 +2236,7 @@ class RealCircuit(dt.Details, Circuit):
         spot = lambda x, y, z: [round(float(x), 2), round(float(y) + RIDE, 2), round(float(z), 2)]
         x = self.boxes()
         middle = np.argmin(np.abs(lane[:, 0] - self.pit_x) + (np.abs(lane[:, 1]) > 45) * 1e6)
-        start = self.spec["start"] - 6
+        start = self.start_line - 6
         return {
             "key": self.key, "length_m": round(float(np.hypot(*(np.roll(self.path, -1, 0) - self.path).T).sum()), 1), "author": "Own work on open map data", "source": "OpenStreetMap, Overture Maps, Terrain Tiles; parts by RCC Design", "source_rights": "CC BY 4.0, map data ODbL",
             "spawn": spot(start, start * self.grade, 2.6 * self.spec.get("pole", 1)),

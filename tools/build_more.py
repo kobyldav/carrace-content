@@ -40,6 +40,7 @@ class MoreCircuit(base.RealCircuit):
             self.map["pit"] = self.shorter_lane(*window)
         if profile := self.spec.get("profile"):
             self.lay_heights(profile)
+        self.wear()
 
     def lay_heights(self, profile):
         """The road's height given at places along the lap, smooth in between."""
@@ -351,6 +352,58 @@ class MoreCircuit(base.RealCircuit):
             super().build_pits()
         finally:
             vn.mast = lamp
+
+    def build_lights(self, taken):
+        """These circuits race by daylight and have no floodlights round the lap."""
+        if not self.spec.get("daylight"):
+            return super().build_lights(taken)
+        self.heads = []
+
+    def facts(self):
+        out = super().facts()
+        if self.spec.get("daylight"):
+            del out["lighting"]
+        return out
+
+    def wear(self):
+        """No road is even: long shallow waves, a few millimetres high, and a crossfall that is never quite the same."""
+        size = self.spec.get("uneven")
+        if not size:
+            return
+        dice, n = np.random.default_rng(self.spec["seed"] + 7), len(self.path)
+
+        def waves(short, long):
+            raw = dice.normal(size=n)
+            out = base.gaussian_filter1d(raw, short, mode="wrap") - base.gaussian_filter1d(raw, long, mode="wrap")
+            return out / out.std()
+        away = base.smoothstep(20, 90, self.apart_from_pits())
+        self.heights = self.heights + waves(0.8, 4) * size * away
+        self.tilt = self.tilt + waves(2, 12) * 0.0035 * self.wide * away
+
+    def build_structures(self):
+        """Single things over and beside the road at their real places: what, metre, metres to the right, turn, on the road's level."""
+        for make, metre, off, turn, level in self.spec.get("structures", []):
+            p = self.measured.place([metre], [off])[0]
+            i = self.tree.query(self.measured.place([metre], [0])[0])[1]
+            yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
+            self.drop(make(), *p, yaw + turn, self.heights[i] if level else float(self.land.height([p])[0]))
+
+    def build_banners(self):
+        """A banner bridge with "shell" hangs its pictures on a bridge that is built already, `shell` metres from its middle."""
+        self.build_structures()
+        plain = self.spec["banners"]
+        portal = vn.portal
+        for b in plain:
+            if "shell" in b:
+                b = {**b, "at": self.tree.query(self.measured.place([b["at"]], [0])[0])[1] * base.STEP}
+            self.spec["banners"] = [b]
+            vn.portal = (lambda *size: {}) if "shell" in b else portal
+            super().build_banners()
+            if "shell" in b:
+                ahead = self.ahead[self.at(b["at"])]
+                for node, way in zip(self.slots[b["slot"]]["nodes"], (-1, 1)):
+                    node["vertices"][:, [0, 2]] += ahead * way * (b["shell"] - 1.16)
+        self.spec["banners"], vn.portal = plain, portal
 
     def find_stands(self, clear):
         """As before, but a stand that found no room is left out instead of standing on another part of the lap."""
