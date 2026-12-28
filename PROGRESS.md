@@ -47,6 +47,15 @@ Load at 13 cockpit points, fewest shadows, published -> second version (not comp
 | track-lagoon | 513 -> 543 | 757 -> 814 | 336k -> 385k | 13.9 MB |
 | track-jinlin | 559 -> 586 | 866 -> 872 | 494k -> 562k | 19.7 MB |
 
+## Steinfeld Ring, surroundings corrected, 28 December, NOT published, waits for approval
+
+- Compared with the 18 pictures of an Assetto Corsa skin pack that David supplied. The pack has no 3D model, so shape, heights and camber could not be measured from it. Nothing from it is in the package.
+- `"steel": True` in the spec: bare guardrails and straight galvanised fence posts instead of painted walls, closed gantries, grey lamp posts, white marshal posts.
+- Dark pit building with window boxes (`"style": "boxes"`), glass hall above the main stand (`"lounge"`), bull and arch at their real size, darker spruces, stones and bushes on the slope outside turn 3, one even slope inside turn 3 (`"hillsides"`).
+- Road and racing line are the same as in the published package (fast_lane.ai is identical), so the career goals stay valid.
+- Load at 9 cockpit points, published -> new: draws 515 -> 517 (max 737 -> 743), triangles 198k -> 197k; 16.1 MB.
+- Still estimated: camber, bumps.
+
 ## Third version, 28 December, published the same day after approval: measured against the real circuits
 - `maps/<key>.measured.json` holds what was measured: both road edges every 4 m, height every 8 m, kerbs, run-off surfaces, barriers with their kind, stands. `tools/measured.py` explains the format, the builder prefers it to the estimates.
 - Middle of the road, ours / official: Steinfeld 4300 / 4326 m, Rimal Sands 5412 / 5412, Azure Marina 5279 / 5281, Jinlin 5442 / 5451, Tsubaki 5804 / 5807 (the builder prints the shorter racing line).

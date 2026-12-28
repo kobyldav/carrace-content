@@ -64,6 +64,15 @@ class RealLand:
             out = out + change * share
         return out
 
+    @property
+    def hillsides(self):
+        if not hasattr(self, "legs"):
+            c, self.legs = self.c, []
+            for m0, m1, m2, m3 in c.spec.get("hillsides", []):
+                parts = [c.span(m0, m1), c.span(m2, m3)]
+                self.legs.append(([(cKDTree(c.path[k]), c.heights[k]) for k in parts], LineString(np.vstack([c.path[k] for k in parts])).convex_hull, c.half))
+        return self.legs
+
     def dunes(self, p):
         """Low wind-blown ridges with a sharp crest, 0 to 1."""
         x, z = p[:, 0], p[:, 1]
@@ -78,6 +87,11 @@ class RealLand:
         distance, index = c.near_tree.query(p, k=8)
         weight = 1 / (distance + 0.3) ** 2
         road = (weight * c.near_heights[index]).sum(1) / weight.sum(1)
+        for sides, hull, half in self.hillsides:          # one even slope from the lower to the higher leg of a hairpin
+            (far_a, a), (far_b, b) = (tree.query(p) for tree, _ in sides)
+            share = np.clip((far_a - half - 3) / np.maximum(far_a + far_b - 2 * half - 6, 1), 0, 1)
+            count = shapely.contains(hull, shapely.points(p)) * smoothstep(95, 70, far_a + far_b) * smoothstep(half + 1.5, half + 5, distance[:, 0])
+            road = road + (sides[0][1][a] * (1 - share) + sides[1][1][b] * share - road) * count
         away = smoothstep(c.spec.get("bank", (13, 60))[0], c.spec.get("bank", (13, 60))[1], distance[:, 0])
         out = road * (1 - away) + self.natural(p) * away
         if dunes := c.spec.get("dunes"):
@@ -1191,6 +1205,7 @@ class RealCircuit(dt.Details, Circuit):
             "PEOPLE": (vn.people(look.get("shirts"))(), "MASK", 0.95, 400), "FLAGS": (vn.flags(look.get("flags", [(196, 40, 44), (230, 230, 226), (40, 70, 140), (226, 190, 60)]))(), None, 0.8, 500),
             "SCRIM": (vn.scrim("", look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.9, 500),
             "ROCK": (sc.shade(Image.new("RGB", (256, 256), look.get("rock", (128, 104, 74))), 71, 0.22, (1, 4, 18)), None, 1.0, 400),
+            "PIT_PANEL": (vn.panels(look.get("panel", (62, 65, 70))), None, 0.45, 500), "BRASS": (Image.new("RGB", (16, 16), (186, 146, 58)), None, 0.4, 600),
             "PAGODA_RED": (sc.shade(Image.new("RGB", (64, 64), (168, 48, 34)), 73, 0.06), None, 0.8, 600),
             "TUNNEL_LIGHT": (Image.new("RGB", (16, 16), (250, 246, 232)), None, 0.6, 600),
             "PARK_ROOF": (sc.shade(Image.new("RGB", (256, 256), look.get("park", (176, 26, 30))), 72, 0.05, (1, 8, 40)), None, 0.4, 6000),
@@ -1317,7 +1332,7 @@ class RealCircuit(dt.Details, Circuit):
             wall = (watched | rows | close) & ~foam & ~hidden
             wall = tidy(wall, 4) & ~foam & ~hidden
             if real is not None:
-                wall = (tidy(real == "wall", 3) | rows) & ~foam & ~hidden
+                wall = (tidy(real == "wall", 3) & (not self.steel) | rows) & ~foam & ~hidden
             self.rail(points, inward, ground, np.flatnonzero(~hidden & ~wall & ~foam))
             self.rail_boards(points, inward, ground, ~hidden & ~wall & ~foam & (np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("rail_boards", 17)))
             self.rail_boards(points, inward, ground, wall & ~boards, 0.06, (0.3, 1.04), self.spec.get("wall_boards", 9))
@@ -1336,7 +1351,7 @@ class RealCircuit(dt.Details, Circuit):
                 at = np.arange(len(run)) * 4 / 8
                 rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, -0.4), (-0.3, -0.45))], 1)
                 self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
-            fenced = tidy((wall & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
+            fenced = tidy(((wall | self.steel) & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
             for m0, m1, where in self.spec.get("fences", []):
                 fenced |= (metre >= m0) & (metre <= m1) & (side == where) & ~hidden
             # The outside of every bend has a fence, a little longer than the bend itself.
@@ -1346,7 +1361,7 @@ class RealCircuit(dt.Details, Circuit):
             fenced = tidy(fenced, 5) & ~hidden
             for run in pieces_of(fenced):
                 run = strips(run)
-                for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run]).items():
+                for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run], straight=self.steel).items():
                     for part in parts:
                         self.add(name, part)
 
@@ -1460,7 +1475,7 @@ class RealCircuit(dt.Details, Circuit):
                 print("  no room for the control tower")
         solid = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (3.0, 0.25), (3.0, -0.25), (-0.5, -0.25))] for a in x])
         self.add_solid("barrier_pit", sheet(solid, np.zeros(solid.shape[:2] + (2,))))
-        for name, parts in vn.catch_fence(np.c_[x, np.full(len(x), z)], y(x), np.tile([0.0, -float(side)], (len(x), 1)), 3.3, 1.05).items():
+        for name, parts in vn.catch_fence(np.c_[x, np.full(len(x), z)], y(x), np.tile([0.0, -float(side)], (len(x), 1)), 3.3, 1.05, self.steel).items():
             for part in parts:
                 self.add(name, part)
         for k, a in enumerate(np.linspace(self.pit_x - width / 2 + 12, self.pit_x + width / 2 - 12, 10)):
@@ -1468,7 +1483,8 @@ class RealCircuit(dt.Details, Circuit):
         # Start gantry.
         start = self.start_line + 12
         lights, lamps = vn.start_lights()
-        self.drop(vn.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
+        self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
+        self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start)))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
         self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start) + 4.75)
         # Light at the end of the pit lane, on the far side from the road.
@@ -1525,8 +1541,12 @@ class RealCircuit(dt.Details, Circuit):
                 length = np.hypot(*(b - a))
                 grade = (hb - ha) / length if ground is None else 0.0
                 lower = s["depth"] - s["upper"]
-                parts, place = vn.stand(length - 0.4, lower, s["roof"] is True and not s["upper"]), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
+                reach = self.spec.get("lounge", (0, 0)) if s["roof"] is True and abs(a[1] + b[1]) < 160 else (0, 0)
+                hall = reach[0] < (a[0] + b[0]) / 2 < reach[1]
+                parts, place = vn.stand(length - 0.4, lower, s["roof"] is True and not s["upper"] and not hall), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
                 self.drop(parts, *place)
+                if hall:
+                    self.drop(vn.lounge(length, lower, 2.1 + (lower - 3.0) / 0.85 * 0.46 + 3.0), *place)
                 if s["upper"]:       # a second tier behind and above the first
                     behind = (a + b) / 2 - s["look"] * (lower - 2.0)
                     self.drop(vn.stand(length - 0.4, s["upper"] + 2.0, s["roof"] is True, first=2.1 + (lower - 3.0) / 0.85 * 0.46 + 3.6), *behind, *place[2:])
@@ -1665,12 +1685,14 @@ class RealCircuit(dt.Details, Circuit):
                 p = p + self.unit[i] * side * 0.5
             if taken.contains(Point(p)) or self.streets.contains(Point(p)):
                 continue
-            self.drop(vn.marshal_post(), *p, np.arctan2(*(-self.unit[i] * side)))
+            self.drop(vn.marshal_post("HOUSE_BOX" if self.steel else "SIGNAL_ORANGE"), *p, np.arctan2(*(-self.unit[i] * side)))
             self.spots.append((p, 6))
         for m in self.spec.get("gantries", []):
             i = self.at(m)
             left, right = (min(self.edge_of_track(m, s)[1] or 9, 24) + 0.6 for s in (-1, 1))
-            self.drop(vn.portal(left + right, 6.4, 1.3, 1.1), *(self.path[i] + self.unit[i] * (right - left) / 2), np.arctan2(-self.ahead[i, 1], self.ahead[i, 0]), self.heights[i])
+            place = (*(self.path[i] + self.unit[i] * (right - left) / 2), np.arctan2(-self.ahead[i, 1], self.ahead[i, 0]), self.heights[i])
+            self.drop(self.portal(left + right, 6.4, 1.3, 1.1), *place)
+            self.name_beam((left + right) / 2, 6.5, 1.1, 0.62, place)
         for k, m in enumerate([] if len(posts) else self.spec.get("marshals", np.arange(120, self.length - 100, 230))):
             i = self.at(m)
             side = -np.sign(self.bend[i]) if abs(self.bend[i]) > 1 / 600 else (-1 if k % 2 else 1)
@@ -1680,7 +1702,7 @@ class RealCircuit(dt.Details, Circuit):
             p = p + self.unit[i] * side * 2.6
             if taken.contains(Point(p)) or self.free.distance(Point(p)) < 1.8:
                 continue
-            self.drop(vn.marshal_post(), *p, np.arctan2(*(-self.right[i] * side)))
+            self.drop(vn.marshal_post("HOUSE_BOX" if self.steel else "SIGNAL_ORANGE"), *p, np.arctan2(*(-self.right[i] * side)))
             self.spots.append((p, 6))
             # Beside every second post a tractor or an ambulance waits.
             if k % 2 == 0:
@@ -2039,7 +2061,7 @@ class RealCircuit(dt.Details, Circuit):
             if any(np.hypot(*(p - q)) < 16 for q in posts):
                 continue
             posts.append(p)
-            self.drop((vn.mast if self.spec.get("lattice") else vn.lamp_post)(13.0, reach), *p, yaw, y0)
+            self.drop(vn.mast(13.0, reach) if self.spec.get("lattice") else vn.lamp_post(13.0, reach, self.steel), *p, yaw, y0)
             head(p + inner * (reach + 0.3), yaw, y0 + 12.2)
             self.spots.append((p, 4))
         self.add("LAMP_FACE", self.heads.pop())
@@ -2055,7 +2077,7 @@ class RealCircuit(dt.Details, Circuit):
             low, high, wide, cards, bare = self.BROAD[kind]
             size = self.spec["trees"].get("size", 1.0)
             if kind == "TREE_PINE":
-                self.grown[kind, near] = [sc.spruce(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.85, 1.2), cards if near else 0) for _ in range(14)]
+                self.grown[kind, near] = [sc.spruce(self.rng, self.rng.uniform(low, high) * size, wide * self.spec["trees"].get("full", 1.0) * self.rng.uniform(0.85, 1.2), cards if near else 0, self.spec["trees"].get("lit", 1.0)) for _ in range(14)]
                 return self.grown[kind, near][0]
             self.grown[kind, near] = [sc.broadleaf(self.rng, self.rng.uniform(low, high) * size, wide * self.rng.uniform(0.9, 1.15), cards if near else 0, bare, kind != "TREE_BUSH") for _ in range(14)]
             if kind == "TREE_SAKURA":
@@ -2116,6 +2138,21 @@ class RealCircuit(dt.Details, Circuit):
     def build_rocks(self, off):
         """Groups of boulders on open ground beside the lap."""
         kinds = [sc.rock(self.rng, 1.0) for _ in range(9)]
+        for m0, m1, side, deep in self.spec.get("rock_banks", []):          # stones laid against a slope behind the guardrail
+            for m in np.arange(m0, m1, 1.5):
+                p, _ = self.edge_of_track(m, side)
+                for row in np.arange(1.6, deep, 1.5) if p is not None else ():
+                    q = p + self.unit[self.at(m)] * side * (row + self.rng.uniform(-0.5, 0.5)) + self.rng.normal(0, 0.3, 2)
+                    if self.rng.random() < 0.75 and self.free.distance(Point(q)) > 0.9:
+                        shape = sc.moved(kinds[self.rng.integers(9)], 0, 0, 0, 0)
+                        shape["vertices"][:, :3] *= self.rng.uniform(0.55, 1.05)
+                        self.drop({"ROCK": [shape]}, *q, self.rng.uniform(0, 6.28))
+        for m0, m1, side, near, away, gap in self.spec.get("bush_banks", []):
+            for m in np.arange(m0, m1, gap):
+                p, _ = self.edge_of_track(m + self.rng.uniform(-2, 2), side)
+                q = None if p is None else p + self.unit[self.at(m)] * side * self.rng.uniform(near, away)
+                if q is not None and not off.contains(Point(q)):
+                    self.drop(self.broadleaf("TREE_BUSH", True), *q, self.rng.uniform(0, 6.28))
         for _ in range(self.spec.get("rocks", 0)):
             i, side = self.rng.integers(len(self.path)), self.rng.choice([-1, 1])
             middle = self.out(i, side * (self.half + 9 + self.rng.exponential(28)))
@@ -2147,6 +2184,21 @@ class RealCircuit(dt.Details, Circuit):
         print(f"  {done} yachts")
 
     # --- banner slots ---
+    @property
+    def steel(self):
+        """Guardrails, straight fence posts and closed gantries instead of painted walls."""
+        return bool(self.spec.get("steel"))
+
+    def portal(self, *size):
+        return (vn.box_portal if self.steel else vn.portal)(*size)
+
+    def name_beam(self, half, low, high, out, place):
+        """The name along both faces of a closed gantry."""
+        if self.steel:
+            faces = [[[x, low, -t * half], [x, low, t * half], [x, low + high, t * half], [x, low + high, -t * half]] for x, t in ((-out, 1), (out, -1))]
+            wide = max(1, round(half / 4 / high))          # whole names only
+            self.drop({"RAIL_BOARDS": [sc.quads(faces, [[[0, 0.999], [wide, 0.999], [wide, 0.751], [0, 0.751]]] * 2)]}, *place)
+
     def slot(self, name, shape, place, boards):
         """boards: groups (one node each) of (corner bottom left, bottom right, top right, top left) seen from the track."""
         self.slots[name] = {"shape": shape, "place": place, "nodes": boards}
@@ -2161,7 +2213,7 @@ class RealCircuit(dt.Details, Circuit):
                 left, right = (min(d or 9, 22) + 0.8 for d in (left, right))
                 centre = self.path[i] + self.unit[i] * (right - left) / 2
                 y = self.heights[i]
-                self.drop(vn.portal(left + right), *centre, yaw, y)
+                self.drop(self.portal(left + right), *centre, yaw, y)
                 wide = min(b.get("wide", 20.0), left + right)
                 nodes = []
                 shift = -(right - left) / 2      # banner stays over the road

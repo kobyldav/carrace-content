@@ -887,8 +887,8 @@ def needles(seed=81):
     return draw
 
 
-def spruce(rng, high=16.0, wide=0.19, branches=16):
-    """A spruce: pictures of the whole tree crossed at the trunk and, near the road, whorls of hanging branches."""
+def spruce(rng, high=16.0, wide=0.19, branches=16, lit=1.0):
+    """A spruce: pictures of the whole tree crossed at the trunk and, near the road, whorls of hanging branches. The less the boughs face the sky (lit), the darker the tree."""
     column = int(rng.integers(2))
     faces, uv, normals = [], [], []
     half = high * wide
@@ -904,7 +904,7 @@ def spruce(rng, high=16.0, wide=0.19, branches=16):
             face = np.cross(d, [0, 1.0, 0]) * flip
             face /= np.linalg.norm(face)
             for c in q[::flip]:
-                n = face * 0.35 + np.array([c[0], 0, c[2]]) / half * 0.75 + [0, 0.45, 0]
+                n = face * 0.35 + np.array([c[0], 0, c[2]]) / half * 0.75 + [0, 0.45 * lit, 0]
                 normals.append(n / np.linalg.norm(n))
     for k in range(branches):
         s = (k + 0.6) / branches          # from the top down
@@ -922,7 +922,7 @@ def spruce(rng, high=16.0, wide=0.19, branches=16):
             faces.append(q[::flip])
             uv.append(t[::flip])
             for c in q[::flip]:
-                n = out_ * 0.6 + [0, 0.8, 0]
+                n = out_ * 0.6 + [0, 0.8 * lit, 0]
                 normals.append(n / np.linalg.norm(n))
     crown = quads(faces, uv)
     crown["vertices"][:, 3:6] = normals
