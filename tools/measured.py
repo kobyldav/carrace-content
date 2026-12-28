@@ -8,12 +8,12 @@ heights   [[m, y], ...]                                 along the middle of the 
 cross     [[m, percent], ...]                           above zero when the right side is higher
 terrain   [[x, z, y], ...]                              heights of the ground beside the road, same zero as heights
 kerbs     [[m0, m1, side, width, kind], ...]            block or redwhite in the colours of the circuit, one of KERBS, flat for a painted strip
-zones     [[kind, side, [[m, near, far], ...]], ...]    gravel, asphalt, grass, concrete, paint (lanes), green, teal, red, white,
+zones     [[kind, side, [[m, near, far], ...]], ...]    gravel, asphalt, grass, concrete, paint (lanes), green, teal, red, white, sky, blue, mint, coral, amber, turf, sand,
                                                         yard (paved ground behind the barriers)
-areas     [[kind, [[x, z], ...]], ...]                  the same kinds as whole outlines
+areas     [[kind, [[x, z], ...], hole, ...], ...]       the same kinds as whole outlines
 barriers  [[side, kind, [[m, distance], ...]], ...]     armco, wall, tyres, tecpro
 lines     [[kind, [[x, z], ...]], ...]                  barriers as outlines, where metres and distances fold over
-stands    [[[[x, z], ...], kind, height], ...]          open or roof
+stands    [[[[x, z], ...], kind, height], ...]          open, roof or tents
 patches   [[m0, m1, left, right, strength], ...]        newer asphalt on the road, 0 weak to 3 strong; left and right as in edges, null for the whole width
 posts     [[x, z], ...]                                 marshal posts
 woods     {"reach": metres, "shapes": [rings, ...]}     tree cover within reach of the lap, in place of the woods on the map
@@ -26,7 +26,8 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-PAINT = {"white": (176, 176, 172), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46)}          # painted asphalt; where two overlap, the first is seen
+PAINT = {"white": (176, 176, 172), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46),
+         "sky": (64, 112, 158), "blue": (58, 88, 132), "mint": (58, 150, 136), "coral": (178, 78, 70), "amber": (186, 150, 78), "turf": (38, 60, 34), "sand": (184, 173, 143)}          # painted asphalt; where two overlap, the first is seen
 
 
 KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "greenyellow": ((28, 108, 62), (214, 186, 52))}
@@ -77,7 +78,7 @@ class Measured:
         return unary_union([q if q.is_valid else q.convex_hull for q in quads if q.area > 0])
 
     def ground(self, kind):
-        shapes = [Polygon(ring).buffer(0) for k, ring in self.data.get("areas", []) if k == kind]
+        shapes = [Polygon(ring, holes).buffer(0) for k, ring, *holes in self.data.get("areas", []) if k == kind]
         shapes += [self.run(side, rows) for k, side, rows in self.data.get("zones", []) if k == kind]
         return unary_union(shapes) if shapes else Polygon()
 

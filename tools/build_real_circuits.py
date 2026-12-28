@@ -615,7 +615,7 @@ class RealCircuit(dt.Details, Circuit):
         self.stands, listed = [], []
         exact = self.measured and "stands" in self.measured
         for corners, kind, high, *_ in (self.measured.data["stands"] if exact else []):
-            listed.append((Polygon(corners).buffer(0), {"roof": kind == "roof"}))
+            listed.append((Polygon(corners).buffer(0), {"roof": {"open": False, "roof": True}.get(kind, kind)}))
         for i, (kind, high, floors, ring) in enumerate(self.map["buildings"]):
             if kind == "grandstand" and not exact:
                 listed.append((Polygon(ring[0]).buffer(0), {}))
@@ -943,7 +943,7 @@ class RealCircuit(dt.Details, Circuit):
         shapes = {"road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit.difference(self.dig), "dig": self.dig, "inner": self.strip_.difference(self.pit), "paint": self.paint, **self.coats, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
         rims += [s.simplify(4).segmentize(30).boundary for s in (self.fields, self.woods) if not s.is_empty] + [p.boundary for p, _ in self.ponds]
-        web = unary_union([shapely.set_precision(r, 0.02) for r in rims])
+        web = shapely.union_all([shapely.set_precision(r, 0.02) for r in rims], grid_size=0.02)
         seen, segments = {}, []
         for piece in lines_of(web):
             ids = [seen.setdefault((round(x, 2), round(z, 2)), len(seen)) for x, z in piece.coords]
