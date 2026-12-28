@@ -457,6 +457,10 @@ class RealCircuit(dt.Details, Circuit):
         a, b = spec["pit_straight"]
         reach = garage.get("yard", 60)
         self.level_zone = box(self.pit_x - width / 2 - 25, min(-side * (half + 4), side * (self.front + reach)), self.pit_x + width / 2 + 25, max(-side * (half + 4), side * (self.front + reach)))
+        if self.measured:          # not across another part of the lap that passes close by at its own height
+            passing = [p for p in self.path if abs(p[1]) > 14 and self.level_zone.distance(Point(p)) < 40]
+            if passing:
+                self.level_zone = max(lines_of(self.level_zone.difference(shapely.MultiPoint(passing).buffer(26))), key=lambda g: g.area)
         self.views = unary_union([unary_union([Point(*target).buffer(size), LineString(self.path[self.span(m0, m1)])]).convex_hull for m0, m1, target, size in spec.get("views", [])] or [Polygon()])          # open ground in front of a sight
         self.ponds = []
         for kind, ring in self.map["water"]:
@@ -1431,7 +1435,7 @@ class RealCircuit(dt.Details, Circuit):
         # Start gantry.
         start = self.spec["start"] + 12
         lights, lamps = vn.start_lights()
-        self.drop(vn.portal(2 * self.half + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
+        self.drop(vn.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
         self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start) + 4.75)
         # Light at the end of the pit lane, on the far side from the road.
