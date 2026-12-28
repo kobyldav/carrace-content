@@ -352,6 +352,29 @@ class MoreCircuit(base.RealCircuit):
         finally:
             vn.mast = lamp
 
+    def build_structures(self):
+        """Single things over and beside the road at their real places: what, metre, metres to the right, turn, on the road's level."""
+        for make, metre, off, turn, level in self.spec.get("structures", []):
+            i = self.at(metre)
+            p = self.path[i] + self.right[i] * off
+            yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
+            self.drop(make(), *p, yaw + turn, self.heights[i] if level else float(self.land.height([p])[0]))
+
+    def build_banners(self):
+        """A banner bridge with "shell" hangs its pictures on a bridge that is built already, `shell` metres from its middle."""
+        self.build_structures()
+        plain = self.spec["banners"]
+        portal = vn.portal
+        for b in plain:
+            self.spec["banners"] = [b]
+            vn.portal = (lambda *size: {}) if "shell" in b else portal
+            super().build_banners()
+            if "shell" in b:
+                ahead = self.ahead[self.at(b["at"])]
+                for node, way in zip(self.slots[b["slot"]]["nodes"], (-1, 1)):
+                    node["vertices"][:, [0, 2]] += ahead * way * (b["shell"] - 1.16)
+        self.spec["banners"], vn.portal = plain, portal
+
     def find_stands(self, clear):
         """As before, but a stand that found no room is left out instead of standing on another part of the lap."""
         super().find_stands(clear)

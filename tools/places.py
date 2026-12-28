@@ -443,3 +443,140 @@ def aldermoor(c):
 def lagoverde(c):
     for x, z in ((-560, -120), (330, -560)):
         place(c, water_tower(), x, z, (0, 0), 10)
+
+
+# --- structures over and beside the road, along z across the road, as they stand at the real places ---
+def _ring(radius, y, turns=20):
+    t = np.linspace(0, 2 * np.pi, turns + 1)[::-1]
+    return np.c_[np.cos(t) * radius, np.full(turns + 1, y), np.sin(t) * radius]
+
+
+def _band(low, high, u=0.5, v=1.0):
+    return sc.quads([[low[i], low[i + 1], high[i + 1], high[i]] for i in range(len(low) - 1)], [[[i * u, v], [i * u + u, v], [i * u + u, 0], [i * u, 0]] for i in range(len(low) - 1)])
+
+
+def covered_footbridge(left, right, clear=6.0, wide=3.4, stairs=(1, 1), roof=True):
+    """A steel footbridge with a barrel roof of corrugated sheet; the stairs run along the road at both ends."""
+    out = {k: [] for k in ("STAND_STEEL", "STAND_ROOF", "TRUSS", "STAND_FASCIA", "STAND_CONCRETE", "DARK_STEEL")}
+    x = wide / 2
+    out["STAND_FASCIA"].append(sc.block([-x, clear - 0.35, -left], [x, clear, right], bottom=True))
+    for s in (-1, 1):
+        out["TRUSS"].append(vn.truss([s * x, clear + 0.55, -left], [s * x, clear + 0.55, right], 1.1))
+        for z in np.arange(-left, right + 0.1, 3.0):
+            out["STAND_STEEL"].append(vn.beam([s * x, clear, z], [s * x, clear + 2.5, z], 0.09))
+    if roof:
+        t = np.linspace(0, np.pi, 9)
+        arc = np.c_[np.cos(t) * (x + 0.15), clear + 2.5 + np.sin(t) * 0.95]
+        for up in (True, False):
+            cells, uv = [], []
+            for i in range(8):
+                c = [[*arc[i], -left - 0.3], [*arc[i], right + 0.3], [*arc[i + 1], right + 0.3], [*arc[i + 1], -left - 0.3]]
+                w = [[i / 4, 0], [i / 4, (left + right) / 4], [i / 4 + 0.25, (left + right) / 4], [i / 4 + 0.25, 0]]
+                cells.append(c if up else c[::-1])
+                uv.append(w if up else w[::-1])
+            out["STAND_ROOF"].append(sc.quads(cells, uv))
+    for z, way in ((-left, stairs[0]), (right, stairs[1])):
+        for s in (-1, 1):
+            out["STAND_STEEL"].append(vn.beam([s * x, -3, z], [s * x, clear, z], 0.36))
+        if not way:
+            continue
+        inner, outer = (z - 2.4, z) if z < 0 else (z, z + 2.4)
+        steps = 18
+        for k in range(steps):
+            a, y = way * (x + k * 0.62), clear - (k + 1) * clear / steps
+            low, high = sorted((a, a + way * 0.66))
+            out["DARK_STEEL"].append(sc.block([low, y - 0.12, inner], [high, y, outer], bottom=True))
+        end = way * (x + steps * 0.62)
+        for q in (inner, outer):
+            out["STAND_STEEL"] += [vn.beam([way * x, clear + h, q], [end, h, q], 0.08) for h in (-0.1, 1.05)]
+            out["STAND_STEEL"].append(vn.beam([end * 0.55, -3, q], [end * 0.55, clear * 0.5, q], 0.16))
+    return out
+
+
+def arm_gantry(reach, clear=7.0, foot=1.2, board=3.4):
+    """A mast beside the road with an arm over it and a dark cassette at its end."""
+    return {"TRUSS": [vn.truss([0, -2, 0], [0, clear + 1.6, 0], 0.9), vn.truss([0, clear + 1.0, -0.4], [0, clear + 1.0, reach], 0.8)],
+            "DARK_STEEL": [sc.block([-0.35, clear - 0.1, reach - board], [0.35, clear + 2.0, reach + 0.4], bottom=True)],
+            "STAND_CONCRETE": [sc.block([-foot, -2, -foot], [foot, 0.6, foot])]}
+
+
+def round_podium(radius=5.0, floor=6.6, back=11.0):
+    """The round terrace over the pit lane, on one column by the pit wall, with a walkway back to the building (+z)."""
+    out = {"STAND_FASCIA": [_band(_ring(radius * 0.72, floor - 1.0, 28), _ring(radius, floor - 0.3, 28)), _band(_ring(radius, floor - 0.3, 28), _ring(radius, floor + 0.35, 28))],
+           "STAND_CONCRETE": [_band(_ring(radius, floor + 0.3, 28), _ring(0.05, floor + 0.3, 28)), _band(_ring(0.05, floor - 1.0, 28), _ring(radius * 0.72, floor - 1.0, 28)), vn.beam([0, -2, -radius * 0.55], [0, floor - 0.9, -radius * 0.35], 0.9, sides=10)],
+           "STAND_STEEL": [], "GLASS_CURTAIN": [_band(_ring(radius - 0.12, floor + 0.35, 28), _ring(radius - 0.12, floor + 1.35, 28), 0.1, 0.2)], "STAND_ROOF": [], "PEOPLE": []}
+    out["STAND_CONCRETE"].append(sc.block([-1.3, floor - 0.4, radius - 0.6], [1.3, floor + 0.3, radius + back], bottom=True))
+    for s in (-1.25, 1.25):
+        out["STAND_STEEL"] += [vn.beam([s, floor + h, radius - 0.4], [s, floor + h, radius + back], 0.06) for h in (0.85, 1.35)]
+        out["STAND_STEEL"].append(vn.beam([s, floor + 0.2, radius + 0.2], [s, floor + 5.2, radius + 0.2], 0.16))
+    # the backdrop the winners stand in front of, and the three steps
+    out["STAND_FASCIA"].append(sc.block([-3.4, floor + 1.1, radius * 0.55], [3.4, floor + 4.2, radius * 0.55 + 0.25], bottom=True))
+    for k, (a, high) in enumerate(((-1.9, 0.55), (0, 0.85), (1.9, 0.4))):
+        out["STAND_FASCIA"].append(sc.block([a - 0.9, floor + 0.3, radius * 0.1], [a + 0.9, floor + 0.3 + high, radius * 0.1 + 1.3]))
+    return out
+
+
+def drum_tower(radius=5.6, floors=4, storey=3.6):
+    """A round stair tower: glass drum with white slabs and a flat cap with a skylight."""
+    out = {"GLASS_CURTAIN": [], "STAND_FASCIA": [], "STAND_CONCRETE": [_band(_ring(radius, -2), _ring(radius, 0.8))], "DARK_STEEL": []}
+    y = 0.8
+    for _ in range(floors):
+        out["GLASS_CURTAIN"].append(_band(_ring(radius - 0.35, y), _ring(radius - 0.35, y + storey), 0.09, 0.9))
+        out["STAND_FASCIA"].append(_band(_ring(radius, y + storey - 0.7), _ring(radius, y + storey)))
+        out["STAND_FASCIA"].append(_band(_ring(radius - 0.35, y + storey - 0.7), _ring(radius, y + storey - 0.7)))
+        y += storey
+    out["STAND_FASCIA"].append(_band(_ring(radius, y), _ring(1.5, y + 0.5)))
+    out["DARK_STEEL"].append(_band(_ring(1.5, y + 0.5), _ring(0.05, y + 1.1)))
+    return out
+
+
+def underpass_walls(near, far, wide=9.0, high=1.1):
+    """What is seen of a road under the track from the car: a concrete head wall with a railing, and the cutting's side walls."""
+    s = np.sign(far)
+    a, b = sorted((near, far))
+    out = {"STAND_CONCRETE": [sc.block([-wide / 2 - 0.5, -3, min(near, near + s * 0.5)], [wide / 2 + 0.5, high, max(near, near + s * 0.5)])], "STAND_STEEL": []}
+    for x in (-wide / 2, wide / 2):
+        out["STAND_CONCRETE"].append(sc.block([x - 0.25, -3, a], [x + 0.25, high, b]))
+        out["STAND_STEEL"] += [vn.beam([x, high + h, a], [x, high + h, b], 0.06) for h in (0.5, 1.0)]
+    return out
+
+
+def tent_roof(long, deep, low=4.0, peak=3.0, bay=8.5):
+    """A row of white pyramid tents on posts."""
+    out = {"TENT": [], "STAND_STEEL": []}
+    nx, nz = max(1, round(long / bay)), max(1, round(deep / bay))
+    dx, dz = long / nx, deep / nz
+    for i in range(nx):
+        for k in range(nz):
+            x, z = -long / 2 + (i + 0.5) * dx, -deep / 2 + (k + 0.5) * dz
+            c = [[x + p * dx / 2, low, z + q * dz / 2] for p, q in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+            top = [x, low + peak, z]
+            for a, b in zip(c, c[1:] + c[:1]):
+                out["TENT"].append(sc.quads([[a, b, top, top], [b, a, top, top]], [[[0, 1], [1, 1], [0.5, 0], [0.5, 0]]] * 2))
+            out["STAND_STEEL"].append(vn.beam([c[0][0], -1, c[0][2]], [c[0][0], low, c[0][2]], 0.12))
+    return out
+
+
+def road_bridge(left, right, clear=5.6, wide=8.0, ramp=32.0):
+    """A service road over the track: concrete deck and parapets on abutments, the road goes down on banks at both ends."""
+    x, deep = wide / 2, 1.0
+    out = {"STAND_CONCRETE": [sc.block([-x, clear, -left], [x, clear + deep, right], bottom=True)], "STAND_STEEL": [], "ASPHALT_PLAIN": []}
+    top = clear + deep
+    for s in (-1, 1):
+        lo, hi = sorted((s * x, s * (x - 0.3)))
+        out["STAND_CONCRETE"].append(sc.block([lo, top, -left - 2], [hi, top + 0.9, right + 2]))
+        out["STAND_STEEL"] += [vn.beam([s * (x - 0.15), top + h, -left - 2], [s * (x - 0.15), top + h, right + 2], 0.07) for h in (1.35, 1.8)]
+        out["STAND_STEEL"] += [vn.beam([s * (x - 0.15), top + 0.8, z], [s * (x - 0.15), top + 1.8, z], 0.06) for z in np.arange(-left - 2, right + 2.1, 2.5)]
+    for z, w in ((-left, -1), (right, 1)):
+        a, b = sorted((z, z + w * 2.0))
+        out["STAND_CONCRETE"].append(sc.block([-x - 0.2, -3, a], [x + 0.2, top, b]))
+        # the bank behind the abutment, sloping down to the ground
+        n, e = z + w * 2.0, z + w * (2.0 + ramp)
+        road = [[-x, top, n], [x, top, n], [x, 0.1, e], [-x, 0.1, e]]
+        faces = [road, [[-x, -2, n], [-x, top, n], [-x, 0.1, e], [-x, -2, e]], [[x, top, n], [x, -2, n], [x, -2, e], [x, 0.1, e]]]
+        if w > 0:
+            faces = [f[::-1] for f in faces]
+        uv = [[0, 0], [1, 0], [1, ramp / 8], [0, ramp / 8]]
+        out["ASPHALT_PLAIN"].append(sc.quads(faces[:1], [uv]))
+        out["STAND_CONCRETE"].append(sc.quads(faces[1:], [uv, uv]))
+    return out
