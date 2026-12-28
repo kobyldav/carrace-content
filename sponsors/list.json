@@ -42,6 +42,19 @@
         "4:1": "objednavka-1-4x1.png",
         "1:1": "objednavka-1-1x1.png"
       }
+    },
+    {
+      "name": "daww",
+      "from": "2026-12-01",
+      "until": "2027-01-30",
+      "where": [
+        "singapore/wall_08",
+        "car-meridian-s65-gt3/windscreen"
+      ],
+      "pictures": {
+        "4:1": "objednavka-2-4x1.png",
+        "8:1": "objednavka-2-8x1.png"
+      }
     }
   ]
 }

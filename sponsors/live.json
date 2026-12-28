@@ -52,6 +52,25 @@
           "bytes": 73044
         }
       }
+    },
+    {
+      "name": "daww",
+      "from": "2026-12-01",
+      "until": "2027-01-30",
+      "where": [
+        "singapore/wall_08",
+        "car-meridian-s65-gt3/windscreen"
+      ],
+      "pictures": {
+        "4:1": {
+          "sha256": "e42db498fd3ad0ec1d971fc6554fd91552304b22fe2880c52cca6fdf75c9324c",
+          "bytes": 58564
+        },
+        "8:1": {
+          "sha256": "769bbcc32ecc7aba4e455ea1313d2b859a73e3b455f0abbea927e9ebee153395",
+          "bytes": 82758
+        }
+      }
     }
   ]
 }

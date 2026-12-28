@@ -198,7 +198,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
-| 1 | `car-meridian-s65-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 1 | `car-meridian-s65-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen | daww (2026-12-01 to 2027-01-30) |
 | 2 | `car-meridian-s65-gt3/lid` | 4:1 | front lid, large field |  |
 | 3 | `car-meridian-s65-gt3/nose` | 8:1 | nose above the mouth |  |
 | 4 | `car-meridian-s65-gt3/mouth` | 4:1 | small plate in the mouth |  |
@@ -397,7 +397,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `singapore/wall_05` | 4:1 | Boards beside the track, 1250 to 1560 m into the lap |  |
 | `singapore/wall_06` | 4:1 | Boards beside the track, 1560 to 1870 m into the lap |  |
 | `singapore/wall_07` | 4:1 | Boards beside the track, 1870 to 2190 m into the lap |  |
-| `singapore/wall_08` | 4:1 | Boards beside the track, 2190 to 2500 m into the lap |  |
+| `singapore/wall_08` | 4:1 | Boards beside the track, 2190 to 2500 m into the lap | daww (2026-12-01 to 2027-01-30) |
 | `singapore/wall_09` | 4:1 | Boards beside the track, 2500 to 2810 m into the lap |  |
 | `singapore/wall_10` | 4:1 | Boards beside the track, 2810 to 3120 m into the lap |  |
 | `singapore/wall_11` | 4:1 | Boards beside the track, 3120 to 3440 m into the lap |  |
