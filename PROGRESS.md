@@ -49,7 +49,7 @@ Load at 13 cockpit points, fewest shadows, published -> second version (not comp
 
 ## Third version, 28 December (on `circuits-2025`, not published yet): measured against the real circuits
 - `maps/<key>.measured.json` holds what was measured: both road edges every 4 m, height every 8 m, kerbs, run-off surfaces, barriers with their kind, stands. `tools/measured.py` explains the format, the builder prefers it to the estimates.
-- Lap / climb: Steinfeld 4272 m / 64 m, Rimal Sands 5329 / 17, Azure Marina 5191 / 11, Jinlin 5328 / 7, Tsubaki 5745 / 40.
+- Middle of the road, ours / official: Steinfeld 4300 / 4326 m, Rimal Sands 5412 / 5412, Azure Marina 5279 / 5281, Jinlin 5442 / 5451, Tsubaki 5804 / 5807 (the builder prints the shorter racing line).
 - Races on a computer: newest version with two forced stops per rival, versions 31004 and 31005 without; four rivals on each of the six circuits, nobody stuck.
 - Lap times differ from the published packages, so the car career needs new targets.
 - Still estimates: camber except at Valbrume, how the buildings look, pit buildings; trees stand in woods of the map, not one by one.
