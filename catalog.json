@@ -310,11 +310,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A circuit with monumental stands among lakes with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 17182149,
-      "sha256": "8c5d9b62a46b8c94f4d60cfc275c71c0b2f0ec11912f2722ad65c1fc114ef80a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-jinlin-8c5d9b62a46b.zip",
+      "bytes": 20315057,
+      "sha256": "10b561bdbacb46c0d268636bee857ee950efaeb386c2c31f4d5073a9f39fe5a4",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-jinlin-10b561bdbacb.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-jinlin.jpg",
-      "preview_id": "2dab5c7b457f99be"
+      "preview_id": "59e7bde322efea07"
     },
     {
       "key": "track-lagoon",
@@ -325,11 +325,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A circuit around a harbour with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 12725212,
-      "sha256": "1420d4f882acf848b26e48046a706e0b352890f186302468d6b226b50907509d",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-1420d4f882ac.zip",
+      "bytes": 15973962,
+      "sha256": "dcaa84d9c3e241edd7efe7c48b0e4497cfce74633ae3a056061d0db7d3e8f1a1",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-dcaa84d9c3e2.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoon.jpg",
-      "preview_id": "7252b49a59a6b5e0"
+      "preview_id": "f41ce444d8dac53d"
     },
     {
       "key": "track-lagoverde",
@@ -355,11 +355,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A floodlit desert circuit with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 14111671,
-      "sha256": "1dba5dc3855eff5ca39077dde03645d4fd77cc2aee91028ee6782025de608e64",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rimal-1dba5dc3855e.zip",
+      "bytes": 18189244,
+      "sha256": "c79ef631aae590ac7b5145b9d427f60790efe4f94c0a6ff430fe7d3f285d6320",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rimal-c79ef631aae5.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rimal.jpg",
-      "preview_id": "0f05b41134920687"
+      "preview_id": "db13fea9e9a4d9e7"
     },
     {
       "key": "track-steinfeld",
@@ -370,11 +370,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 13883744,
-      "sha256": "2db9e70535f0b4bd9b941ffbaa16480ea40af4b6db1831bd7c3175739cf0fd83",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-2db9e70535f0.zip",
+      "bytes": 16388636,
+      "sha256": "7bb2512326fe9c12e5b55c6d83d65bd021d8906783a030b1d6415d6f2c4c3b58",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-7bb2512326fe.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg",
-      "preview_id": "572f273d461bc68e"
+      "preview_id": "bfb639fa722a3e5f"
     },
     {
       "key": "track-tsubaki",
@@ -385,11 +385,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A figure-eight circuit in the hills with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 19433347,
-      "sha256": "981a640c17a153dfc9fbf19e479351927c1a78e1f86dcd8377ac0eccb751c9f9",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-tsubaki-981a640c17a1.zip",
+      "bytes": 21649735,
+      "sha256": "b393fd139f4939474fcd98a7bdfeb740e9e3cdc91f0ee6a3f1dac148b8759a6f",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-tsubaki-b393fd139f49.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-tsubaki.jpg",
-      "preview_id": "d6e70aab940e81f5"
+      "preview_id": "372ed0267d658602"
     },
     {
       "key": "track-valbrume",
@@ -400,11 +400,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A long, hilly circuit through deep forest with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 20388273,
-      "sha256": "e587a1c60cf97bd66d8c2aaa1201d60b69dba495980876cc5383da0bb5503f0a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-valbrume-e587a1c60cf9.zip",
+      "bytes": 21758115,
+      "sha256": "b04301ea790e9e6e33e35a95e3002171dc813471b32e6e44e649f1817758b7cb",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-valbrume-b04301ea790e.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-valbrume.jpg",
-      "preview_id": "799755b9ecbe3584"
+      "preview_id": "40c44e11b2980796"
     },
     {
       "key": "track-verdano",

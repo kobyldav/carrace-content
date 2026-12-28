@@ -470,10 +470,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-lagoon/bridge_1` | 8:1 | Bridge at the start of the main straight |  |
-| `track-lagoon/bridge_2` | 8:1 | Bridge before the hairpin |  |
+| `track-lagoon/bridge_1` | 8:1 | Bridge before turn 2 |  |
+| `track-lagoon/bridge_2` | 8:1 | Bridge at the end of the long straight |  |
 | `track-lagoon/bridge_3` | 8:1 | Bridge on the long straight |  |
-| `track-lagoon/bridge_4` | 8:1 | Bridge on the second long straight |  |
+| `track-lagoon/bridge_4` | 8:1 | Bridge at the marina |  |
 | `track-lagoon/hotel` | 4:1 | Boards behind the hotel |  |
 | `track-lagoon/last_corner` | 4:1 | Boards outside the last corner |  |
 | `track-lagoon/long_straight` | 4:1 | Boards on the long straight |  |
@@ -528,10 +528,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-steinfeld/bridge_1` | 8:1 | Bridge over the main straight |  |
-| `track-steinfeld/bridge_2` | 8:1 | Bridge on the climb to turn 3 |  |
-| `track-steinfeld/bridge_3` | 8:1 | Bridge on the back straight |  |
-| `track-steinfeld/bridge_4` | 8:1 | Bridge before the last two corners |  |
+| `track-steinfeld/bridge_1` | 8:1 | Gantry on the climb |  |
+| `track-steinfeld/bridge_2` | 8:1 | Gantry after turn 3 |  |
+| `track-steinfeld/bridge_3` | 8:1 | Gantry after turn 4 |  |
+| `track-steinfeld/bridge_4` | 8:1 | Gantry on the run to the last two corners |  |
 | `track-steinfeld/climb_1` | 4:1 | Boards on the climb |  |
 | `track-steinfeld/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-steinfeld/tower_1` | 1:1 | Tower at the end of the main straight |  |
@@ -566,10 +566,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-valbrume/bridge_1` | 8:1 | Bridge over the main straight |  |
-| `track-valbrume/bridge_2` | 8:1 | Bridge on the run down the hill |  |
-| `track-valbrume/bridge_3` | 8:1 | Bridge on the long straight |  |
-| `track-valbrume/bridge_4` | 8:1 | Bridge on the flat out run home |  |
+| `track-valbrume/bridge_1` | 8:1 | Footbridge at the old pits |  |
+| `track-valbrume/bridge_2` | 8:1 | Gantry before the fast double left |  |
+| `track-valbrume/bridge_3` | 8:1 | Gantry after the fast double left |  |
+| `track-valbrume/bridge_4` | 8:1 | Gantry on the flat out run home |  |
 | `track-valbrume/climb` | 4:1 | Boards on the steep climb |  |
 | `track-valbrume/downhill` | 4:1 | Boards on the run down the hill |  |
 | `track-valbrume/hairpin` | 4:1 | Boards outside turn 1 |  |
