@@ -235,36 +235,36 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
-| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen | David (2026-12-31 to 2027-01-30) |
-| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle | David (2026-12-31 to 2027-01-30) |
-| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field | David (2026-12-31 to 2027-01-30) |
-| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille | David (2026-12-31 to 2027-01-30) |
-| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides | David (2026-12-31 to 2027-01-30) |
-| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille | David (2026-12-31 to 2027-01-30) |
-| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides | David (2026-12-31 to 2027-01-30) |
-| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides | David (2026-12-31 to 2027-01-30) |
-| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides | David (2026-12-31 to 2027-01-30) |
-| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides | David (2026-12-31 to 2027-01-30) |
-| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides | David (2026-12-31 to 2027-01-30) |
-| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides | David (2026-12-31 to 2027-01-30) |
-| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides | David (2026-12-31 to 2027-01-30) |
-| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides | David (2026-12-31 to 2027-01-30) |
-| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides | David (2026-12-31 to 2027-01-30) |
-| 17 | `car-norden-rs/roof` | 4:1 | roof | David (2026-12-31 to 2027-01-30) |
-| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides | David (2026-12-31 to 2027-01-30) |
-| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window | David (2026-12-31 to 2027-01-30) |
-| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille | David (2026-12-31 to 2027-01-30) |
-| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail | David (2026-12-31 to 2027-01-30) |
-| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides | David (2026-12-31 to 2027-01-30) |
-| 26 | `car-norden-rs/plate` | 4:1 | number plate field | David (2026-12-31 to 2027-01-30) |
-| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side | David (2026-12-31 to 2027-01-30) |
-| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind | David (2026-12-31 to 2027-01-30) |
-| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides | David (2026-12-31 to 2027-01-30) |
-| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides | David (2026-12-31 to 2027-01-30) |
+| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen | David (2026-12-01 to 2027-01-30) |
+| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle | David (2026-12-01 to 2027-01-30) |
+| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field | David (2026-12-01 to 2027-01-30) |
+| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille | David (2026-12-01 to 2027-01-30) |
+| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides | David (2026-12-01 to 2027-01-30) |
+| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille | David (2026-12-01 to 2027-01-30) |
+| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides | David (2026-12-01 to 2027-01-30) |
+| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides | David (2026-12-01 to 2027-01-30) |
+| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides | David (2026-12-01 to 2027-01-30) |
+| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides | David (2026-12-01 to 2027-01-30) |
+| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides | David (2026-12-01 to 2027-01-30) |
+| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides | David (2026-12-01 to 2027-01-30) |
+| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides | David (2026-12-01 to 2027-01-30) |
+| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides | David (2026-12-01 to 2027-01-30) |
+| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides | David (2026-12-01 to 2027-01-30) |
+| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides | David (2026-12-01 to 2027-01-30) |
+| 17 | `car-norden-rs/roof` | 4:1 | roof | David (2026-12-01 to 2027-01-30) |
+| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides | David (2026-12-01 to 2027-01-30) |
+| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides | David (2026-12-01 to 2027-01-30) |
+| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides | David (2026-12-01 to 2027-01-30) |
+| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides | David (2026-12-01 to 2027-01-30) |
+| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window | David (2026-12-01 to 2027-01-30) |
+| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille | David (2026-12-01 to 2027-01-30) |
+| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail | David (2026-12-01 to 2027-01-30) |
+| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides | David (2026-12-01 to 2027-01-30) |
+| 26 | `car-norden-rs/plate` | 4:1 | number plate field | David (2026-12-01 to 2027-01-30) |
+| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side | David (2026-12-01 to 2027-01-30) |
+| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind | David (2026-12-01 to 2027-01-30) |
+| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides | David (2026-12-01 to 2027-01-30) |
+| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides | David (2026-12-01 to 2027-01-30) |
 
 ## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
 
@@ -415,7 +415,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-aldermoor/bridge_2` | 8:1 | Road bridge on the second straight |  |
 | `track-aldermoor/bridge_3` | 8:1 | Bridge on the old main straight |  |
 | `track-aldermoor/bridge_4` | 8:1 | Road bridge on the long straight |  |
-| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight | David (2026-12-31 to 2027-01-30) |
+| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight | David (2026-12-01 to 2027-01-30) |
 | `track-aldermoor/tower_1` | 1:1 | Tower at turn 1 |  |
 | `track-aldermoor/tower_2` | 1:1 | Tower at the hairpin |  |
 | `track-aldermoor/turn_1` | 4:1 | Boards outside turn 1 |  |
