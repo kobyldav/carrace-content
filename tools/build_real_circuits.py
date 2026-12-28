@@ -535,6 +535,8 @@ class RealCircuit(dt.Details, Circuit):
             free = unary_union([self.road.buffer(1.2), self.measured.inside(), self.pit.buffer(2.0)])
         wall = spec.get("pit_wall_side", half + 3.0)
         free = free.difference(self.garages.buffer(0.2)).buffer(2.5).buffer(-5).buffer(2.5)
+        if self.measured and "lines" in self.measured:
+            free = free.difference(self.measured.cuts().buffer(0.05)).union(self.road.buffer(1.2))
         self.free = max(lines_of(free), key=lambda g: g.area).union(self.pit).difference(self.garages)
         self.free = max(lines_of(self.free), key=lambda g: g.area)
         self.free = Polygon(self.free.exterior, [r for r in self.free.interiors if Polygon(r).area > 900]).simplify(0.08)
@@ -569,6 +571,11 @@ class RealCircuit(dt.Details, Circuit):
         self.service = unary_union([g for g in lines_of(lane) if g.area > 250])
         self.streets = unary_union([self.streets, self.service]).buffer(0)
         self.woods = self.cover(("forest", "wood"))
+        if self.measured and "woods" in self.measured:
+            plan = self.measured.data["woods"]
+            seen = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in plan["shapes"]]).difference(unary_union([p.buffer(4) for p, _ in self.ponds]))
+            near = LineString(self.path).buffer(plan["reach"])
+            self.woods = whole(self.woods.difference(near).union(seen).difference(unary_union(off)).buffer(-1).buffer(1).simplify(0.5))
         self.fields = self.cover(("farmland",))
         self.scrub = self.cover(("scrub",))
 
@@ -1526,7 +1533,9 @@ class RealCircuit(dt.Details, Circuit):
             simple = shape.simplify(0.6)
             box4 = shape.minimum_rotated_rectangle
             pitched = shape.area < self.spec.get("pitched_below", 420) and shape.area / max(box4.area, 1) > 0.72
-            small = kind in ("garage", "shed", "hut", "outbuilding", "allotment_house") or shape.area < 45
+            hall = any(box(*b).contains(Point(middle)) for b in self.spec.get("halls", []))          # no homes in the paddock
+            pitched = pitched and not hall
+            small = hall or kind in ("garage", "shed", "hut", "outbuilding", "allotment_house") or shape.area < 45
             high = high or floors * 3.1 or self.spec.get("heights", {}).get(kind) or (2.6 if small else 5.8 if shape.area < 420 else 7.5 if shape.area < 1500 else 9.0)
             ring = np.array((box4 if pitched else simple).exterior.coords)
             if len(ring) < 4 or pitched and len(ring) != 5:
@@ -2181,7 +2190,7 @@ class RealCircuit(dt.Details, Circuit):
                 writer.mesh(f"CarraceBanner_{name}_{i}", part, len(writer.doc["materials"]) - 1)
                 total += len(part["faces"])
         # One node for each floodlight: the game places its lamps by them.
-        lamp = next(i for i, m in enumerate(writer.doc["materials"]) if m["name"] == "LAMP_FACE")
+        lamp = next(i for i, m in enumerate(writer.doc["materials"]) if m["name"] == "LAMP_FACE") if self.heads else None
         for i, part in enumerate(self.heads):
             writer.mesh(f"FLOODLIGHT_LED_{i}", part, lamp)
             total += len(part["faces"])

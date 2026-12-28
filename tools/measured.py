@@ -15,6 +15,7 @@ barriers  [[side, kind, [[m, distance], ...]], ...]     armco, wall, tyres, tecp
 lines     [[kind, [[x, z], ...]], ...]                  barriers as outlines, where metres and distances fold over
 stands    [[[[x, z], ...], kind, height], ...]          open or roof
 posts     [[x, z], ...]                                 marshal posts
+woods     {"reach": metres, "shapes": [rings, ...]}     tree cover within reach of the lap, in place of the woods on the map
 """
 import json
 
@@ -24,7 +25,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-PAINT = {"green": (34, 112, 88), "teal": (30, 120, 124), "red": (150, 44, 46), "white": (176, 176, 172)}          # painted asphalt
+PAINT = {"green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46), "white": (176, 176, 172)}          # painted asphalt
 
 
 KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "greenyellow": ((28, 108, 62), (214, 186, 52))}
@@ -79,11 +80,51 @@ class Measured:
         shapes += [self.run(side, rows) for k, side, rows in self.data.get("zones", []) if k == kind]
         return unary_union(shapes) if shapes else Polygon()
 
-    def inside(self):
+    def before(self, line):
+        """The ground between a barrier drawn as an outline and the nearest part of the road."""
+        line = LineString(line)
+        spots = np.array([line.interpolate(d).coords[0] for d in np.arange(0, line.length + 1, 2.0)] + [line.coords[-1]])
+        road = self.path[self.tree.query(spots)[1]]
+        quads = [Polygon([spots[i], spots[i + 1], road[i + 1], road[i]]) for i in range(len(spots) - 1)]
+        return unary_union([q if q.is_valid else q.convex_hull for q in quads if q.area > 0])
+
+    def joints(self, reach=60.0):
+        """Straight lines over the openings between the end of one barrier and the start of the nearest other one on the same side of the road."""
+        ends = []
+        for i, (side, _, rows) in enumerate(self.data["barriers"]):
+            rows = np.array(rows, float)
+            ends += [(i, p) for p in self.place(rows[[0, -1], 0], rows[[0, -1], 1])]
+        ends += [(len(ends) + k, np.array(p, float)) for k, (_, line) in enumerate(self.data.get("lines", [])) for p in (line[0], line[-1])]
+        road = LineString(np.vstack([self.path, self.path[:1]]))
+        out = []
+        for i, (own, p) in enumerate(ends):
+            away = sorted((np.hypot(*(p - q)), j) for j, (other, q) in enumerate(ends) if other != own)
+            for size, j in away[:3]:
+                step = LineString([p, ends[j][1]])
+                if size < reach and not step.intersects(road):
+                    if size > 0.3:
+                        out.append([p.tolist(), ends[j][1].tolist()])
+                    break
+        return out
+
+    def inside(self, verge=11.0):
         """All ground between the barriers."""
-        shape = unary_union([self.run(side, [[m, 0, d] for m, d in rows]) for side, _, rows in self.data["barriers"]])
-        cuts = [LineString(p).buffer(0.05) for _, p in self.data.get("lines", [])]
-        return shape.difference(unary_union(cuts)) if cuts else shape
+        shape = [self.run(side, [[m, 0, d] for m, d in rows]) for side, _, rows in self.data["barriers"]]
+        for where in (-1, 1):          # nothing measured: a usual verge that eases into its neighbours
+            tables = sorted((t for side, _, t in self.data["barriers"] if side == where), key=lambda t: t[0][0])
+            for a, b in zip(tables, tables[1:] + tables[:1]):
+                (m0, d0), (m1, d1) = a[-1], b[0]
+                m1 = m1 + (self.length if m1 < m0 - self.length / 2 else 0)
+                if m1 - m0 > 1:
+                    ease = min(25.0, (m1 - m0) / 3)
+                    shape.append(self.run(where, [[m0, 0, abs(d0)], [m0 + ease, 0, min(abs(d0), verge)], [m1 - ease, 0, min(abs(d1), verge)], [m1, 0, abs(d1)]]))
+        shape += [self.before(line) for line in [line for _, line in self.data.get("lines", [])] + self.joints()]
+        shape += [self.ground(kind).buffer(1.0) for kind in ("gravel", "asphalt", "concrete", *PAINT)]
+        return unary_union(shape)
+
+    def cuts(self):
+        """The barriers drawn as outlines: nothing beyond them belongs to the ground beside the road."""
+        return unary_union([LineString(p) for _, p in self.data.get("lines", [])])
 
     def barrier(self, points):
         """The kind of barrier at each point."""
