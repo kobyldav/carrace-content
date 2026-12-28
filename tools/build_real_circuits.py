@@ -2158,7 +2158,7 @@ class RealCircuit(dt.Details, Circuit):
                 i = self.at(b["at"])
                 yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
                 left, right = (self.edge_of_track(b["at"], s)[1] for s in (-1, 1))
-                left, right = min(left, 22) + 0.8, min(right, 22) + 0.8
+                left, right = (min(d or 9, 22) + 0.8 for d in (left, right))
                 centre = self.path[i] + self.unit[i] * (right - left) / 2
                 y = self.heights[i]
                 self.drop(vn.portal(left + right), *centre, yaw, y)
