@@ -11,16 +11,12 @@ def row(slot, start, end, side, place):
 def tower(slot, position, face, place):
     return {"slot": slot, "kind": "tower", "position": position, "face": face, "place": place}
 def hairpin(raw):
-    """The map draws the bend below the hotel with a handful of points; lay it out at its real size."""
-    a = np.hypot(*(raw - [608, 790]).T).argmin()
-    b = a + 5 + np.hypot(*(raw[a + 5:a + 120] - [588, 835]).T).argmin()
-    turn = np.radians(np.arange(-90, 91, 15))
-    bend = np.c_[518 - 13 * np.cos(turn), 811 + 13 * np.sin(turn)]
-    way = np.vstack([[(608, 790), (596, 793), (580, 791), (560, 790), (540, 793)], bend, [(535, 822), (552, 815), (566, 810), (575, 809), (582, 812), (587, 819), (588, 829)]])
-    return np.vstack([raw[:a], way, raw[b:]])
-# Height of the road above the sea at points along the lap: the terrain map mixes the streets with the cliffs and roofs beside them.
-HELENE_HEIGHTS = [((-100, 0), 5.5), ((150, 14), 5.5), ((250, 40), 6.5), ((336, 93), 8), ((325, 300), 19), ((320, 470), 30), ((334, 600), 39), ((435, 628), 44), ((500, 618), 43), ((560, 690), 38), ((618, 770), 30), ((575, 791), 26), ((505, 811), 19.5), ((575, 809), 15.5), ((588, 835), 13), ((586, 890), 8.5),
-                  ((480, 863), 7.5), ((376, 793), 8), ((297, 660), 7), ((285, 620), 6), ((277, 421), 2.8), ((261, 377), 2.3), ((309, 137), 2.2), ((204, 69), 2.0), ((21, 74), 2.0), ((-100, 60), 2.0), ((-184, 69), 2.5), ((-120, 15), 4.2)]
+    """The map draws the bends below the hotel with a handful of points; these follow the line in the middle of the real street."""
+    street = [(619.8, 774.8), (619.9, 780.3), (618.0, 784.7), (614.5, 789.3), (609.5, 792.8), (603.2, 795.3), (596.4, 796.3), (589.7, 795.7), (582.6, 794.1), (575.5, 792.4), (569.0, 792.1), (562.9, 793.0), (553.1, 796.7), (542.6, 800.9), (531.8, 804.2), (522.6, 805.3), (516.5, 806.1),
+              (510.9, 808.3), (507.6, 812.4), (507.4, 818.5), (510.1, 823.9), (514.9, 826.9), (520.6, 827.0), (525.4, 824.8), (531.8, 820.7), (538.4, 817.0), (547.6, 813.7), (558.1, 809.6), (566.6, 806.7), (572.9, 806.3), (579.3, 808.2), (583.7, 811.3), (586.1, 814.4), (588.2, 822.0)]
+    a = np.hypot(*(raw - [619, 766]).T).argmin()
+    b = a + 5 + np.hypot(*(raw[a + 5:a + 160] - [588, 835]).T).argmin()
+    return np.vstack([raw[:a], street, raw[b:]])
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
@@ -111,14 +107,13 @@ MORE = {
     "track-helene": {
         "daylight": True, "uneven": 0.008, "turns": [292, 570, 804, 978, 1190, 1298, 1392, 1474, 1690, 2112, 2152, 2404, 2530, 2588, 2720, 2772, 2862, 2984, 3060], "hills": 0, "names": 2, "avenues": {"kind": "PALM", "gap": 13, "count": 160}, "loops_off": [850261588, 1470365906, 1081401613, 1081401614, 1081401615, 1081401616, 1081401617, 1470365907, 1148199871, 1388331347],
         "code": "monaco", "origin": (7.4216384, 43.7338186), "straight": ((7.4218748, 43.7332072), (7.4213902, 43.7344302)), "height_limits": (0, 1300), "near": 1150, "middle": (220, 450), "lap": [1], "pit": [2],
-        "name": "Port Helene", "pit_window": (3016, 118), "seed": 174, "width": 9.8, "radius": 900, "verge": 1.5, "start": 70, "grid": 20, "pit_straight": (-66, 80), "pit_ease": 26, "tightest": 11, "smooth": 4, "height_smooth": 8, "lap_fix": hairpin, "sea": 0.3,
-        "profile": HELENE_HEIGHTS, "town_style": "riviera", "even_entry": True, "town": (520, 120), "bank": (7, 30),
+        "name": "Port Helene", "pit_window": (3012, 118), "seed": 174, "width": 9.8, "radius": 900, "verge": 1.5, "start": 70, "grid": 20, "pit_straight": (-66, 80), "pit_ease": 26, "tightest": 7.0, "smooth": 4, "height_smooth": 8, "lap_fix": hairpin, "sea": 0.3,
+        "above_sea": 5.0, "town_style": "riviera", "even_entry": True, "town": (520, 120), "bank": (7, 30),
         "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 19.5, "depth": 13, "bays": 24, "bay": 5.2, "middle": 10, "lane": 13.4, "floors": 3, "boxes": 13, "yard": 3, "roof_reach": 3, "tower": 0},
         "tones": {"TREES_LEAF": (74, 96, 50)}, "dry": 0.8, "hard_verge": 1.5, "stone": 0.72, "terraces": True,
-        "tarmac": [(262, 312, -1, 4, {}), (2095, 2190, 1, 8, {}), (1150, 1215, -1, 5, {})], "gravel": [], "wall_within": 0, "rail_boards": 30, "camps": 0,
-        "stands_at": [(3190, -1, 80, 9, {}), (2230, -1, 60, 11, {}), (2330, -1, 90, 12, {}), (2580, -1, 70, 13, {}), (2700, -1, 70, 13, {}), (2860, -1, 60, 12, {}), (3060, -1, 50, 10, {})],
+        "tarmac": [], "gravel": [], "wall_within": 0, "rail_boards": 30, "camps": 0,
         "brake_boards": [(290, -1), (1165, -1), (2100, -1), (2440, 1)], "screens": [(330, -1, 8, 7), (2620, 1, 8, 7), (3020, -1, 8, 8)], "flag_rows": [(60, 230, -1, 1.5), (2220, 2380, -1, 1.5)],
-        "tunnel": ((545, 887), (285, 615)), "tunnel_sides": (1, -1), "clearings": [((440, 679), 40), ((372, 78), 12)], "early": [pl.helene],
+        "tunnel": ((545, 887), (285, 615)), "tunnel_sides": (1, -1), "clearings": [((414, 684), 34), ((372, 78), 12)], "early": [pl.helene],
         "belts": {"none": 1}, "cars": 300, "parked": 0.7, "pitched_below": 0,
         "trees": {"detail": 45, "count": 1500, "space": 6.5, "canopy": 9, "loose": 0.012, "size": 0.75, "mix": {"TREE_OAK": 3, "TREE_ROWAN": 1.5, "TREE_BUSH": 5, "PALM": 2.5}},
         "far": 8600, "far_look": {"wood": (74, 86, 58), "open": (158, 146, 124), "wood_slope": (0.12, 0.3), "bare": (420, (150, 142, 130))},

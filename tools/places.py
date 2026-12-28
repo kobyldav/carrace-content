@@ -1,6 +1,6 @@
 """Parts that only the second group of circuits needs. Same form as in venue.py: lists of parts by material."""
 import numpy as np
-from shapely.geometry import Point, box
+from shapely.geometry import Point, Polygon, box
 from PIL import Image, ImageDraw
 
 import scenery as sc
@@ -421,15 +421,17 @@ def place(c, parts, x, z, face, clear, y=None):
 
 
 def helene(c):
-    place(c, casino(), 440, 679, (440, 600), 36)
+    place(c, casino(), 412, 675, (444, 645), 34)
     place(c, sc.church(False, 15.0), 372, 78, (336, 93), 9)
     c.moor((-170, 80, 300, 500), 8.0, 150)
     # the open air pool between the two bends of the harbour front
-    basin, rim = box(52, 41, 100, 60), box(47, 37, 105, 64)
+    basin, rim = Polygon([(98.5, 67.5), (49, 62), (50.9, 41.9), (101, 47)]), Polygon([(119.5, 72), (27, 64), (29.6, 39), (123.1, 43.3)])
     basin, rim = (g.difference(c.free.buffer(1.0)).difference(c.garages.buffer(2)) for g in (basin, rim))
-    y = float(c.land.height([[76, 50]])[0])
+    y = float(c.land.height(np.array(rim.segmentize(4).exterior.coords)).max())
     c.flat_shape(rim.difference(basin), y + 0.35, "STAND_CONCRETE", 0.25)
-    c.flat_shape(basin, y + 0.22, "POOL", 0.1)
+    c.flat_shape(basin, y + 0.15, "POOL", 0.1)
+    edge = np.array(rim.segmentize(8).exterior.coords)
+    c.add("STAND_CONCRETE", sc.quads([q for a, b in zip(edge, edge[1:]) for w in [[[a[0], y - 3, a[1]], [b[0], y - 3, b[1]], [b[0], y + 0.35, b[1]], [a[0], y + 0.35, a[1]]]] for q in (w, w[::-1])], [[[0, 1], [2, 1], [2, 0], [0, 0]]] * (2 * len(edge) - 2)))
     c.built.append(rim.buffer(4))
 
 

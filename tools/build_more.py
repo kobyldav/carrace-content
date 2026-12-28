@@ -5,7 +5,6 @@ Usage: python tools/build_more.py <realistic_race_track_rowan_park.glb> <output 
 import numpy as np
 import shapely
 from PIL import Image
-from scipy.interpolate import PchipInterpolator
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -38,21 +37,16 @@ class MoreCircuit(base.RealCircuit):
         self.pick_buildings()
         if window := self.spec.get("pit_window"):
             self.map["pit"] = self.shorter_lane(*window)
-        if profile := self.spec.get("profile"):
-            self.lay_heights(profile)
+        if self.spec.get("above_sea"):
+            self.lay_heights(self.spec["above_sea"])
         self.wear()
 
-    def lay_heights(self, profile):
-        """The road's height given at places along the lap, smooth in between."""
+    def lay_heights(self, start):
+        """The measured heights, with metre 0 of the lap this high above the sea."""
         n = len(self.path)
-        index = np.array([base.cKDTree(self.path).query(p)[1] for p, _ in profile], float)
-        high = np.array([h for _, h in profile])
-        order = np.argsort(index)
-        index, high = index[order], high[order]
-        index, high = np.r_[index[-3:] - n, index, index[:3] + n], np.r_[high[-3:], high, high[:3]]
-        road = base.gaussian_filter1d(PchipInterpolator(index, high)(np.arange(n)), 6, mode="wrap")
+        road = base.gaussian_filter1d(self.measured.along("heights", self.measured.metres(self.path)[0])[:, 0], 2, mode="wrap") + start
         self.base = float(road[np.hypot(*self.path.T).argmin()])
-        self.grade = self.level = 0.0
+        self.land.zero, self.grade, self.level = start, 0.0, 0.0
         self.heights = road - self.base
         level = (np.abs(self.path[:, 1]) < 3) & (self.path[:, 0] > self.spec["pit_straight"][0]) & (self.path[:, 0] < self.spec["pit_straight"][1])
         far = np.minimum(np.abs(np.arange(n)[:, None] - np.flatnonzero(level)), n - np.abs(np.arange(n)[:, None] - np.flatnonzero(level))).min(1) * base.STEP
@@ -337,10 +331,40 @@ class MoreCircuit(base.RealCircuit):
                 faces = faces[~steep]
             if self.spec["town_style"] == "riviera" and material.startswith("GRASS") and len(faces):
                 sloping = np.abs(up[:, 1][~steep]) < 0.94          # terraced gardens
-                green = shapely.contains(self.parks, shapely.points(flat[faces].mean(1))) | sloping & ~shapely.contains(self.tunnel.buffer(8), shapely.points(flat[faces].mean(1)))
+                planted = self.parks
+                if self.measured and "woods" in self.measured:          # the picture shows what is green: a slope without trees is built over
+                    planted, sloping = unary_union([self.parks, self.woods.buffer(6)]), np.zeros(len(faces), bool)
+                green = shapely.contains(planted, shapely.points(flat[faces].mean(1))) | sloping & ~shapely.contains(self.tunnel.buffer(8), shapely.points(flat[faces].mean(1)))
                 super().ground_part(flat, height, normal, faces[~green], "PAVING", tag, 0.25)
                 faces = faces[green]
         super().ground_part(flat, height, normal, faces, material, tag, scale)
+
+    def moor(self, inside, gap=15.0, count=60):
+        """Yachts side by side with their sterns to the quays, none across another."""
+        sizes = (13.0, 18.0, 25.0)
+        done, pool, taken = 0, [sc.yacht(l) for l in sizes], []
+        for shape, level in self.ponds:
+            for ring in [shape.exterior, *shape.interiors]:
+                row, m = self.rng.integers(3), 0.0
+                while m < ring.length and done < count:
+                    if self.rng.random() < 0.12:
+                        row = self.rng.integers(3)
+                    k = max(0, min(2, row + self.rng.integers(-1, 2) * (self.rng.random() < 0.3)))
+                    long, wide = sizes[k], sizes[k] * 0.27
+                    p, q = (np.array(ring.interpolate(a % ring.length).coords[0]) for a in (m, m + 1))
+                    way = (q - p) / max(np.hypot(*(q - p)), 1e-6)
+                    face = np.array([-way[1], way[0]])
+                    face = face if shape.contains(Point(p + face)) else -face
+                    near, far = p + face * 1.5, p + face * (long + 3.0)
+                    hull = base.LineString([near, far]).buffer(wide / 2 + 0.5, cap_style="flat")
+                    if box(*inside).contains(Point(p)) and shape.contains(hull) and not any(hull.intersects(t) for t in taken):
+                        self.drop(pool[k], *((near + far) / 2), np.arctan2(-face[1], face[0]), level - 0.35)
+                        taken.append(hull)
+                        done += 1
+                        m += wide + 1.2
+                    else:
+                        m += gap / 4
+        print(f"  {done} yachts")
 
     # --- buildings ---
     def build_pits(self):
