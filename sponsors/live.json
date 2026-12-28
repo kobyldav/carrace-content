@@ -2,73 +2,24 @@
   "schema": 1,
   "sponsors": [
     {
-      "name": "David",
-      "from": "2026-12-01",
-      "until": "2027-01-30",
+      "name": "Corgi TV",
+      "from": "2026-12-28",
+      "until": "2027-03-28",
       "where": [
-        "car-norden-rs/windscreen",
-        "car-norden-rs/lid-top",
-        "car-norden-rs/lid-middle",
-        "car-norden-rs/lid-nose",
-        "car-norden-rs/nose-side",
-        "car-norden-rs/mirror",
-        "car-norden-rs/endplate",
-        "car-norden-rs/wing-under",
-        "car-norden-rs/wing-main",
-        "car-norden-rs/plate",
-        "car-norden-rs/tail-side",
-        "car-norden-rs/tail",
-        "car-norden-rs/engine-lid",
-        "car-norden-rs/haunch-back",
-        "car-norden-rs/rear-window",
-        "car-norden-rs/haunch-top",
-        "car-norden-rs/haunch",
-        "car-norden-rs/roof-edge",
-        "car-norden-rs/roof",
-        "car-norden-rs/side-window",
-        "car-norden-rs/skirt",
-        "car-norden-rs/door-top",
-        "car-norden-rs/door-large",
-        "car-norden-rs/door-number",
-        "car-norden-rs/door-low",
-        "car-norden-rs/wing-low",
-        "car-norden-rs/wing-back",
-        "car-norden-rs/wing-front",
-        "car-norden-rs/lamp-side",
-        "car-norden-rs/grille",
-        "track-aldermoor/straight_1"
+        "all"
       ],
       "pictures": {
         "8:1": {
-          "sha256": "2988a8f7e3fcf4abe3a1d1e037231013d87c9a64f52dbaa86aed340fa84e6654",
-          "bytes": 97560
+          "sha256": "136fd42a70d844719ea57c553fff6579ca4f8d69c382bb605bdcbd7ca4a73326",
+          "bytes": 75704
         },
         "4:1": {
-          "sha256": "e42db498fd3ad0ec1d971fc6554fd91552304b22fe2880c52cca6fdf75c9324c",
-          "bytes": 58564
+          "sha256": "51d8b925c463cdb654928cba8bed94a2629271fca19f6029178848991185288e",
+          "bytes": 57054
         },
         "1:1": {
-          "sha256": "5943e85de8fc529f3c7ae63d03d8e7b8e7c28913b8524601006e89f73f954abd",
-          "bytes": 73044
-        }
-      }
-    },
-    {
-      "name": "daww",
-      "from": "2026-12-01",
-      "until": "2027-01-30",
-      "where": [
-        "singapore/wall_08",
-        "car-meridian-s65-gt3/windscreen"
-      ],
-      "pictures": {
-        "4:1": {
-          "sha256": "e42db498fd3ad0ec1d971fc6554fd91552304b22fe2880c52cca6fdf75c9324c",
-          "bytes": 58564
-        },
-        "8:1": {
-          "sha256": "769bbcc32ecc7aba4e455ea1313d2b859a73e3b455f0abbea927e9ebee153395",
-          "bytes": 82758
+          "sha256": "16163538849d98144a53ccf66673c40bcd1099284e9d31799218fd7e40883a7d",
+          "bytes": 54750
         }
       }
     }
