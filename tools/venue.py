@@ -378,12 +378,16 @@ def lamp():
 
 
 # --- fences and lights ---
-def catch_fence(points, ground, face, high=4.3, foot=0.0):
-    """Mesh on steel posts that lean over the road at the top. face: unit vectors towards the road, one per point."""
+def catch_fence(points, ground, face, high=4.3, foot=0.0, straight=False):
+    """Mesh on steel posts that lean over the road at the top, or on straight galvanised ones. face: unit vectors towards the road, one per point."""
     n = len(points)
     profile = [(foot, 0.0), (high - 0.9, 0.0), (high, 0.55)]
     at = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
     rows = np.array([[[points[i, 0] + face[i, 0] * d, ground[i] + y, points[i, 1] + face[i, 1] * d] for y, d in profile] for i in range(n)])
+    if straight:
+        across = [[rows[i, 0], rows[i + 1, 0], rows[i + 1, 2] - [face[i + 1, 0] * 0.55, 0, face[i + 1, 1] * 0.55], rows[i, 2] - [face[i, 0] * 0.55, 0, face[i, 1] * 0.55]] for i in range(n - 1)]
+        return {"CATCH_FENCE": [quads(across, [[[at[i], -foot], [at[i + 1], -foot], [at[i + 1], -high], [at[i], -high]] for i in range(n - 1)])],
+                "STAND_STEEL": [beam(q[0], q[3] + [0, 0.12, 0], 0.11) for q in across]}
     sheets, uv = [], []
     for i in range(n - 1):
         for k, (low, top) in enumerate(((0, high - 0.9 - foot), (high - 0.9 - foot, high - foot))):
@@ -403,10 +407,10 @@ def mast(high=13.5, reach=4.0):
             "DARK_STEEL": [block([-0.5, -1, -0.5], [0.5, 0.35, 0.5]), beam([0, high, 0], [0, arm + 0.75, reach * 0.8], 0.05)]}
 
 
-def lamp_post(high=13.5, reach=4.0):
+def lamp_post(high=13.5, reach=4.0, steel=False):
     """A slender steel pole with a curved arm over the road, which lies towards +z."""
     line = [(0, -1, 0), (0, high * 0.55, 0), (0, high - 1.6, 0.25), (0, high - 0.6, 1.3), (0, high - 0.35, reach + 0.4)]
-    return {"STAND_FASCIA": [beam(a, b, w, sides=6) for a, b, w in zip(line, line[1:], (0.36, 0.28, 0.2, 0.14))], "STAND_CONCRETE": [block([-0.4, -1, -0.4], [0.4, 0.3, 0.4])]}
+    return {"STAND_STEEL" if steel else "STAND_FASCIA": [beam(a, b, w, sides=6) for a, b, w in zip(line, line[1:], (0.24, 0.2, 0.14, 0.1) if steel else (0.36, 0.28, 0.2, 0.14))], "STAND_CONCRETE": [block([-0.4, -1, -0.4], [0.4, 0.3, 0.4])]}
 
 
 def lamp_head(wide=2.2, deep=0.75):
@@ -436,6 +440,20 @@ def tyre_marks():
         alpha[k * 32: k * 32 + 32] = np.clip(edge[:, None] * fade * tone, 0, 1.2) * (0.52, 0.42, 0.34, 0.27)[k]
     image = np.zeros((128, 512, 4), np.uint8)
     image[..., :3] = (17, 17, 18)
+    image[..., 3] = np.uint8(np.clip(alpha, 0, 1) * 255)
+    return Image.fromarray(image, "RGBA")
+
+
+def patches():
+    """Newer, darker asphalt laid into an old road, four strengths side by side. u runs once along the patch, with a sealed joint at each end."""
+    rng = np.random.default_rng(83)
+    alpha = np.zeros((256, 512))
+    for k, strength in enumerate((0.10, 0.17, 0.25, 0.34)):
+        grain = gaussian_filter(rng.normal(0, 1, (64, 512)), (2, 9))
+        alpha[k * 64: k * 64 + 64] = strength * (1 + 0.16 * grain / grain.std())
+    alpha[:, :2] = alpha[:, -2:] = 0.55
+    image = np.zeros((256, 512, 4), np.uint8)
+    image[..., :3] = (14, 14, 15)
     image[..., 3] = np.uint8(np.clip(alpha, 0, 1) * 255)
     return Image.fromarray(image, "RGBA")
 
@@ -512,6 +530,39 @@ def portal(span, clear=6.0, high=2.9, deep=2.1):
     for s in (-x + 0.3, x - 0.3):
         for y in (clear - 0.15, clear + high + 0.15):
             out["TRUSS"].append(truss([s, y, -half - 0.3], [s, y, half + 0.3], 0.6))
+    return out
+
+
+def box_portal(span, clear=6.0, high=2.9, deep=2.1):
+    """A closed box beam across the road along z on two steel frames; its faces carry the pictures."""
+    half, x = span / 2, deep / 2
+    out = {"STAND_FASCIA": [block([-x - 0.05, clear, -half], [x + 0.05, clear + high, half], bottom=True)], "STAND_STEEL": [], "TRUSS": [], "STAND_CONCRETE": []}
+    for z in (-half + 0.3, half - 0.3):
+        for s in (-x + 0.2, x - 0.2):
+            out["STAND_STEEL"].append(block([s - 0.2, -2, z - 0.25], [s + 0.2, clear, z + 0.25]))
+        out["TRUSS"].append(truss([0, -1, z], [0, clear, z], deep * 0.6))
+        out["STAND_CONCRETE"].append(block([-x - 0.4, -2.5, z - 0.6], [x + 0.4, 0.4, z + 0.6]))
+    return out
+
+
+def lounge(length, depth, floor, high=7.0):
+    """A long glass hall on struts above the middle of the main stand, its front leaning over the seats. Along x, towards +z."""
+    half, back = length / 2, -depth - 3.0
+    line = np.array([[floor, -5.5], [floor + 1.0, -2.6], [floor + high, 0.6], [floor + high + 1.6, -6.0], [floor + high + 0.4, back], [floor - 0.6, back]])          # outline: height, distance
+    names = ["DARK_STEEL", "GLASS_CURTAIN", "STAND_ROOF", "STAND_ROOF", "STAND_BACK", "DARK_STEEL"]
+    out = {k: [] for k in ("DARK_STEEL", "GLASS_CURTAIN", "STAND_ROOF", "STAND_BACK", "STAND_STEEL", "PIT_PANEL")}
+    for k, name in enumerate(names):
+        (y0, z0), (y1, z1) = line[k], line[(k + 1) % 6]
+        tile = {"GLASS_CURTAIN": 6.0, "STAND_BACK": 8.0}.get(name, 4.0)
+        w, v = length / tile, 1 if name == "GLASS_CURTAIN" else np.hypot(y1 - y0, z1 - z0) / tile
+        out[name].append(quads([[[-half, y0, z0], [half, y0, z0], [half, y1, z1], [-half, y1, z1]]], [[[0, v], [w, v], [w, 0], [0, 0]]]))
+    for x in (-half, half):
+        p = np.array([[x, *q] for q in line])
+        for piece in (p[[0, 1, 2, 3]], p[[0, 3, 4, 5]]):
+            out["PIT_PANEL"].append(quads([piece, piece[::-1]], [piece[:, [2, 1]] / 6, piece[::-1][:, [2, 1]] / 6]))
+    for x in np.linspace(-half + 3, half - 3, max(2, round(length / 14))):
+        out["STAND_STEEL"] += [block([x - 0.35, -2, back + 1.0], [x + 0.35, floor, back + 1.7]), beam([x, floor * 0.55, back + 1.4], [x, floor, -9.0], 0.5),
+                               beam([x, floor + 1.0, -2.5], [x, floor + high, 0.72], 0.16)]
     return out
 
 
@@ -634,6 +685,31 @@ def wing_bridge(length=140.0, wide=30.0, floor=22.0, high=13.0, legs=()):
     return out
 
 
+def wing_slab(length=140.0, wide=34.0, floor=22.0, high=11.0, legs=()):
+    """A long building across the road (axis z) like the wing of an aeroplane: straight in plan, thin at both ends."""
+    out = {"STAND_ROOF": [], "GLASS_CURTAIN": [], "STAND_CONCRETE": [], "STAND_STEEL": []}
+    u = np.linspace(-1, 1, 15)
+    thick = 0.18 + 0.82 * np.sqrt(np.clip(1 - np.abs(u) ** 3, 0, 1))
+    top, low, z, w = floor + high * thick, np.full(len(u), floor), u * length / 2, wide / 2
+    for k in range(len(u) - 1):
+        a, b = k, k + 1
+        plates = {"STAND_ROOF": [[(-w, top[a], z[a]), (-w, top[b], z[b]), (w, top[b], z[b]), (w, top[a], z[a])]],
+                  "STAND_CONCRETE": [[(-w, low[a], z[a]), (w, low[a], z[a]), (w, low[b], z[b]), (-w, low[b], z[b])]],
+                  "GLASS_CURTAIN": [[(side * w * 0.97, low[a], z[a]), (side * w * 0.97, low[b], z[b]), (side * w * 0.97, top[b], z[b]), (side * w * 0.97, top[a], z[a])][::side] for side in (-1, 1)]}
+        for name, shapes in plates.items():
+            for corners in shapes:
+                uv = [[(p[2] + p[0]) / 12, (p[1] if name == "GLASS_CURTAIN" else p[0]) / 12] for p in corners]
+                out[name] += [quads([corners], [uv]), quads([corners[::-1]], [uv[::-1]])]
+        for side in (-1, 1):
+            out["STAND_STEEL"].append(beam([side * w, low[a], z[a]], [side * w, top[b], z[b]], 0.35, sides=4))
+            out["STAND_STEEL"].append(beam([side * w, top[a], z[a]], [side * w, top[b], z[b]], 0.5, sides=4))
+            out["STAND_STEEL"].append(beam([side * w, low[a], z[a]], [side * w, low[b], z[b]], 0.5, sides=4))
+    for at in legs:
+        for x in (-wide * 0.27, wide * 0.27):
+            out["STAND_CONCRETE"].append(block([x - 1.8, -3, at - 3.2], [x + 1.8, floor + 0.5, at + 3.2]))
+    return out
+
+
 def lotus(radius=14.0, high=17.0, turns=18):
     """A membrane roof like a leaf on a stalk: the edge is scalloped and higher than the middle."""
     out = {"TENT": [], "STAND_STEEL": []}
@@ -729,15 +805,15 @@ def flag_pole(k, high=8.5):
     return out
 
 
-def marshal_post():
+def marshal_post(screens="SIGNAL_ORANGE"):
     """A raised post behind the barrier, open towards +z: deck, roof, orange screens and a marshal or two."""
     w, d, y, top = 1.7, 1.1, 1.0, 3.5
-    out = {"STAND_CONCRETE": [block([-w, -1.5, -d], [w, y - 0.1, d])], "DARK_STEEL": [], "SIGNAL_ORANGE": [], "STAND_ROOF": [], "PEOPLE": []}
+    out = {"STAND_CONCRETE": [block([-w, -1.5, -d], [w, y - 0.1, d])], "DARK_STEEL": [], screens: [], "STAND_ROOF": [], "PEOPLE": []}
     for x in (-w + 0.08, w - 0.08):
         for z in (-d + 0.08, d - 0.08):
             out["DARK_STEEL"].append(block([x - 0.05, y - 0.1, z - 0.05], [x + 0.05, top, z + 0.05]))
     out["STAND_ROOF"].append(block([-w - 0.35, top, -d - 0.3], [w + 0.35, top + 0.14, d + 0.55], bottom=True))
-    out["SIGNAL_ORANGE"] += [block([-w - 0.36, top - 0.02, d + 0.5], [w + 0.36, top + 0.3, d + 0.58], bottom=True), block([-w, y - 0.1, d - 0.02], [w, y + 0.95, d + 0.05]),
+    out[screens] += [block([-w - 0.36, top - 0.02, d + 0.5], [w + 0.36, top + 0.3, d + 0.58], bottom=True), block([-w, y - 0.1, d - 0.02], [w, y + 0.95, d + 0.05]),
                              block([-w - 0.02, y - 0.1, -d], [-w + 0.04, y + 0.95, d]), block([w - 0.04, y - 0.1, -d], [w + 0.02, y + 0.95, d])]
     out["DARK_STEEL"].append(quads([[[-w, y, -d], [w, y, -d], [w, top, -d], [-w, top, -d]]], [[[0, 1], [2, 1], [2, 0], [0, 0]]]))
     out["PEOPLE"].append(row_of_people(np.array([[-1.3, 0.35], [1.3, 0.35]]), np.array([y, y]), 1, 0.31))
@@ -934,7 +1010,9 @@ def bull(size=1.0):
     parts.append(tube([(-6.4, 7.6, 0), (-7.6, 9.0, 0.2), (-8.6, 9.2, 0.5), (-9.6, 10.4, 0.6), (-10.3, 10.2, 0.6)], [0.3, 0.2, 0.17, 0.3, 0.05], 7))
     for p in parts:
         p["vertices"][:, :3] *= size
-    return {"BULL": parts, "STAND_CONCRETE": [block([-8 * size, -3, -3 * size], [-3 * size, 0.4, 3 * size])]}
+    horns = [parts[4], parts[8]]
+    parts = [p for k, p in enumerate(parts) if k not in (4, 8)]
+    return {"BULL": parts, "BRASS": horns, "STAND_CONCRETE": [block([-8 * size, -3, -3 * size], [-3 * size, 0.4, 3 * size])]}
 
 
 def coaster(points, gap=9.0, rail=0.55):
@@ -1199,6 +1277,64 @@ def garage_kit(team, car):
     return out
 
 
+def club_floors(out, half, bay, bays, depth, y, rear, ends):
+    """Two dark floors above the garages: window boxes of odd shapes stand out of the metal front, a glass balustrade and roof houses above."""
+    out["PIT_PANEL"] = []
+
+    def pane(corners, tile=6.0):
+        q = np.array(corners, float)
+        out["PIT_PANEL"].append(quads([q], [np.c_[(q[:, 0] + q[:, 2]) / tile, -q[:, 1] / tile]]))
+    out["DARK_STEEL"].append(block([-half - 0.6, y - 0.1, -2.6], [half + 0.6, y + 0.35, depth + 0.4], bottom=True))
+    a, b = y + 0.35, y + 4.6
+    pane([[half, a, -0.5], [-half, a, -0.5], [-half, b, -1.5], [half, b, -1.5]])
+    ends(a, b, -0.5, depth, "PIT_PANEL", 6)
+    rear(a, b, depth)
+    wide = 2 * bay
+    for k in range(bays // 2):
+        m, w, lean = -half + (k + 0.5) * wide, wide * 0.36, (0.7, -0.5)[k % 2]
+        near = [[m + w, a + 0.35, -2.0], [m - w, a + 0.35, -2.0], [m - w - lean, b - 0.35, -3.3], [m + w - lean, b - 0.35, -3.3]]
+        u = k * 0.37
+        out["GLASS_CURTAIN"].append(quads([near], [[[u, 1], [u + w / 3, 1], [u + w / 3, 0.1], [u, 0.1]]]))
+        far = [[p[0], p[1], -0.4 - 0.23 * (p[1] - a)] for p in near]
+        for i in range(4):
+            j = (i + 1) % 4
+            pane([near[j], near[i], far[i], far[j]])
+    out["DARK_STEEL"].append(block([-half - 0.6, b, -3.4], [half + 0.6, b + 0.35, depth + 0.4], bottom=True))
+    c = top = b + 0.35
+    out["GLASS_CURTAIN"].append(quads([[[half, c, -3.2], [-half, c, -3.2], [-half, c + 1.15, -3.2], [half, c + 1.15, -3.2]]], [[[0, .62], [half / 3, .62], [half / 3, .3], [0, .3]]]))
+    out["STAND_STEEL"].append(block([-half, c + 1.15, -3.24], [half, c + 1.2, -3.16], bottom=True))
+    for k, (x0, x1, high, front) in enumerate(((-0.98, -0.62, 3.4, 3.0), (-0.6, -0.3, 2.7, 4.5), (-0.28, 0.1, 4.6, 2.0), (0.12, 0.42, 2.7, 4.5), (0.44, 0.97, 3.4, 3.0))):
+        x0, x1, tall = x0 * half, x1 * half, c + high
+        w = (x1 - x0) / 6
+        out["GLASS_CURTAIN" if k % 2 == 0 else "PIT_PANEL"].append(quads([[[x1, c, front], [x0, c, front], [x0, tall, front - 0.8], [x1, tall, front - 0.8]]], [[[0, 1], [w, 1], [w, 0], [0, 0]]]))
+        pane([[x0, c, front], [x0, c, depth - 1], [x0, tall, depth - 1], [x0, tall, front - 0.8]])
+        pane([[x1, c, depth - 1], [x1, c, front], [x1, tall, front - 0.8], [x1, tall, depth - 1]])
+        pane([[x0, c, depth - 1], [x1, c, depth - 1], [x1, tall, depth - 1], [x0, tall, depth - 1]])
+        out["STAND_ROOF"].append(block([x0 - 0.6, tall, front - 2.6], [x1 + 0.6, tall + 0.4, depth - 0.6], bottom=True))
+        top = max(top, tall)
+    # The rostrum hangs over the pit lane in the middle.
+    out["STAND_FASCIA"].append(block([-9, a - 0.1, -5.2], [9, a + 0.25, -1.5], bottom=True))
+    for x in np.linspace(-8.9, 8.9, 10):
+        out["STAND_STEEL"].append(block([x - 0.03, a + 0.25, -5.15], [x + 0.03, a + 1.3, -5.09]))
+    out["STAND_STEEL"].append(block([-9, a + 1.3, -5.17], [9, a + 1.36, -5.07], bottom=True))
+    for x in np.arange(-half + 6, half, 28):
+        out["STAND_STEEL"].append(beam([x, c, depth * 0.7], [x, c + 9.5, depth * 0.7], 0.1, sides=4))
+    return out, top + 0.4
+
+
+def panels(colour=(62, 65, 70), seed=67):
+    """Dark metal panels of uneven width. The tile is 6 m."""
+    image = Image.new("RGB", (512, 512), colour)
+    pen, rng = ImageDraw.Draw(image), np.random.default_rng(seed)
+    for row in range(4):
+        x = 0
+        while x < 512:
+            w, t = int(rng.integers(70, 190)), rng.uniform(0.86, 1.14)
+            pen.rectangle([x, row * 128, x + w, row * 128 + 127], fill=tuple(int(c * t) for c in colour), outline=tuple(int(c * 0.55) for c in colour), width=2)
+            x += w
+    return shade(image, seed, 0.03, (2, 20))
+
+
 def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.3, fins=True):
     """Garages open towards -z with the front at z = 0; club lounges, a terrace and a curved wing above. Centred in x."""
     out = {k: [] for k in ("STAND_CONCRETE", "GARAGE_ROOM", "GARAGE_SIGN", "GLASS_CURTAIN", "STAND_ROOF", "STAND_STEEL", "STAND_FASCIA", "STAND_CROWD", "DARK_STEEL", "STAND_BACK", "GARAGE_FLOOR", "TEAM_KIT")}
@@ -1229,6 +1365,8 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
                                                                   [[[0, 1], [(q - p) / tile, 1], [(q - p) / tile, 0], [0, 0]]] * 2))
     ends(-1, 4.5, 0, depth, "STAND_BACK", 8)
     y = 4.5
+    if style == "boxes":
+        return club_floors(out, half, bay, bays, depth, y, rear, ends)
     for f in range(floors):
         # The slab sticks out as a white band; the glass above leans forward on the first floor and stands back on the terrace.
         reach = -2.2 if f == 0 else -0.6

@@ -11,8 +11,11 @@ Contains
   and Overture Maps Foundation: https://overturemaps.org
 - Heights from Terrain Tiles: https://registry.opendata.aws/terrain-tiles/
   (sources: https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- Edges, kerbs and surfaces measured on aerial photographs of the Geospatial Information Authority of Japan (GSI):
+  https://maps.gsi.go.jp/development/ichiran.html
+- Height profile of the road from public timing data: https://github.com/TracingInsights-Archive/2025
 
-The map data used is in maps/track-tsubaki.json.gz of https://github.com/kobyldav/carrace-content .
+The map data used is in maps/track-tsubaki.json.gz and maps/track-tsubaki.measured.json of https://github.com/kobyldav/carrace-content .
 
 The circuit is not connected with or endorsed by any real venue or by the
 authors above. The work is provided as is, without warranties.

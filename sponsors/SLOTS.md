@@ -235,36 +235,36 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
-| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
-| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle |  |
-| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field |  |
-| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille |  |
-| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides |  |
-| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille |  |
-| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides |  |
-| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides |  |
-| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides |  |
-| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides |  |
-| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides |  |
-| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides |  |
-| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides |  |
-| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides |  |
-| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides |  |
-| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides |  |
-| 17 | `car-norden-rs/roof` | 4:1 | roof |  |
-| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides |  |
-| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides |  |
-| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
-| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
-| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window |  |
-| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille |  |
-| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail |  |
-| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides |  |
-| 26 | `car-norden-rs/plate` | 4:1 | number plate field |  |
-| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side |  |
-| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind |  |
-| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides |  |
-| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
+| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen | David (2026-12-31 to 2027-01-30) |
+| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle | David (2026-12-31 to 2027-01-30) |
+| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field | David (2026-12-31 to 2027-01-30) |
+| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille | David (2026-12-31 to 2027-01-30) |
+| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides | David (2026-12-31 to 2027-01-30) |
+| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille | David (2026-12-31 to 2027-01-30) |
+| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides | David (2026-12-31 to 2027-01-30) |
+| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
+| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides | David (2026-12-31 to 2027-01-30) |
+| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides | David (2026-12-31 to 2027-01-30) |
+| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides | David (2026-12-31 to 2027-01-30) |
+| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides | David (2026-12-31 to 2027-01-30) |
+| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides | David (2026-12-31 to 2027-01-30) |
+| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides | David (2026-12-31 to 2027-01-30) |
+| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides | David (2026-12-31 to 2027-01-30) |
+| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides | David (2026-12-31 to 2027-01-30) |
+| 17 | `car-norden-rs/roof` | 4:1 | roof | David (2026-12-31 to 2027-01-30) |
+| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides | David (2026-12-31 to 2027-01-30) |
+| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides | David (2026-12-31 to 2027-01-30) |
+| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
+| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides | David (2026-12-31 to 2027-01-30) |
+| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window | David (2026-12-31 to 2027-01-30) |
+| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille | David (2026-12-31 to 2027-01-30) |
+| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail | David (2026-12-31 to 2027-01-30) |
+| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides | David (2026-12-31 to 2027-01-30) |
+| 26 | `car-norden-rs/plate` | 4:1 | number plate field | David (2026-12-31 to 2027-01-30) |
+| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side | David (2026-12-31 to 2027-01-30) |
+| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind | David (2026-12-31 to 2027-01-30) |
+| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides | David (2026-12-31 to 2027-01-30) |
+| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides | David (2026-12-31 to 2027-01-30) |
 
 ## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
 
@@ -415,7 +415,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-aldermoor/bridge_2` | 8:1 | Road bridge on the second straight |  |
 | `track-aldermoor/bridge_3` | 8:1 | Bridge on the old main straight |  |
 | `track-aldermoor/bridge_4` | 8:1 | Road bridge on the long straight |  |
-| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight | David (2026-12-31 to 2027-01-30) |
 | `track-aldermoor/tower_1` | 1:1 | Tower at turn 1 |  |
 | `track-aldermoor/tower_2` | 1:1 | Tower at the hairpin |  |
 | `track-aldermoor/turn_1` | 4:1 | Boards outside turn 1 |  |
@@ -470,10 +470,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-lagoon/bridge_1` | 8:1 | Bridge at the start of the main straight |  |
-| `track-lagoon/bridge_2` | 8:1 | Bridge before the hairpin |  |
+| `track-lagoon/bridge_1` | 8:1 | Bridge before turn 2 |  |
+| `track-lagoon/bridge_2` | 8:1 | Bridge at the end of the long straight |  |
 | `track-lagoon/bridge_3` | 8:1 | Bridge on the long straight |  |
-| `track-lagoon/bridge_4` | 8:1 | Bridge on the second long straight |  |
+| `track-lagoon/bridge_4` | 8:1 | Bridge at the marina |  |
 | `track-lagoon/hotel` | 4:1 | Boards behind the hotel |  |
 | `track-lagoon/last_corner` | 4:1 | Boards outside the last corner |  |
 | `track-lagoon/long_straight` | 4:1 | Boards on the long straight |  |
@@ -528,10 +528,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-steinfeld/bridge_1` | 8:1 | Bridge over the main straight |  |
-| `track-steinfeld/bridge_2` | 8:1 | Bridge on the climb to turn 3 |  |
-| `track-steinfeld/bridge_3` | 8:1 | Bridge on the back straight |  |
-| `track-steinfeld/bridge_4` | 8:1 | Bridge before the last two corners |  |
+| `track-steinfeld/bridge_1` | 8:1 | Gantry on the climb |  |
+| `track-steinfeld/bridge_2` | 8:1 | Gantry after turn 3 |  |
+| `track-steinfeld/bridge_3` | 8:1 | Gantry after turn 4 |  |
+| `track-steinfeld/bridge_4` | 8:1 | Gantry on the run to the last two corners |  |
 | `track-steinfeld/climb_1` | 4:1 | Boards on the climb |  |
 | `track-steinfeld/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-steinfeld/tower_1` | 1:1 | Tower at the end of the main straight |  |
@@ -566,10 +566,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-valbrume/bridge_1` | 8:1 | Bridge over the main straight |  |
-| `track-valbrume/bridge_2` | 8:1 | Bridge on the run down the hill |  |
-| `track-valbrume/bridge_3` | 8:1 | Bridge on the long straight |  |
-| `track-valbrume/bridge_4` | 8:1 | Bridge on the flat out run home |  |
+| `track-valbrume/bridge_1` | 8:1 | Footbridge at the old pits |  |
+| `track-valbrume/bridge_2` | 8:1 | Gantry before the fast double left |  |
+| `track-valbrume/bridge_3` | 8:1 | Gantry after the fast double left |  |
+| `track-valbrume/bridge_4` | 8:1 | Gantry on the flat out run home |  |
 | `track-valbrume/climb` | 4:1 | Boards on the steep climb |  |
 | `track-valbrume/downhill` | 4:1 | Boards on the run down the hill |  |
 | `track-valbrume/hairpin` | 4:1 | Boards outside turn 1 |  |

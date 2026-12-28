@@ -233,6 +233,8 @@ class Details:
 
     def build_sausages(self):
         """Low orange humps behind the inside kerb of slow corners."""
+        if self.measured and "kerbs" in self.measured and not self.spec.get("humps"):          # only where the real circuit has them
+            return
         for run in runs(np.abs(self.bend) > 1 / 48):
             i = run[len(run) // 2]
             side = int(np.sign(self.bend[i]))
