@@ -84,10 +84,10 @@ Load at 13 cockpit points per lap, fast look (Singapore: 434-1115 draw calls, 24
 
 | Real circuit | Key | Name | Length | Package |
 | --- | --- | --- | --- | --- |
-| Monza | track-verdano | Parco Verdano | 5739 m | 24.7 MB |
-| Silverstone | track-aldermoor | Aldermoor | 5794 m | 18.3 MB |
-| Monaco | track-helene | Port Helene | 3229 m | 11.8 MB |
-| Interlagos | track-lagoverde | Lago Verde | 4246 m | 16.9 MB |
+| Monza | track-verdano | Parco Verdano | 5748 m | 26.5 MB |
+| Silverstone | track-aldermoor | Aldermoor | 5789 m | 18.0 MB |
+| Monaco | track-helene | Port Helene | 3220 m | 12.2 MB |
+| Interlagos | track-lagoverde | Lago Verde | 4220 m | 17.6 MB |
 
 Built with `tools/build_more.py` from `tools/more_circuits.py`; own buildings are in `tools/places.py`.
 
@@ -95,3 +95,11 @@ Built with `tools/build_more.py` from `tools/more_circuits.py`; own buildings ar
 - Not checked: a phone, a person driving.
 - Open: at Port Helene one rival touched the wall at the pit exit once (it went on and finished).
 - Published on 26 December 2026.
+
+## Second version: corrected against the real circuits, 28 December 2026
+Not on the main branch yet.
+- Measured from aerial pictures: road edges, kerbs, run-off, barriers, stands, tree cover. Heights from timing telemetry, gaps filled from the terrain map. All of it is in `maps/<key>.measured.json`, read by `tools/measured.py`.
+- Port Helene: the picture shows ordinary streets, so barriers, escape roads and stands follow descriptions of the race, not the picture.
+- Checked on a computer: 7 rivals with a forced stop each finished on all four; 5 rivals finished in game versions 31004 and 31005.
+- Still estimates: camber, small bumps, the look of buildings, and run-off at Aldermoor where clouds cover the picture.
+- Not checked: a phone, a person driving.
