@@ -1,25 +1,15 @@
 """What the maps do not say about the second group of real circuits.
-
 The keys mean the same as in real_circuits.py; build_more.py adds a few of its own.
 """
 import numpy as np
-
 import places as pl
 import scenery as sc
-
-
 def bridge(slot, at, place, **more):
     return {"slot": slot, "kind": "bridge", "at": at, "place": place, **more}
-
-
 def row(slot, start, end, side, place):
     return {"slot": slot, "kind": "row", "from": start, "to": end, "side": side, "place": place}
-
-
 def tower(slot, position, face, place):
     return {"slot": slot, "kind": "tower", "position": position, "face": face, "place": place}
-
-
 def hairpin(raw):
     """The map draws the bend below the hotel with a handful of points; lay it out at its real size."""
     a = np.hypot(*(raw - [608, 790]).T).argmin()
@@ -28,32 +18,20 @@ def hairpin(raw):
     bend = np.c_[518 - 13 * np.cos(turn), 811 + 13 * np.sin(turn)]
     way = np.vstack([[(608, 790), (596, 793), (580, 791), (560, 790), (540, 793)], bend, [(535, 822), (552, 815), (566, 810), (575, 809), (582, 812), (587, 819), (588, 829)]])
     return np.vstack([raw[:a], way, raw[b:]])
-
-
 # Height of the road above the sea at points along the lap: the terrain map mixes the streets with the cliffs and roofs beside them.
 HELENE_HEIGHTS = [((-100, 0), 5.5), ((150, 14), 5.5), ((250, 40), 6.5), ((336, 93), 8), ((325, 300), 19), ((320, 470), 30), ((334, 600), 39), ((435, 628), 44), ((500, 618), 43), ((560, 690), 38), ((618, 770), 30), ((575, 791), 26), ((505, 811), 19.5), ((575, 809), 15.5), ((588, 835), 13), ((586, 890), 8.5),
                   ((480, 863), 7.5), ((376, 793), 8), ((297, 660), 7), ((285, 620), 6), ((277, 421), 2.8), ((261, 377), 2.3), ((309, 137), 2.2), ((204, 69), 2.0), ((21, 74), 2.0), ((-100, 60), 2.0), ((-184, 69), 2.5), ((-120, 15), 4.2)]
-
-
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
         "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 5, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
         "code": "monza", "origin": (9.2809913, 45.6178223), "straight": ((9.2807694, 45.616193), (9.2814093, 45.6206107)), "height_limits": (100, 1500), "near": 1600, "middle": (480, 480),
         "lap": [19842206, 179968242, 179968264, 179968220, 179968262, 179968245, 179968263, 179968229, 179968251, 179968230, 179968252, 179968228, 1443867792, 1443867793, 179968254, 179968226, 179968249, 179968239, 179968257, 179968234], "pit": [38168747],
-        "name": "Parco Verdano", "seed": 141, "width": 12.0, "radius": 1350, "verge": 8, "start": 86, "grid": 20, "pit_straight": (-260, 190), "pit_ease": 60, "tightest": 18, "smooth": 5,
-        "widths": [(560, 650, 1.12), (4830, 5230, 1.08), (3640, 3920, 0.95), (2216, 2380, 0.95)],
+        "name": "Parco Verdano", "seed": 141, "width": 10.0, "radius": 1350, "verge": 8, "start": 86, "line": 128, "grid": 20, "pit_straight": (-260, 190), "pit_ease": 60, "tightest": 18, "smooth": 5,
         "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 27.5, "depth": 24, "bays": 36, "bay": 6.55, "middle": -57, "lane": 19.5, "floors": 3, "boxes": 13, "yard": 58, "tower": 0},
         "remove": [(-55, 40), (115, 40), (-150, 40), (-20, 40), (30, 40), (90, 40)],
         "tones": {"TREES_LEAF": (72, 96, 48), "GRASS_A": (72, 98, 44), "GRASS_B": (74, 98, 46)}, "dry": 0.45,
-        "tarmac": [(590, 760, -1, 30, {"lead": 0.6}), (1830, 1960, 1, 16, {"lead": 0.5}), (4800, 4960, -1, 22, {"lead": 0.5}), (3620, 3720, 1, 12, {})],
-        "gravel": [(850, 1290, -1, 17, {}), (1850, 1990, 1, 14, {"gap": 18}), (2210, 2440, -1, 22, {}), (2560, 2740, -1, 24, {}), (3640, 3740, 1, 14, {"gap": 14}), (3730, 3870, -1, 17, {}), (3860, 3970, 1, 17, {}), (4860, 5290, -1, 26, {"gap": 6})],
-        "paint": [(610, 740, -1, 5, {})],
-        "hard": [(5480, 340, -1, 5), (5480, 340, 1, 4)],
-        "verges": [(0, 420, -1, 5), (5400, 5780, -1, 5), (960, 1200, 1, 6)],
         "stand_options": {(-40, -32): {"roof": True, "depth": 24}, (120, -38): {"roof": True, "depth": 24}, (840, -40): {"depth": 26}, (-305, -30): {"depth": 18}},
-        "stands_at": [(2470, -1, 90, 16, {}), (5130, -1, 120, 18, {})],
-        "banks": [(1960, 2100, 1, 8, 3), (2660, 2780, -1, 8, 3), (3520, 3640, 1, 8, 3), (1280, 1420, 1, 8, 3)],
         "brake_boards": [(630, -1), (1845, 1), (2220, -1), (2575, -1), (3650, 1), (4830, -1)],
         "screens": [(700, 1, 13, 9), (1990, -1, 11, 8), (2420, 1, 11, 8), (3990, -1, 11, 8), (4980, 1, 13, 9), (5560, -1, 11, 26)],
         "flag_rows": [(60, 300, -1, 2.5), (5290, 5420, -1, 2.5), (3960, 4060, -1, 2.5)], "villages": [(1700, 1790, 1, 14), (4120, 4210, 1, 14)], "drs": [(5480, -1), (2960, 1), (3000, -1)],
@@ -64,7 +42,7 @@ MORE = {
         "look": {"asphalt": (64, 64, 66), "wall": (222, 224, 222), "teeth": (30, 110, 62), "scrim": ((22, 104, 58), (240, 240, 236), (196, 34, 42)), "flags": [("v", [(24, 128, 70), (240, 240, 236), (204, 36, 46)]), (204, 36, 46), (24, 128, 70)], "seats": [(176, 40, 44), (200, 204, 206), (40, 108, 70)], "tiles": (150, 84, 58),
                  "house": (226, 206, 164), "house_b": (206, 160, 112), "steel": (54, 96, 74), "accent": (24, 100, 60), "bands": [(0, 1.6, (36, 104, 62)), (1.6, 1.8, (200, 200, 196)), (4.4, 7.4, (150, 30, 36)), (7.8, 8.6, (36, 104, 62))], "paint": ((150, 34, 36), (196, 196, 190)), "turf": (38, 96, 52), "canopy": (62, 78, 42)},
         "oval": [[231256009, 34404638, 19983025, 1313098146, 1313098145], [1313097098, 19982933, 725687995, 725687994, 34404729, 34404730, 231256008]], "sights": [(lambda: pl.suite(0), 640, 1, 16, 0, 17), (lambda: pl.suite(1), 1780, -1, 16, 0, 17), (lambda: pl.suite(2), 3560, -1, 16, 0, 17), (lambda: pl.suite(3), 4760, 1, 16, 0, 17), (lambda: pl.suite(0), 2160, -1, 16, 0, 17), (lambda: pl.suite(1), 3920, 1, 16, 0, 17), (lambda: sc.church(False, 26), 2620, -1, 90, 0.4, 14), (lambda: pl.crane(38), 560, -1, 11, 1.1, 6), (lambda: pl.crane(44), 1900, -1, 11, 1.1, 6), (lambda: pl.crane(38), 2480, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3800, 1, 11, 2, 6), (lambda: pl.crane(46), 4980, 1, 11, 1.1, 6)],
-        "landmarks": [],
+        "landmarks": [], "tarmac": [], "gravel": [],
         "structures": [(lambda: pl.covered_footbridge(16, 15), 4164, 0, 0, True), (lambda: pl.covered_footbridge(17, 15, roof=False), 4458, 0, 0, True), (lambda: pl.arm_gantry(11), 325, -14, 0, True), (lambda: pl.arm_gantry(13), 5518, -19, 0, True),
                        (pl.round_podium, 5554, 17, 0, True), (pl.drum_tower, 5525, 44, 0, False), (lambda: pl.tent_roof(70, 20), 142, 33, 0, False),
                        (lambda: pl.underpass_walls(-13, -45), 187, 0, 0, True), (lambda: pl.underpass_walls(16, 45), 187, 0, 0, True), (lambda: pl.underpass_walls(-10, -45, 20), 4146, 0, 0, True), (lambda: pl.underpass_walls(8, 38, 20), 4144, 0, 0, True),

@@ -253,6 +253,11 @@ class RealCircuit(dt.Details, Circuit):
             return gaussian_filter1d(slope * level, 2, mode="wrap") * self.wide
         return gaussian_filter1d(-np.sign(bend) * lean * level, 7, mode="wrap")
 
+    @property
+    def start_line(self):
+        """Where the line and the grid are painted; "start" alone says where the metres of the lap begin."""
+        return self.spec.get("line", self.spec["start"])
+
     def apart_from_pits(self):
         """How far along the lap a point is from the level straight at the pits."""
         a, b = self.spec["pit_straight"]
@@ -611,7 +616,7 @@ class RealCircuit(dt.Details, Circuit):
         for shape, extra in listed:
             centre = np.array(shape.centroid.coords[0])
             options = [o for (x, z), o in self.spec.get("stand_options", {}).items() if np.hypot(centre[0] - x, centre[1] - z) < 40]
-            options = dict({"roof": False}, **extra, **(options[0] if options else {}))
+            options = {"roof": False, **extra, **(options[0] if options else {})}
             if options.get("skip"):
                 continue
             frame = np.array(shape.minimum_rotated_rectangle.exterior.coords)[:4]
@@ -701,7 +706,7 @@ class RealCircuit(dt.Details, Circuit):
                     self.lane_lines = getattr(self, "lane_lines", []) + [(edge[run], self.lane_height[at[run]])]
         quad = lambda x0, x1, z0, z1, uv: self.add("WHITELINE_MARKINGS", upright(sheet(
             np.array([[[x0, y(x0) + 0.024, z0], [x0, y(x0) + 0.024, z1]], [[x1, y(x1) + 0.024, z0], [x1, y(x1) + 0.024, z1]]]), np.array(uv, float))))
-        start, pole = self.spec["start"], self.spec.get("pole", 1)
+        start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):
             x, z = start - 6 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
             quad(x + 0.35, x - 0.35, z - 1.3, z + 1.3, [[[0.292, 0.99], [0.78, 0.99]], [[0.292, 0.549], [0.78, 0.549]]])
@@ -832,7 +837,7 @@ class RealCircuit(dt.Details, Circuit):
                     stop = np.argmin(fine) if not fine.all() else len(fine)
                     if stop > 6 and abs(across[stop - 1]) > self.half + 2.5:
                         self.mark(m[:stop], across[:stop], rng.integers(4), 0.13)
-        start, pole = self.spec["start"], self.spec.get("pole", 1)
+        start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):                                 # black stripes in front of every starting place
             x, z = start - 8 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
             y = lambda q: q * self.grade
@@ -1433,7 +1438,7 @@ class RealCircuit(dt.Details, Circuit):
         for k, a in enumerate(np.linspace(self.pit_x - width / 2 + 12, self.pit_x + width / 2 - 12, 10)):
             self.drop(vn.perch(k), a, z + side * 0.55, 0 if side > 0 else np.pi, y(a))
         # Start gantry.
-        start = self.spec["start"] + 12
+        start = self.start_line + 12
         lights, lamps = vn.start_lights()
         self.drop(vn.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
@@ -2204,7 +2209,7 @@ class RealCircuit(dt.Details, Circuit):
         spot = lambda x, y, z: [round(float(x), 2), round(float(y) + RIDE, 2), round(float(z), 2)]
         x = self.boxes()
         middle = np.argmin(np.abs(lane[:, 0] - self.pit_x) + (np.abs(lane[:, 1]) > 45) * 1e6)
-        start = self.spec["start"] - 6
+        start = self.start_line - 6
         return {
             "key": self.key, "length_m": round(float(np.hypot(*(np.roll(self.path, -1, 0) - self.path).T).sum()), 1), "author": "Own work on open map data", "source": "OpenStreetMap, Overture Maps, Terrain Tiles; parts by RCC Design", "source_rights": "CC BY 4.0, map data ODbL",
             "spawn": spot(start, start * self.grade, 2.6 * self.spec.get("pole", 1)),

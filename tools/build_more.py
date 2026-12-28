@@ -355,8 +355,8 @@ class MoreCircuit(base.RealCircuit):
     def build_structures(self):
         """Single things over and beside the road at their real places: what, metre, metres to the right, turn, on the road's level."""
         for make, metre, off, turn, level in self.spec.get("structures", []):
-            i = self.at(metre)
-            p = self.path[i] + self.right[i] * off
+            p = self.measured.place([metre], [off])[0]
+            i = self.tree.query(self.measured.place([metre], [0])[0])[1]
             yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
             self.drop(make(), *p, yaw + turn, self.heights[i] if level else float(self.land.height([p])[0]))
 
@@ -366,6 +366,8 @@ class MoreCircuit(base.RealCircuit):
         plain = self.spec["banners"]
         portal = vn.portal
         for b in plain:
+            if "shell" in b:
+                b = {**b, "at": self.tree.query(self.measured.place([b["at"]], [0])[0])[1] * base.STEP}
             self.spec["banners"] = [b]
             vn.portal = (lambda *size: {}) if "shell" in b else portal
             super().build_banners()
