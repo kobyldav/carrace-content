@@ -13,7 +13,11 @@ zones     [[kind, side, [[m, near, far], ...]], ...]    gravel, asphalt, grass, 
 areas     [[kind, [[x, z], ...], hole, ...], ...]       the same kinds as whole outlines
 barriers  [[side, kind, [[m, distance], ...]], ...]     armco, wall, tyres, tecpro
 lines     [[kind, [[x, z], ...]], ...]                  barriers as outlines, where metres and distances fold over
+masts     [[x, z, height], ...]                         tall floodlight poles, in place of lamps at even distances
+lawns     [[ring, hole, ...], ...]                      watered grass behind the barriers
 stands    [[[[x, z], ...], kind, height], ...]          open, roof or tents
+free      [ring, hole, ...]                             the ground between the barriers as one outline, in place of barriers and lines
+fence     [[kind, [[x, z], ...]], ...]                  points along the barriers, with free
 patches   [[m0, m1, left, right, strength], ...]        newer asphalt on the road, 0 weak to 3 strong; left and right as in edges, null for the whole width
 posts     [[x, z], ...]                                 marshal posts
 woods     {"reach": metres, "shapes": [rings, ...]}     tree cover within reach of the lap, in place of the woods on the map
@@ -27,7 +31,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 PAINT = {"white": (176, 176, 172), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46),
-         "sky": (64, 112, 158), "blue": (58, 88, 132), "mint": (58, 150, 136), "coral": (178, 78, 70), "amber": (186, 150, 78), "turf": (38, 60, 34), "sand": (184, 173, 143)}          # painted asphalt; where two overlap, the first is seen
+         "sky": (64, 112, 158), "blue": (58, 88, 132), "mint": (58, 150, 136), "coral": (178, 78, 70), "amber": (186, 150, 78), "turf": (38, 60, 34), "sand": (184, 173, 143), "navy": (32, 42, 74), "rust": (122, 74, 62)}          # painted asphalt; where two overlap, the first is seen
 
 
 KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "greenyellow": ((28, 108, 62), (214, 186, 52))}
@@ -122,6 +126,9 @@ class Measured:
 
     def inside(self, verge=11.0):
         """All ground between the barriers."""
+        if "free" in self:
+            ring, *holes = self.data["free"]
+            return Polygon(ring, holes).buffer(0)
         shape = [self.run(side, [[m, 0, d] for m, d in rows]) for side, _, rows in self.data["barriers"]]
         for where in (-1, 1):          # nothing measured: a usual verge that eases into its neighbours
             tables = sorted((t for side, _, t in self.data["barriers"] if side == where), key=lambda t: t[0][0])
@@ -137,10 +144,14 @@ class Measured:
 
     def cuts(self):
         """The barriers drawn as outlines: nothing beyond them belongs to the ground beside the road."""
-        return unary_union([LineString(p) for _, p in self.data.get("lines", [])])
+        return unary_union([LineString(p) for _, p in self.data.get("lines", [])] if "free" not in self else [])
 
     def barrier(self, points):
         """The kind of barrier at each point."""
+        if "fence" in self:
+            kinds, spots = zip(*[(kind, np.array(p, float)) for kind, p in self.data["fence"] if len(p)])
+            far = np.stack([cKDTree(p).query(points)[0] for p in spots])
+            return np.where(far.min(0) < 7, np.array(kinds, dtype=object)[far.argmin(0)], "armco")
         m, side = self.metres(points)
         kinds = np.full(len(points), "armco", dtype=object)
         for where, kind, rows in self.data["barriers"]:

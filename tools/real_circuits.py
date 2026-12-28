@@ -2,6 +2,7 @@
 
 import numpy as np
 
+import oasis
 from circuits import ground
 from scenery import arch, big_wheel, church, grid_shell, pagoda, round_tower, star_roof, temple, torii
 from venue import bull, coaster, pipeline, pump_jack, wing_slab
@@ -108,24 +109,27 @@ REAL = {
         "mounds": (3.6, 6.0), "palms_back": (12.5, 21.0),
         "belts": {"none": 0.2, "scrim": 4, "PALM": 9, "mound": 8, "cabins": 1.5, "TREE_BUSH": 2},
         "banks": [], "flag_rows": [(-260, -20, -1, 2.5), (860, 1040, -1, 2.5), (4980, 5080, 1, 2.5), (2230, 2390, 1, 2.5), (3380, 3580, 1, 2.5), (4260, 4420, -1, 2.5)], "villages": [(600, 700, -1, 12)], "drs": [(200, -1), (760, 1), (2750, 1)],
-        "skyline": [(150, 215, 3000, 20, 170), (330, 380, 2600, 14, 90)], "lattice": True,
+        "skyline": [], "lattice": True,
         "code": "sakhir", "origin": (50.5105, 26.0325), "height_limits": (-20, 200), "near": 1500,
         "shift": (0, 0), "straight": ((50.5103183, 26.0284805), (50.5106222, 26.0354215)), "middle": (0, 380),
         "lap": [4818385, 881756729, 881756728], "pit": [187123422],
         "name": "Rimal Sands", "seed": 63, "width": 14.0, "radius": 1230, "verge": 9, "start": 30, "grid": 20, "pit_straight": (-420, 330), "pit_ease": 60, "tightest": 17,
-        "garages": {"style": "tents", "fins": False, "lean": 0.4, "front": 27, "depth": 22, "bays": 44, "bay": 7.2, "middle": -42, "lane": 14.2, "floors": 2, "boxes": 13, "yard": 68, "side": 1, "roof_reach": 6.5},
-        "remove": [(-245, 34), (-230, 34), (330, 82), (-240, 72), (-170, 82), (-120, 82), (-68, 82), (-17, 82), (35, 82), (88, 82)],
-        "stand_options": {(-42, 33): {"skip": True}, (-55, -42): {"roof": "tents", "depth": 26}, (10, 125): {"roof": "tents", "depth": 24}, (390, -45): {"depth": 18}},
+        "height_fine": 0.5, "camber_fine": 0.8,
+        "garages": {"style": "suites", "front": 27, "depth": 22, "bays": 44, "bay": 7.2, "middle": -42, "lane": 14.2, "floors": 2, "boxes": 13, "yard": 68, "side": 1, "tower": 0, "guests": False}, "own_images": oasis.images,
+        "remove": [(561, 714), (550, 706), (545, 696), (632, 683), (606, 735), (536, 754), (582, 580), (497, 615), (581, 619), (538, 592), (559, 581), (628, 738), (-245, 34), (-230, 34), (330, 82), (-240, 72), (-170, 82), (-120, 82), (-68, 82), (-17, 82), (35, 82), (88, 82)],
+        "stand_options": {(-73, 55): {"skip": True}, (-50, -34): {"make": oasis.main_stand, "length": 357, "depth": 30}, (8, 134): {"make": oasis.back_stand, "length": 250, "depth": 22, "face": (8, 250)}, **{p: {"make": oasis.frame_stand, "depth": 20} for p in ((527, 217), (523, 299), (-663, 236), (392, -36), (-744, 97), (524, 135))}},
         "brake_boards": [(420, -1), (1225, -1), (1975, -1), (3165, 1), (4600, -1)],
         "screens": [(590, 1, 13, 8), (1400, -1, 13, 8), (2110, -1, 11, 8), (3310, 1, 11, 8), (4840, -1, 13, 9)],
         "bank": (14, 60), "height_smooth": 12, "cars": 1260, "parked": 0.6, "pitched_below": 0,
-        "ground_images": {"GRASS_A": ground((146, 132, 104), 7), "GRASS_B": ground((140, 125, 97), 8), "WOODLAND": ground((138, 126, 88), 9)},
+        "ground_images": {"GRASS_A": ground((118, 104, 92), 7), "GRASS_B": ground((112, 99, 87), 8), "WOODLAND": ground((108, 97, 80), 9)},
         "labels": {"GRASS_A": "SAND_NEAR", "GRASS_B": "SAND_FAR"},
         "trees": {"count": 1500, "space": 6, "canopy": 7, "loose": 0.02, "size": 0.55, "mix": {"PALM": 3, "TREE_BUSH": 7},
                   "rows": [((-220, -68), (125, -68)), ((215, -240), (215, -70)), ((262, -240), (262, -70)), ((290, 60), (290, 140)), ((375, 50), (375, 140)), ((130, 110), (230, 110)), ((-560, 60), (-480, 130)), ((480, 330), (470, 520)), ((540, 60), (560, 330))]},
-        "far": 8600, "far_look": {"wood": (136, 120, 90), "open": (150, 134, 105), "wood_slope": (0.03, 0.1), "fields": 0.12},
-        "look": {"wall": (216, 214, 208), "teeth": (150, 26, 36), "scrim": ((172, 30, 44), (240, 238, 232), (214, 190, 130)), "flags": [("v", [(236, 236, 232), (196, 30, 46), (196, 30, 46)]), (196, 30, 46), (214, 190, 130)], "turf": None, "seats": [(204, 190, 160), (168, 44, 44), (204, 190, 160)], "tent": (196, 190, 176), "house": (206, 190, 160), "house_b": (190, 168, 132), "shed": (186, 178, 160), "roof": (226, 220, 206), "paint": ((44, 104, 148), (150, 190, 196)), "runoff": (84, 82, 79), "dirt": (120, 102, 76), "palm": (84, 98, 54)},
-        "landmarks": [lambda c: c.drop(round_tower(), 330, 82)],
+        "far": 8600, "far_look": {"wood": (108, 96, 84), "open": (118, 104, 91), "wood_slope": (0.03, 0.1), "fields": 0.12},
+        "look": {"wall": (196, 184, 160), "wall_two": (44, 92, 146), "scrim": ((172, 30, 44), (240, 238, 232), (214, 190, 130)), "flags": [("v", [(236, 236, 232), (196, 30, 46), (196, 30, 46)]), (196, 30, 46), (214, 190, 130)], "turf": None, "asphalt": (76, 76, 76), "streets": (84, 83, 83), "coats": {"sand": (138, 121, 106), "sky": (52, 112, 170), "turf": (34, 74, 42)}, "gravel": (150, 138, 124), "seats": [(28, 66, 148), (30, 72, 158), (206, 170, 60), (26, 60, 140)], "tent": (196, 190, 176), "house": (206, 190, 160), "house_b": (190, 168, 132), "shed": (186, 178, 160), "roof": (226, 220, 206), "paint": ((44, 104, 148), (150, 190, 196)), "runoff": (84, 82, 79), "dirt": (120, 102, 76), "palm": (84, 98, 54)},
+        "landmarks": [lambda c: c.drop(oasis.round_house(), 331, 84.5), lambda c: c.drop(oasis.race_control(), -240, 25.5), lambda c: c.drop(oasis.score_tower(), 129, 29, np.pi / 2),
+                      lambda c: c.drop(oasis.dome(), -460, -70, 2.0), lambda c: c.drop(big_wheel(16), -323, -67, 0.3), lambda c: c.drop(oasis.solar_park(), 366, -160), lambda c: c.drop(oasis.theatre(), 546, 676),
+                      *[lambda c, x=x: c.drop(oasis.villa(), x, 82) for x in (-170, -120, -68, -17, 35, 88)]],
         "banners": [
             {"slot": "bridge_1", "kind": "bridge", "at": 230, "place": "Bridge over the main straight"},
             {"slot": "bridge_2", "kind": "bridge", "at": 1100, "place": "Bridge on the second straight"},
