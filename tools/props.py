@@ -71,6 +71,26 @@ def flatbed(k=0):
     return out
 
 
+def pickup(k=0):
+    """An open car of the marshals with a light bar."""
+    paint = ("COAT_WHITE", "SIGNAL_ORANGE")[k % 2]
+    out = {paint: [block([-2.6, 0.5, -0.92], [2.55, 1.05, 0.92], bottom=True), block([-0.35, 1.05, -0.86], [1.35, 1.78, 0.86])], "DARK_STEEL": [block([-0.4, 1.18, -0.88], [1.42, 1.62, 0.88]), block([-2.45, 1.0, -0.8], [-0.45, 1.07, 0.8])], "SIGNAL_ORANGE": [block([0.3, 1.78, -0.6], [0.55, 1.92, 0.6])]}
+    for x in (-1.65, 1.7):
+        for z in (-0.8, 0.8):
+            out["DARK_STEEL"].append(beam([x, 0.38, z - 0.14], [x, 0.38, z + 0.14], 0.76, sides=8))
+    return out
+
+
+def loader(high=3.7):
+    """A telescopic handler that lifts cars off the gravel; the arm looks to -x."""
+    out = {"SIGNAL_ORANGE": [block([-1.9, 0.75, -0.75], [2.3, 1.5, 0.75], bottom=True), beam([2.0, 2.0, 0.35], [-3.4, max(high - 0.5, 1.6), 0.35], 0.38)],
+           "DARK_STEEL": [block([-0.9, 1.5, -1.05], [0.7, 2.6, -0.1]), block([-3.8, max(high - 1.5, 0.6), -0.6], [-3.5, max(high - 0.4, 1.7), 1.2], bottom=True), beam([-3.7, max(high - 1.4, 0.7), 0.0], [-4.8, max(high - 1.4, 0.7), 0.0], 0.12), beam([-3.7, max(high - 1.4, 0.7), 0.7], [-4.8, max(high - 1.4, 0.7), 0.7], 0.12)]}
+    for x in (-1.3, 1.6):
+        for z in (-0.95, 0.95):
+            out["DARK_STEEL"].append(beam([x, 0.6, z - 0.22], [x, 0.6, z + 0.22], 1.2, sides=8))
+    return out
+
+
 def umbrella():
     """A big sunshade above a table."""
     a = np.linspace(0, 2 * np.pi, 9)
@@ -154,6 +174,8 @@ def model(kind, k, long, wide, high):
         return vn.stall(long, k)
     if kind in ("ambulance", "van"):          # drawn along z: turned by the caller
         return vn.rescue_van(0, 5 if kind == "ambulance" else 3)
+    if kind in ("pickup", "loader"):
+        return pickup(k) if kind == "pickup" else loader(high)
     return {"boom": boom, "antenna": antenna, "umbrella": umbrella, "speaker": speaker, "lift": lift}.get(kind, lambda: flatbed(k))()
 
 

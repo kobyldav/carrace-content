@@ -1779,10 +1779,11 @@ class RealCircuit(dt.Details, Circuit):
         self.signals = []
         count = round(self.length / 260)
         for m in self.spec.get("panels", np.arange(count) * self.length / count + 20):
+            m, known = m if isinstance(m, tuple) else (m, 0)
             i = self.at(m)
-            side = -np.sign(self.bend[self.at(m + 60)]) or 1
+            side = known or -np.sign(self.bend[self.at(m + 60)]) or 1
             sides = [(self.edge_of_track(m, s)[1] or 99, s) for s in (side, -side)]
-            d, side = sides[0] if sides[0][0] < 24 else min(sides)
+            d, side = sides[0] if sides[0][0] < (60 if known else 24) else min(sides)
             if d > 60:
                 continue
             p = self.out(i, side * d)
@@ -2233,6 +2234,15 @@ class RealCircuit(dt.Details, Circuit):
         rows, spots = [r for r, k in zip(rows, keep) if k], spots[keep]
         for (kind, _, _, high, wide), p, y in zip(rows, spots, self.surface(spots) - 0.15):
             near = self.near_tree.query(p)[0] < self.spec["trees"].get("detail", 56)
+            if kind == "palm":
+                self.palms = getattr(self, "palms", None) or [[sc.palm(self.rng, self.rng.uniform(6.5, 9.5), self.rng.uniform(0.9, 1.15), *some) for _ in range(10)] for some in ((), (9, 2))]
+                tree = {m: [{"vertices": q["vertices"].copy(), "faces": q["faces"]} for q in parts] for m, parts in self.palms[0 if near else 1][self.rng.integers(10)].items()}
+                top = max(q["vertices"][:, 1].max() for parts in tree.values() for q in parts)
+                for parts in tree.values():
+                    for q in parts:
+                        q["vertices"][:, :3] *= high / top
+                self.drop(tree, *p, self.rng.uniform(0, 6.28), y)
+                continue
             name = {"spruce": "TREE_PINE", "bush": "TREE_BUSH"}.get(kind, "TREE_OAK" if wide > high * 0.75 else "TREE_ROWAN")
             tree = {}
             for material, parts in self.broadleaf(name, near).items():

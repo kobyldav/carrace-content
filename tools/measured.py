@@ -14,7 +14,7 @@ areas     [[kind, [[x, z], ...], hole, ...], ...]       the same kinds as whole 
 barriers  [[side, kind, [[m, distance], ...]], ...]     armco, wall, tyres, tecpro
 lines     [[kind, [[x, z], ...]], ...]                  barriers as outlines, where metres and distances fold over
 props     [[kind, x, z, degrees, length, width, height], ...]    cranes, camera towers, tents, lorries, see props.py
-trees     [[kind, x, z, height, width], ...]    leaf, spruce or bush
+trees     [[kind, x, z, height, width], ...]    leaf, spruce, palm or bush
 masts     [[x, z, height], ...]                         tall floodlight poles, in place of lamps at even distances
 lawns     [[ring, hole, ...], ...]                      watered grass behind the barriers
 stands    [[[[x, z], ...], kind, height], ...]          open, roof or tents
