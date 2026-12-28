@@ -365,6 +365,11 @@ class MoreCircuit(base.RealCircuit):
             del out["lighting"]
         return out
 
+    def build_turf(self):
+        """Strips of green carpet behind the kerbs, only where nobody measured what lies there."""
+        if not (self.measured and "zones" in self.measured):
+            super().build_turf()
+
     def wear(self):
         """No road is even: long shallow waves, a few millimetres high, and a crossfall that is never quite the same."""
         size = self.spec.get("uneven")

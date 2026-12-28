@@ -430,7 +430,10 @@ class RealCircuit(dt.Details, Circuit):
             self.land.exact = true_ground(spots)
         d, i = tree.query(self.lane)
         beside_road = self.heights[i] + self.tilt[i] * np.clip(((self.lane - self.path[i]) * self.right[i]).sum(1), -half, half)
-        lane_height = beside_road * smoothstep(30, 12, d) + self.land.natural(self.lane) * (1 - smoothstep(30, 12, d))
+        ground = self.land.natural(self.lane)
+        if self.measured and "heights" in self.measured:          # the coarse map is off by as much here as under the road beside it
+            ground = ground + gaussian_filter1d(self.heights - self.land.natural(self.path), 6, mode="wrap")[i] * smoothstep(120, 40, d)
+        lane_height = beside_road * smoothstep(30, 12, d) + ground * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + garage.get("level", 40)) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
@@ -577,7 +580,7 @@ class RealCircuit(dt.Details, Circuit):
             plan = self.measured.data["woods"]
             seen = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in plan["shapes"]]).difference(unary_union([p.buffer(4) for p, _ in self.ponds]))
             near = LineString(self.path).buffer(plan["reach"])
-            self.woods = whole(self.woods.difference(near).union(seen).difference(unary_union(off)).buffer(-1).buffer(1).simplify(0.5))
+            self.woods = whole(self.woods.difference(near).union(seen).difference(unary_union(off + [self.free.buffer(6), self.streets])).buffer(-1).buffer(1).simplify(0.5))
         self.fields = self.cover(("farmland",))
         self.scrub = self.cover(("scrub",))
 
