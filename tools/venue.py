@@ -440,6 +440,20 @@ def tyre_marks():
     return Image.fromarray(image, "RGBA")
 
 
+def patches():
+    """Newer, darker asphalt laid into an old road, four strengths side by side. u runs once along the patch, with a sealed joint at each end."""
+    rng = np.random.default_rng(83)
+    alpha = np.zeros((256, 512))
+    for k, strength in enumerate((0.10, 0.17, 0.25, 0.34)):
+        grain = gaussian_filter(rng.normal(0, 1, (64, 512)), (2, 9))
+        alpha[k * 64: k * 64 + 64] = strength * (1 + 0.16 * grain / grain.std())
+    alpha[:, :2] = alpha[:, -2:] = 0.55
+    image = np.zeros((256, 512, 4), np.uint8)
+    image[..., :3] = (14, 14, 15)
+    image[..., 3] = np.uint8(np.clip(alpha, 0, 1) * 255)
+    return Image.fromarray(image, "RGBA")
+
+
 def edge_wear(colour, seed=5, reach=0.55, force=0.8):
     """Dust and bare soil that creep in from one long edge (v = 0) in tufts and tongues. u runs along the edge for 24 m."""
     rng = np.random.default_rng(seed)

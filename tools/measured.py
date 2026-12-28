@@ -14,6 +14,7 @@ areas     [[kind, [[x, z], ...]], ...]                  the same kinds as whole 
 barriers  [[side, kind, [[m, distance], ...]], ...]     armco, wall, tyres, tecpro
 lines     [[kind, [[x, z], ...]], ...]                  barriers as outlines, where metres and distances fold over
 stands    [[[[x, z], ...], kind, height], ...]          open or roof
+patches   [[m0, m1, left, right, strength], ...]        newer asphalt on the road, 0 weak to 3 strong; left and right as in edges, null for the whole width
 posts     [[x, z], ...]                                 marshal posts
 """
 import json

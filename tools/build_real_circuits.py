@@ -419,9 +419,13 @@ class RealCircuit(dt.Details, Circuit):
         self.pit = (max(lines_of(self.pit), key=lambda g: g.area) if self.dig.is_empty else self.pit).buffer(0)
         # Heights near the road and the pit lane.
         tree = cKDTree(self.path)
+        spots = self.measured.rows("terrain") if self.measured and "terrain" in self.measured else np.zeros((0, 3))
+        true_ground = lambda q: Residual(q[:, :2], q[:, 2] + self.land.zero - self.base - self.land.natural(q[:, :2]))
+        if len(spots):
+            self.land.exact = true_ground(spots)
         d, i = tree.query(self.lane)
         beside_road = self.heights[i] + self.tilt[i] * np.clip(((self.lane - self.path[i]) * self.right[i]).sum(1), -half, half)
-        lane_height = beside_road * smoothstep(30, 12, d) + (self.land.raster(self.map["ground"], self.lane) - self.base) * (1 - smoothstep(30, 12, d))
+        lane_height = beside_road * smoothstep(30, 12, d) + self.land.natural(self.lane) * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + garage.get("level", 40)) & (np.abs(self.lane[:, 1]) < 45)
         self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
@@ -448,11 +452,9 @@ class RealCircuit(dt.Details, Circuit):
         self.lane_height = self.lane_height - self.dip
         self.road_points = 5 * (~self.deck).sum()
         self.near_tree = cKDTree(self.near_points)
-        if self.measured and "terrain" in self.measured:
-            spots = self.measured.rows("terrain")
-            keep = cKDTree(self.lane).query(spots[:, :2])[0] > 9
-            spots = spots[keep]
-            self.land.exact = Residual(spots[:, :2], spots[:, 2] + self.land.zero - self.base - self.land.natural(spots[:, :2]))
+        if len(spots):          # next to the pit lane its own height counts
+            self.land.exact = None
+            self.land.exact = true_ground(spots[cKDTree(self.lane).query(spots[:, :2])[0] > 9])
         self.tree = tree
         a, b = spec["pit_straight"]
         reach = garage.get("yard", 60)
@@ -685,6 +687,7 @@ class RealCircuit(dt.Details, Circuit):
         self.build_bands()
         self.build_turf()
         self.build_marks()
+        self.build_patches()
         self.build_sausages()
         self.build_names()
         self.build_wear()
@@ -768,6 +771,18 @@ class RealCircuit(dt.Details, Circuit):
             rows[..., 1] = self.surface(rows[..., [0, 2]].reshape(-1, 2)).reshape(rows.shape[:2]) + lift
             self.add(material, upright(sheet(rows, uv)))
 
+    def build_patches(self):
+        """Stretches of the road that were paved anew and show darker."""
+        for m0, m1, left, right, strength in (self.measured.data.get("patches", []) if self.measured else []):
+            a, b = self.tree.query(self.measured.place([m0, m1], [0, 0]))[1]
+            run = self.span(a * STEP, b * STEP)
+            inner = self.half - 0.35
+            sides = [side * inner if d is None else float(np.clip(d, -inner, inner)) for side, d in ((-1, left), (1, right))]
+            across = np.linspace(*sides, 4)
+            rows = np.stack([self.offset(run, np.full(len(run), d), 0.008) for d in across], 1)
+            uv = np.stack(np.broadcast_arrays(np.linspace(0, 1, len(run))[:, None], (np.linspace(0.02, 0.98, 4) + strength)[None] / 4), -1)
+            self.add("ASPHALT_PATCH", upright(sheet(rows, uv)))
+
     def build_wear(self):
         """The edge of the road is never clean: bare soil beside it, or sand that the wind blows onto the asphalt."""
         sand = "dunes" in self.spec
@@ -847,6 +862,8 @@ class RealCircuit(dt.Details, Circuit):
     def build_turf(self):
         """Artificial grass behind the kerbs, where no asphalt follows them."""
         if "turf" in self.spec.get("look", {}) and not self.spec["look"]["turf"]:
+            return
+        if self.measured and "kerbs" in self.measured:          # the painted strips are listed with the kerbs
             return
         for side in (-1, 1):
             keep = self.kerbs[side].copy()
@@ -1146,6 +1163,7 @@ class RealCircuit(dt.Details, Circuit):
             "TEAM_KIT": (vn.kit_colours(), None, 0.4, 400), "PIT_CONCRETE": (vn.slabs(), None, 0.95, 400),
             "ASPHALT_PLAIN": (sc.shade(Image.new("RGB", (1024, 1024), look.get("streets", (86, 86, 86))), 31, 0.05, (0.7, 3, 40)), None, 1.0, 400),
             "EDGE_WEAR": (vn.edge_wear((114, 103, 84), reach=0.5, force=0.8) if "dunes" in s else vn.edge_wear(look.get("soil", (88, 80, 58)), force=0.6), "BLEND", 1.0, 200),
+            "ASPHALT_PATCH": (vn.patches(), "BLEND", 1.0, 200),
             "TYRE_MARKS": (vn.tyre_marks(), "BLEND", 0.8, 160),
             "KERB_FLAT": (sc.shade(Image.new("RGB", (128, 128), look.get("kerb_flat", (52, 128, 104))), 64, 0.07, (0.8, 5)), None, 0.95, 250),
             **{f"KERB_{k.upper()}": (vn.kerb(blocks=c), None, 0.9, 250) for k, c in KERBS.items()},
@@ -1171,7 +1189,7 @@ class RealCircuit(dt.Details, Circuit):
             "SEA": (sc.shade(Image.new("RGB", (512, 512), look.get("water", (26, 44, 50))), 26, 0.12, (2, 7)), None, 0.15, 6000),
         }
 
-    even = ("EDGE_WEAR", "TYRE_MARKS")
+    even = ("EDGE_WEAR", "TYRE_MARKS", "ASPHALT_PATCH")
     glow = {"TUNNEL_LIGHT": 1.0, "LED_SCREEN": 0.85, "LAMP_FACE": 1.0, "GARAGE_ROOM": 0.35}
     # Windows that show light after dark: strength, size of a pane in the picture (x, y), share of lit panes.
     WINDOWS = {"GLASS_FRONT": (0.17, 128, 256, 0.7), "GLASS_CURTAIN": (0.15, 1024, 512, 1.0), "STAND_BACK": (0.14, 64, 128, 0.5), "HOUSE_WALL": (0.17, 64, 128, 0.4), "HOUSE_WALL_B": (0.17, 64, 128, 0.4), "HALL_WALL": (0.06, 1024, 512, 1.0), "SKYLINE": (0.4, 10, 12, 0.35)}
