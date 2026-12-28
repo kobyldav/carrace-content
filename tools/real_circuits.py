@@ -4,7 +4,7 @@ import numpy as np
 
 from circuits import ground
 from scenery import arch, big_wheel, church, grid_shell, pagoda, round_tower, star_roof, temple, torii
-from venue import bull, coaster, pipeline, pump_jack, wing_bridge
+from venue import bull, coaster, pipeline, pump_jack, wing_slab
 
 
 REAL = {
@@ -239,9 +239,8 @@ REAL = {
     },
     "track-jinlin": {
         "turns": [480, 568, 672, 792, 1108, 1356, 1844, 2080, 2316, 2428, 2908, 2984, 3152, 4560, 4640, 4924], "hills": 4, "names": 6, "avenues": {"kind": "TREE_ROWAN", "gap": 13, "count": 420}, "groves": (110, 14, 34), "karts": [329189199, 329189200, 329189201, 329189202, 329189204],
-        "tones": {"GRASS_A": (78, 96, 52), "GRASS_B": (80, 96, 54)}, "dry": 0.7,
-        "pavilions": (320, 400), "stands_at": [(1860, 1, 100, 18, {}), (2330, 1, 90, 16, {}), (4610, -1, 130, 22, {}), (1370, -1, 90, 18, {})],
-        "height_fix": [(190, 780, 5.5), (2250, 3150, 2.5)],
+        "tones": {"GRASS_A": (110, 102, 72), "GRASS_B": (106, 102, 70), "GRAVEL": (160, 143, 112)}, "dry": 0.7,
+        "pavilions": (320, 400), "gantries": [922, 1176, 1540, 1892, 2665, 3806, 4234, 4861],
         "rows_back": (11.5, 18.0, 26.0),
         "belts": {"none": 0.4, "scrim": 2.5, "TREE_OAK": 7, "TREE_ROWAN": 4, "TREE_BUSH": 2, "mound": 2, "cabins": 1},
         "banks": [], "flag_rows": [(1000, 1200, 1, 2.5), (3700, 4100, -1, 2.5), (2540, 2720, 1, 2.5), (4640, 4860, -1, 2.5)], "villages": [(500, 560, -1, 12)], "drs": [(5200, -1), (3700, 1)],
@@ -249,15 +248,11 @@ REAL = {
         "code": "shanghai", "raceways": "shanghai.pkl", "origin": (121.2212, 31.3374), "height_limits": (-4, 40), "near": 1450, "blur": (2.5, 7),
         "shift": (40, 4.15), "straight": ((121.2226646, 31.337732700000004), (121.21864110000001, 31.336924300000003)), "middle": (-40, 330),
         "lap": [156328670], "pit": [107371147, 107371138],
-        "name": "Jinlin", "banked": [(2945, 3350, 0.08)], "widths": [(250, 480, 1.12), (1300, 1420, 1.15), (2940, 3360, 1.06), (4490, 4640, 1.32), (4900, 4980, 1.05)], "seed": 96, "width": 14.0, "radius": 1230, "verge": 8, "start": 80, "grid": 20, "pit_straight": (-330, 230), "pit_ease": 60, "tightest": 14,
+        "name": "Jinlin", "seed": 96, "width": 14.6, "radius": 1230, "verge": 8, "start": 80, "grid": 20, "pit_straight": (-330, 230), "pit_ease": 60, "tightest": 14,
         "garages": {"style": "wing", "lean": 0.9, "front": 27, "depth": 32, "bays": 44, "bay": 7.4, "middle": 0, "lane": 14.5, "floors": 3, "boxes": 13, "yard": 46, "roof_reach": 9},
         "remove": [(0, 43)], "glass": {},
-        "tarmac": [(270, 480, -1, 26, {"lead": 0.5}), (560, 740, 1, 16, {}), (1290, 1430, -1, 34, {"lead": 0.5}), (1690, 1960, 1, 16, {}), (1990, 2230, -1, 16, {}), (2270, 2400, 1, 14, {}), (2400, 2500, 1, 14, {}), (2880, 2980, 1, 16, {}),
-                   (3080, 3330, -1, 20, {}), (4530, 4690, -1, 48, {"lead": 0.55}), (4900, 5010, 1, 14, {})],
-        "gravel": [(330, 480, -1, 12, {"gap": 29}), (580, 720, 1, 11, {"gap": 19}), (1330, 1420, -1, 12, {"gap": 37}), (1730, 1930, 1, 14, {"gap": 19}), (2030, 2210, -1, 14, {"gap": 19}), (3110, 3310, -1, 16, {"gap": 23}), (4580, 4680, -1, 12, {"gap": 50})],
         "paint": [], "hard": [(5060, 245, -1, 7), (5060, 245, 1, 4)],
-        "verges": [(0, 250, -1, 5), (5060, 5450, -1, 5)],
-        "stand_options": {(0, 0): {"skip": True}, (-483, -214): {"skip": True}, (-601, -166): {"skip": True}, (362, -40): {"depth": 26, "roof": True}, (495, -33): {"depth": 26, "roof": True}, (535, 92): {"depth": 28, "length": 180}},
+        "stand_options": {(0, 0): {"skip": True}, (362, -40): {"depth": 26}, (495, -33): {"depth": 26}, (535, 92): {"depth": 28, "length": 180}},
         "stands": [([(-131, -64), (131, -64), (131, -17), (-131, -17)], {"roof": True, "depth": 24, "upper": 22}),
                    ([(-543, -335), (-515, -345), (-418, -83), (-446, -72)], {"depth": 24, "canopies": (15.5, 17, 27)}),
                    ([(-652, -302), (-624, -312), (-532, -30), (-560, -20)], {"depth": 24, "canopies": (15.5, 17, 27)})],
@@ -267,13 +262,13 @@ REAL = {
         "trees": {"count": 5200, "space": 5.5, "canopy": 9, "loose": 0.05, "size": 0.85, "mix": {"TREE_OAK": 4, "TREE_ROWAN": 3, "TREE_BUSH": 3}, "row_kind": "TREE_OAK",
                   "rows": [((-230, -110), (250, -110)), ((-230, -128), (250, -128)), ((-560, 60), (-400, 500)), ((-575, 66), (-415, 506)), ((560, 220), (640, 640)), ((-400, 540), (-260, 900))]},
         "far": 8600, "far_look": {"wood": (66, 80, 54), "open": (112, 114, 92), "wood_slope": (0.05, 0.15)},
-        "look": {"waves": ((214, 160, 48), (160, 28, 32)), "tiles": (70, 74, 80), "scrim": ((160, 26, 32), (240, 214, 120), (236, 236, 232)), "flags": [(206, 32, 36), (206, 32, 36), (226, 190, 70)], "seats": [(176, 34, 38), (206, 206, 204), (176, 34, 38)], "tent": (226, 228, 228), "house": (214, 216, 218), "house_b": (176, 180, 186), "roof": (196, 200, 204), "wall": (120, 22, 28), "accent": (150, 30, 34), "bands": [(0, 1.8, (40, 78, 58)), (1.8, 2.0, (190, 190, 186)), (4.6, 7.6, (120, 32, 34)), (8.0, 8.8, (150, 128, 60))]},
-        "landmarks": [lambda c: [c.drop(wing_bridge(150, 34, 20, 15, (-46, 52)), x, 2, 0, 0) for x in (-178, 178)]],
+        "look": {"tyres": ((22, 84, 76), (34, 104, 94)), "waves": ((214, 160, 48), (160, 28, 32)), "tiles": (206, 206, 200), "scrim": ((160, 26, 32), (240, 214, 120), (236, 236, 232)), "flags": [(206, 32, 36), (206, 32, 36), (226, 190, 70)], "seats": [(176, 34, 38), (206, 206, 204), (176, 34, 38)], "tent": (226, 228, 228), "house": (214, 216, 218), "house_b": (176, 180, 186), "roof": (196, 200, 204), "wall": (120, 22, 28), "accent": (150, 30, 34), "bands": [(0, 1.8, (40, 78, 58)), (1.8, 2.0, (190, 190, 186)), (4.6, 7.6, (120, 32, 34)), (8.0, 8.8, (150, 128, 60))]},
+        "landmarks": [lambda c: [c.drop(wing_slab(140, 32, 20, 12, (-46, 52)), x, 5, 0, 0) for x in (-178, 178)]],
         "banners": [
             {"slot": "bridge_1", "kind": "bridge", "at": 5380, "place": "Bridge over the main straight"},
-            {"slot": "bridge_2", "kind": "bridge", "at": 900, "place": "Bridge on the run to the hairpin"},
-            {"slot": "bridge_3", "kind": "bridge", "at": 2640, "place": "Bridge in the infield"},
-            {"slot": "bridge_4", "kind": "bridge", "at": 3900, "place": "Bridge on the long back straight"},
+            {"slot": "bridge_2", "kind": "bridge", "at": 1000, "place": "Bridge on the run to the hairpin"},
+            {"slot": "bridge_3", "kind": "bridge", "at": 2560, "place": "Bridge in the infield"},
+            {"slot": "bridge_4", "kind": "bridge", "at": 4000, "place": "Bridge on the long back straight"},
             {"slot": "straight_1", "kind": "row", "from": 5180, "to": 5420, "side": -1, "place": "Boards along the main straight"},
             {"slot": "turn_1", "kind": "row", "from": 290, "to": 470, "side": -1, "place": "Boards outside turn 1"},
             {"slot": "turn_3", "kind": "row", "from": 580, "to": 720, "side": 1, "place": "Boards outside turn 3"},

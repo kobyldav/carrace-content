@@ -648,6 +648,31 @@ def wing_bridge(length=140.0, wide=30.0, floor=22.0, high=13.0, legs=()):
     return out
 
 
+def wing_slab(length=140.0, wide=34.0, floor=22.0, high=11.0, legs=()):
+    """A long building across the road (axis z) like the wing of an aeroplane: straight in plan, thin at both ends."""
+    out = {"STAND_ROOF": [], "GLASS_CURTAIN": [], "STAND_CONCRETE": [], "STAND_STEEL": []}
+    u = np.linspace(-1, 1, 15)
+    thick = 0.18 + 0.82 * np.sqrt(np.clip(1 - np.abs(u) ** 3, 0, 1))
+    top, low, z, w = floor + high * thick, np.full(len(u), floor), u * length / 2, wide / 2
+    for k in range(len(u) - 1):
+        a, b = k, k + 1
+        plates = {"STAND_ROOF": [[(-w, top[a], z[a]), (-w, top[b], z[b]), (w, top[b], z[b]), (w, top[a], z[a])]],
+                  "STAND_CONCRETE": [[(-w, low[a], z[a]), (w, low[a], z[a]), (w, low[b], z[b]), (-w, low[b], z[b])]],
+                  "GLASS_CURTAIN": [[(side * w * 0.97, low[a], z[a]), (side * w * 0.97, low[b], z[b]), (side * w * 0.97, top[b], z[b]), (side * w * 0.97, top[a], z[a])][::side] for side in (-1, 1)]}
+        for name, shapes in plates.items():
+            for corners in shapes:
+                uv = [[(p[2] + p[0]) / 12, (p[1] if name == "GLASS_CURTAIN" else p[0]) / 12] for p in corners]
+                out[name] += [quads([corners], [uv]), quads([corners[::-1]], [uv[::-1]])]
+        for side in (-1, 1):
+            out["STAND_STEEL"].append(beam([side * w, low[a], z[a]], [side * w, top[b], z[b]], 0.35, sides=4))
+            out["STAND_STEEL"].append(beam([side * w, top[a], z[a]], [side * w, top[b], z[b]], 0.5, sides=4))
+            out["STAND_STEEL"].append(beam([side * w, low[a], z[a]], [side * w, low[b], z[b]], 0.5, sides=4))
+    for at in legs:
+        for x in (-wide * 0.27, wide * 0.27):
+            out["STAND_CONCRETE"].append(block([x - 1.8, -3, at - 3.2], [x + 1.8, floor + 0.5, at + 3.2]))
+    return out
+
+
 def lotus(radius=14.0, high=17.0, turns=18):
     """A membrane roof like a leaf on a stalk: the edge is scalloped and higher than the middle."""
     out = {"TENT": [], "STAND_STEEL": []}
