@@ -411,10 +411,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-aldermoor/bridge_1` | 8:1 | Bridge at the start of the main straight |  |
-| `track-aldermoor/bridge_2` | 8:1 | Bridge on the second straight |  |
+| `track-aldermoor/bridge_1` | 8:1 | Bridge at the pit entry |  |
+| `track-aldermoor/bridge_2` | 8:1 | Road bridge on the second straight |  |
 | `track-aldermoor/bridge_3` | 8:1 | Bridge on the old main straight |  |
-| `track-aldermoor/bridge_4` | 8:1 | Bridge on the long straight |  |
+| `track-aldermoor/bridge_4` | 8:1 | Road bridge on the long straight |  |
 | `track-aldermoor/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-aldermoor/tower_1` | 1:1 | Tower at turn 1 |  |
 | `track-aldermoor/tower_2` | 1:1 | Tower at the hairpin |  |
@@ -489,13 +489,13 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-lagoverde/bridge_1` | 8:1 | Bridge over the main straight |  |
+| `track-lagoverde/bridge_1` | 8:1 | Footbridge over the main straight |  |
 | `track-lagoverde/bridge_2` | 8:1 | Bridge on the back straight |  |
-| `track-lagoverde/bridge_3` | 8:1 | Bridge on the run down to the lake |  |
-| `track-lagoverde/bridge_4` | 8:1 | Bridge on the climb |  |
+| `track-lagoverde/bridge_3` | 8:1 | Bridge at the top of the climb |  |
+| `track-lagoverde/bridge_4` | 8:1 | Bridge before the main straight |  |
 | `track-lagoverde/climb` | 4:1 | Boards on the climb to the finish |  |
 | `track-lagoverde/straight_1` | 4:1 | Boards along the main straight |  |
-| `track-lagoverde/tower_1` | 1:1 | Tower at turn 1 |  |
+| `track-lagoverde/tower_1` | 1:1 | Tower at turn 2 |  |
 | `track-lagoverde/tower_2` | 1:1 | Tower at turn 4 |  |
 | `track-lagoverde/turn_1` | 4:1 | Boards outside turn 1 |  |
 | `track-lagoverde/turn_10` | 4:1 | Boards outside the slow right |  |
@@ -583,10 +583,10 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-verdano/bridge_1` | 8:1 | Bridge over the main straight |  |
+| `track-verdano/bridge_1` | 8:1 | Bridge at the start of the main straight |  |
 | `track-verdano/bridge_2` | 8:1 | Bridge on the run to the second chicane |  |
-| `track-verdano/bridge_3` | 8:1 | Bridge on the run to the third chicane |  |
-| `track-verdano/bridge_4` | 8:1 | Bridge on the back straight |  |
+| `track-verdano/bridge_3` | 8:1 | Footbridge after the third chicane |  |
+| `track-verdano/bridge_4` | 8:1 | Footbridge on the back straight |  |
 | `track-verdano/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-verdano/tower_1` | 1:1 | Tower at the first chicane |  |
 | `track-verdano/tower_2` | 1:1 | Tower at the last corner |  |
