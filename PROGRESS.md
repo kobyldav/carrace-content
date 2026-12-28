@@ -97,7 +97,7 @@ Built with `tools/build_more.py` from `tools/more_circuits.py`; own buildings ar
 - Published on 26 December 2026.
 
 ## Second version: corrected against the real circuits, 28 December 2026
-Not on the main branch yet.
+Published on 28 December 2026 (packages, pictures and catalog only; tools and measurements stay on this branch).
 - Measured from aerial pictures: road edges, kerbs, run-off, barriers, stands, tree cover. Heights from timing telemetry, gaps filled from the terrain map. All of it is in `maps/<key>.measured.json`, read by `tools/measured.py`.
 - Port Helene: the picture shows ordinary streets, so barriers, escape roads and stands follow descriptions of the race, not the picture.
 - Checked on a computer: 7 rivals with a forced stop each finished on all four; 5 rivals finished in game versions 31004 and 31005.
