@@ -26,7 +26,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-PAINT = {"green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46), "white": (176, 176, 172)}          # painted asphalt
+PAINT = {"white": (176, 176, 172), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46)}          # painted asphalt; where two overlap, the first is seen
 
 
 KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "greenyellow": ((28, 108, 62), (214, 186, 52))}

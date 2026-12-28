@@ -508,8 +508,8 @@ class RealCircuit(dt.Details, Circuit):
 
         keep = self.road.union(self.pit.buffer(1.0)).union(self.garages.buffer(2))
         paint = [self.zone(*z[:4], **z[4]) for z in spec.get("paint", [])]
-        tarmac = [self.zone(*z[:4], **z[4]) for z in spec["tarmac"]] + [Polygon(p) for p in spec.get("tarmac_areas", [])]
-        gravel = [self.zone(*z[:4], **z[4]) for z in spec["gravel"]]
+        tarmac = [self.zone(*z[:4], **z[4]) for z in spec.get("tarmac", [])] + [Polygon(p) for p in spec.get("tarmac_areas", [])]
+        gravel = [self.zone(*z[:4], **z[4]) for z in spec.get("gravel", [])]
         self.paint = whole(unary_union(paint).difference(keep)) if paint else Polygon()
         self.tarmac = whole(unary_union(tarmac).difference(keep)) if tarmac else Polygon()
         self.banded = self.tarmac
