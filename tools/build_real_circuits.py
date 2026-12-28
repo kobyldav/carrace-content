@@ -162,7 +162,7 @@ class RealCircuit(dt.Details, Circuit):
         raw = self.land.raster(self.map["ground"], self.path)
         soft = gaussian_filter1d(raw, self.spec.get("height_smooth", 11), mode="wrap")
         if self.measured and "heights" in self.measured:
-            exact = self.measured.along("heights", self.measured.metres(self.path)[0])[:, 0]
+            exact = self.measured.along("heights", self.measured.lap(self.path))[:, 0]
             self.land.zero = np.median(raw - exact)
             soft = gaussian_filter1d(exact, 1.5, mode="wrap") + self.land.zero
         zone = (np.abs(self.path[:, 1]) < 3) & (self.path[:, 0] > a) & (self.path[:, 0] < b)
@@ -249,7 +249,7 @@ class RealCircuit(dt.Details, Circuit):
             for k in ("over", "under"):
                 level = level * smoothstep(40, 110, np.abs((at - cross[k] + n * STEP / 2) % (n * STEP) - n * STEP / 2))
         if exact:
-            slope = self.measured.along("cross", self.measured.metres(self.path)[0])[:, 0] / 100
+            slope = self.measured.along("cross", self.measured.lap(self.path))[:, 0] / 100
             return gaussian_filter1d(slope * level, 2, mode="wrap") * self.wide
         return gaussian_filter1d(-np.sign(bend) * lean * level, 7, mode="wrap")
 

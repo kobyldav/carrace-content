@@ -69,6 +69,17 @@ class Measured:
         along = (off * np.c_[self.unit[near][:, 1], -self.unit[near][:, 0]]).sum(1)
         return (near * self.step + along) % self.length, np.where((off * self.unit[near]).sum(1) < 0, -1, 1)
 
+    def lap(self, path):
+        """Metres of a whole lap's points in order. Where the lap crosses itself, the nearest point may be on the other road."""
+        n, count = len(self.path), len(path)
+        guess = np.round(np.arange(count) * n / count).astype(int)
+        reach = np.arange(-15, 16)
+        index = (guess[:, None] + reach) % n
+        near = index[np.arange(count), np.hypot(*(self.path[index] - path[:, None]).transpose(2, 0, 1)).argmin(1)]
+        off = path - self.path[near]
+        along = (off * np.c_[self.unit[near][:, 1], -self.unit[near][:, 0]]).sum(1)
+        return (near * self.step + along) % self.length
+
     def run(self, side, rows, near=None, step=2.0):
         """The ground between two lines beside the lap; rows are [m, near, far]."""
         rows = np.array(rows, float)
