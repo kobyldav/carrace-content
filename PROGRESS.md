@@ -47,6 +47,24 @@ Load at 13 cockpit points, fewest shadows, published -> second version (not comp
 | track-lagoon | 513 -> 543 | 757 -> 814 | 336k -> 385k | 13.9 MB |
 | track-jinlin | 559 -> 586 | 866 -> 872 | 494k -> 562k | 19.7 MB |
 
+## Third version, 28 December (on `circuits-2025`, not published yet): measured against the real circuits
+- `maps/<key>.measured.json` holds what was measured: both road edges every 4 m, height every 8 m, kerbs, run-off surfaces, barriers with their kind, stands. `tools/measured.py` explains the format, the builder prefers it to the estimates.
+- Lap / climb: Steinfeld 4272 m / 64 m, Rimal Sands 5329 / 17, Azure Marina 5191 / 11, Jinlin 5328 / 7, Tsubaki 5745 / 40.
+- Races on a computer: newest version with two forced stops per rival, versions 31004 and 31005 without; four rivals on each of the six circuits, nobody stuck.
+- Lap times differ from the published packages, so the car career needs new targets.
+- Still estimates: camber except at Valbrume, how the buildings look, pit buildings; trees stand in woods of the map, not one by one.
+
+Load at 12 cockpit points, fewest shadows, published -> third version:
+
+| Key | Draw calls mean | peak | Primitives mean | peak | Package |
+| --- | --- | --- | --- | --- | --- |
+| track-steinfeld | 534 -> 546 | 719 -> 704 | 181k -> 222k | 319k -> 375k | 16.4 MB |
+| track-valbrume | 529 -> 559 | 804 -> 857 | 269k -> 279k | 510k -> 530k | 21.8 MB |
+| track-rimal | 547 -> 581 | 765 -> 794 | 259k -> 320k | 414k -> 506k | 18.2 MB |
+| track-lagoon | 502 -> 537 | 829 -> 923 | 185k -> 220k | 381k -> 490k | 16.0 MB |
+| track-jinlin | 515 -> 553 | 727 -> 787 | 243k -> 284k | 404k -> 470k | 20.3 MB |
+| track-tsubaki | 562 -> 600 | 849 -> 878 | 240k -> 272k | 507k -> 569k | 21.7 MB |
+
 ## Quality against Singapore
 - Level or better: run-off, kerbs, boards, stands, trees, landmarks, distant scenery.
 - Below: signs and small print at the roadside are repeated more often; no photographed textures.

@@ -11,8 +11,10 @@ Contains
   and Overture Maps Foundation: https://overturemaps.org
 - Heights from Terrain Tiles: https://registry.opendata.aws/terrain-tiles/
   (sources: https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- Edges, kerbs, surfaces and heights measured on open data of the Service public de Wallonie (SPW), CC BY 4.0:
+  https://geoportail.wallonie.be
 
-The map data used is in maps/track-valbrume.json.gz of https://github.com/kobyldav/carrace-content .
+The map data used is in maps/track-valbrume.json.gz and maps/track-valbrume.measured.json of https://github.com/kobyldav/carrace-content .
 
 The circuit is not connected with or endorsed by any real venue or by the
 authors above. The work is provided as is, without warranties.
