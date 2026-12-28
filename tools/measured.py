@@ -7,6 +7,7 @@ edges     [[m, left, right], ...]                       the white lines, left ne
 heights   [[m, y], ...]                                 along the middle of the road
 cross     [[m, percent], ...]                           above zero when the right side is higher
 terrain   [[x, z, y], ...]                              heights of the ground beside the road, same zero as heights
+trees     {"reach": metres, "spots": [[x, z, kind, height], ...]}   every tree within reach of the lap; kind tree, palm or bush
 lane      [[x, z, y], ...]                              the pit lane, same zero as heights; then the main straight keeps its real shape and the pits get their own level
 kerbs     [[m0, m1, side, width, kind], ...]            block or redwhite in the colours of the circuit, one of KERBS, flat for a painted strip;
                                                         a sixth entry gives its heights above the plane of the road at 0, 35, 70 and 100 % of its width

@@ -99,6 +99,10 @@ class RealLand:
         flat = smoothstep(2 if c.own_level() else 35, 0, shapely.distance(c.level_zone, shapely.points(p)))
         flat = np.where(flat < 1, flat * smoothstep(3, 16, distance[:, 0]), flat)          # beside a road that passes close by, the road decides
         out = out * (1 - flat) + (c.level + p[:, 0] * c.grade) * flat
+        if c.own_level() and hasattr(c, "wall_z"):          # between the road and the pit wall the road's height, the step is hidden in the wall
+            x0, x1 = c.wall_ends
+            along = np.clip(np.minimum(p[:, 0] - x0 + 6, x1 + 6 - p[:, 0]) / 6, 0, 1) * (p[:, 1] * c.side > 5)
+            out = out + (c.road_y(p[:, 0], c.side * c.half) - out) * along * smoothstep(c.wall_z + 0.75, c.wall_z + 0.3, p[:, 1] * c.side)
         for pond, level in c.ponds:
             wet = shapely.distance(pond, shapely.points(p))
             out = np.where(wet < 12, np.minimum(out, level - 1.2 + 1.4 * smoothstep(0, 12, wet)) * smoothstep(12, 6, wet) + out * (1 - smoothstep(12, 6, wet)), out)
@@ -180,10 +184,10 @@ class RealCircuit(dt.Details, Circuit):
         file = MAPS / f"{self.key}.measured.json"
         self.measured = Measured(file, self.path, STEP) if file.exists() else None
         if self.measured and (aside := self.spec.get("aside")):
-            for name in ("areas", "lines", "stands", "posts", "woods"):
+            for name in ("areas", "lines", "stands", "posts", "woods", "trees"):
                 if name in self.measured.data:
                     part = self.measured.data[name]
-                    self.measured.data[name] = {**part, "shapes": sideways(part["shapes"], aside)} if name == "woods" else sideways(part, aside)
+                    self.measured.data[name] = {**part, "shapes": sideways(part["shapes"], aside)} if name == "woods" else {**part, "spots": [[x, z - aside, *rest] for x, z, *rest in part["spots"]]} if name == "trees" else sideways(part, aside)
             for spot in self.measured.data.get("terrain", []) + self.measured.data.get("lane", []):
                 spot[1] -= aside
         wide = self.true_edges() if self.measured and "edges" in self.measured else None
@@ -241,6 +245,8 @@ class RealCircuit(dt.Details, Circuit):
         middle, wide = (left + right) / 2, (right - left) / 2 / self.half
         a, b = self.spec["pit_straight"]          # the main straight stays where the pits expect it
         level = smoothstep(a - 60, a, self.path[:, 0]) * smoothstep(b + 60, b, self.path[:, 0]) * (np.abs(self.path[:, 1]) < 12)
+        if self.own_level():          # the pits have their own place there, so the straight may bend a little as it really does
+            level = np.zeros(n)
         moved = self.path + self.measured.unit * (middle * (1 - level))[:, None]
         closed = np.vstack([moved, moved[:1]])
         at = np.r_[0, np.cumsum(np.hypot(*np.diff(closed, axis=0).T))]
@@ -470,7 +476,8 @@ class RealCircuit(dt.Details, Circuit):
         if fix := spec.get("pit_fix"):
             lane = fix(lane)
         lane = np.array(LineString(lane).segmentize(3).coords)
-        near = smoothstep(self.pit_x - width / 2 - 70, self.pit_x - width / 2 - 20, lane[:, 0]) * smoothstep(self.pit_x + width / 2 + 70, self.pit_x + width / 2 + 20, lane[:, 0]) * (np.abs(lane[:, 1]) < 45)
+        far, close = (22, 2) if self.own_level() else (70, 20)          # a measured lane is already where it belongs
+        near = smoothstep(self.pit_x - width / 2 - far, self.pit_x - width / 2 - close, lane[:, 0]) * smoothstep(self.pit_x + width / 2 + far, self.pit_x + width / 2 + close, lane[:, 0]) * (np.abs(lane[:, 1]) < 45)
         if spec.get("underpass"):          # beyond the first corner the lane bends back: leave that part as it is
             near[np.argmax(lane[:, 0] > self.pit_x + width / 2 + 45):] = 0
         lane[:, 1] = lane[:, 1] * (1 - near) + side * self.lane_z * near
@@ -526,6 +533,13 @@ class RealCircuit(dt.Details, Circuit):
         offsets = np.linspace(-half, half, 5)
         self.near_points = np.vstack([(self.path + self.right * o)[~self.deck] for o in offsets] + [self.lane])
         self.near_heights = np.r_[np.concatenate([(self.heights + self.tilt * o)[~self.deck] for o in offsets]), self.lane_height]
+        if self.own_level():          # the lane is level from side to side, also where the road beside it lies lower
+            way = np.gradient(self.lane, axis=0)
+            out = np.c_[-way[:, 1], way[:, 0]] / np.hypot(*way.T)[:, None]
+            clear = d > half + 4.8
+            for o in (-3.2, -1.6, 1.6, 3.2):
+                self.near_points = np.vstack([self.near_points, (self.lane + out * o)[clear]])
+                self.near_heights = np.r_[self.near_heights, self.lane_height[clear]]
         self.lane_height = self.lane_height - self.dip
         self.road_points = 5 * (~self.deck).sum()
         self.near_tree = cKDTree(self.near_points)
@@ -533,6 +547,9 @@ class RealCircuit(dt.Details, Circuit):
             self.land.exact = None
             self.land.exact = true_ground(spots[cKDTree(self.lane).query(spots[:, :2])[0] > 9])
         self.tree = tree
+        edge = half * self.wide[tree.query([self.pit_x, 0])[1]]
+        self.wall_z = edge + (self.lane_z - 3.2 - edge) * 0.5
+        self.wall_ends = garage.get("wall", (self.pit_x - width / 2 - 14, self.pit_x + width / 2 + 14))
         a, b = spec["pit_straight"]
         reach = garage.get("yard", 60)
         flat = garage.get("flat", 25)          # the level ground goes on this far past the building
@@ -658,6 +675,9 @@ class RealCircuit(dt.Details, Circuit):
             seen = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in plan["shapes"]]).difference(unary_union([p.buffer(4) for p, _ in self.ponds]))
             near = LineString(self.path).buffer(plan["reach"])
             self.woods = whole(self.woods.difference(near).union(seen).difference(unary_union(off + [self.free.buffer(6), self.streets])).buffer(-1).buffer(1).simplify(0.5))
+        if self.measured and "trees" in self.measured:          # every single tree is known there
+            self.planted = LineString(self.path).buffer(self.measured.data["trees"]["reach"])
+            self.woods = whole(self.woods.difference(self.planted))
         self.fields = self.cover(("farmland",))
         self.scrub = self.cover(("scrub",))
 
@@ -1033,6 +1053,8 @@ class RealCircuit(dt.Details, Circuit):
     def build_land(self):
         shapes = {"road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit.difference(self.dig), "dig": self.dig, "inner": self.strip_.difference(self.pit), "paint": self.paint, **self.coats, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
+        if self.own_level():          # corners along both faces of the pit wall
+            rims += [box(self.wall_ends[0], min(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78)), self.wall_ends[1], max(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78))).segmentize(6).boundary]
         rims += [s.simplify(4).segmentize(30).boundary for s in (self.fields, self.woods) if not s.is_empty] + [p.boundary for p, _ in self.ponds]
         web = shapely.union_all([shapely.set_precision(r, 0.02) for r in rims], grid_size=0.02)
         seen, segments = {}, []
@@ -1417,6 +1439,8 @@ class RealCircuit(dt.Details, Circuit):
             self.rail_boards(points, inward, ground, wall & ~boards, 0.06, (0.3, 1.04), self.spec.get("wall_boards", 9))
             self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, 1.1, 0.0), "used": hidden})
             strips = lambda run: np.r_[run, run[-1] + 1]
+            thin = shapely.contains(self.free, shapely.points(points - inward * 0.6))          # a wall seen from both sides: each face keeps to its own half
+            away = thin[:-1] & (((self.path[near] - middle) * inward[:-1]).sum(1) < 0)          # the side that the road does not see
             for run in pieces_of(foam):
                 run = strips(run)
                 at = np.arange(len(run)) * 4 / 6
@@ -1428,7 +1452,7 @@ class RealCircuit(dt.Details, Circuit):
             for run in pieces_of(wall):
                 run = strips(run)
                 at = np.arange(len(run)) * 4 / 8
-                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, -0.4), (-0.3, -0.45))], 1)
+                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, np.where(thin[run], -0.1, -0.4)), (-0.3, np.where(thin[run], -0.1, -0.45)))], 1)
                 self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
             fenced = tidy(((wall | self.steel) & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
             for m0, m1, where in self.spec.get("fences", []):
@@ -1437,7 +1461,7 @@ class RealCircuit(dt.Details, Circuit):
             turn = np.sign(self.bend) * (np.abs(self.bend) > 1 / 330)
             outer = np.stack([gaussian_filter1d((turn == w).astype(float), 8, mode="wrap") > 0.12 for w in (-1, 1)])
             fenced |= np.where(side > 0, outer[0][near], outer[1][near]) & (np.hypot(*(middle - self.path[near]).T) < self.half + 40) & ~hidden
-            fenced = tidy(fenced, 5) & ~hidden
+            fenced = tidy(fenced, 5) & ~hidden & ~away
             for run in pieces_of(fenced):
                 run = strips(run)
                 for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run], straight=self.steel).items():
@@ -1542,11 +1566,15 @@ class RealCircuit(dt.Details, Circuit):
         building, self.pit_top = vn.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 6.5), g.get("style", "wing"), g.get("lean", 1.3), g.get("fins", True))
         self.drop(building, self.pit_x, side * self.front, 0 if side > 0 else np.pi, y(self.pit_x), self.grade * side)
         # Pit wall between the lane and the road, with a fence.
+        z, ends = side * self.wall_z, self.wall_ends
         edge = self.half * self.wide[self.tree.query([self.pit_x, 0])[1]]
-        z = side * (edge + (self.lane_z - 3.2 - edge) * 0.5)
-        x = np.arange(self.pit_x - width / 2 - 14, self.pit_x + width / 2 + 14.1, 4.0)
-        top = np.maximum(y(x), self.road_y(x, z)) if self.own_level() else y(x)          # the wall holds the higher side
-        deep = -0.5 - (np.abs(y(x) - self.road_y(x, z)) if self.own_level() else 0 * x)
+        x = np.arange(ends[0], ends[1] + 0.1, 4.0)
+        top, deep = y(x), -0.5 + 0 * x
+        if self.own_level():          # the wall holds the higher side
+            row = np.flatnonzero(np.abs(self.lane[:, 1]) < self.front)
+            row = row[np.argsort(self.lane[row, 0])]
+            beside = np.interp(x, self.lane[row, 0], self.lane_height[row]), self.road_y(x, z)
+            top, deep = np.maximum(*beside), -0.5 - np.abs(beside[0] - beside[1])
         wall = np.array([[[a, h + (b if b > 0 else e), z + c] for b, c in ((-0.5, 0.25), (1.05, 0.25), (1.05, -0.25), (-0.5, -0.25))] for a, h, e in zip(x, top, deep)])
         uv = np.stack(np.broadcast_arrays((x / 8)[:, None], np.array([1.0, 0.03, 0.0, 0.7])[None]), -1)
         self.add("WALL_PAINT", sheet(wall, uv))
@@ -2196,6 +2224,9 @@ class RealCircuit(dt.Details, Circuit):
         pick = self.rng.random(len(pool)) < chance
         pool, far = pool[pick], far[pick]
         pool = pool[~shapely.contains(off, shapely.points(pool))]
+        known = self.measured.data["trees"]["spots"] if self.planted.area else []
+        if known:
+            pool = pool[~shapely.contains(self.planted, shapely.points(pool))]
         spots, grid = [], set()
         for p in pool:
             cell = tuple((p // wood["space"]).astype(int))
@@ -2211,6 +2242,8 @@ class RealCircuit(dt.Details, Circuit):
         rows = [p for a, b in rows for p in np.linspace(a, b, max(2, round(np.hypot(*(b - a)) / 11))) if not off.contains(Point(p)) or self.streets.contains(Point(p))]
         if rows:
             spots, kinds = np.vstack([spots, rows]), np.r_[kinds, [wood.get("row_kind", "PALM")] * len(rows)]
+        if known:
+            self.plant(known, off, palms)
         for p, kind, y in zip(spots, kinds, self.surface(spots) - 0.15):
             if kind == "PALM":
                 group = palms if self.near_tree.query(p)[0] < 58 else far_palms
@@ -2220,6 +2253,29 @@ class RealCircuit(dt.Details, Circuit):
         print(f"  {len(spots)} trees")
         self.build_streets()
         self.build_rocks(off)
+
+    planted = Polygon()          # around the lap, where each tree was measured
+
+    def plant(self, known, off, palms):
+        """The measured trees: each on its own place and as high as it is there."""
+        near = [k for k in known if self.planted.contains(Point(k[:2])) and not off.contains(Point(k[:2]))]
+        if not near:
+            return
+        p = np.array([k[:2] for k in near], float)
+        far = self.near_tree.query(p)[0]
+        for spot, (_, _, kind, high), away, y in zip(p, near, far, self.surface(p) - 0.15):
+            sort = "TREE_BUSH" if kind == "bush" or high < 4.2 else "TREE_OAK" if high > 9 else "TREE_ROWAN"
+            if kind == "palm" and palms:
+                part = palms[self.rng.integers(len(palms))]
+            else:
+                part = self.broadleaf(sort, away < self.spec["trees"].get("detail", 56))
+            tall = max(v["vertices"][:, 1].max() for group in part.values() for v in group)
+            size = np.clip(high / tall, 0.45, 1.7)
+            scaled = {}
+            for name, group in part.items():
+                scaled[name] = [dict(v, vertices=np.c_[v["vertices"][:, :3] * size, v["vertices"][:, 3:]]) for v in group]
+            self.drop(scaled, *spot, self.rng.uniform(0, 6.28), y)
+        print(f"  {len(near)} measured trees of {len(known)}")
 
     def build_rocks(self, off):
         """Groups of boulders on open ground beside the lap."""

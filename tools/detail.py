@@ -356,7 +356,7 @@ class Details:
         if not plan:
             return
         kind, gap, most = plan["kind"], plan.get("gap", 15), plan.get("count", 500)
-        off = unary_union([self.free.buffer(7), self.streets, self.dirt, self.garages.buffer(10), self.paddock] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds] + [self.views] + [shapely.affinity.translate(s["shape"], *(s["look"] * t)).buffer(2) for s in self.stands for t in (9, 18, 27, 36, 45)] + ([self.woods] if not self.woods.is_empty else []))
+        off = unary_union([self.planted, self.free.buffer(7), self.streets, self.dirt, self.garages.buffer(10), self.paddock] + [s["shape"].buffer(3) for s in self.stands] + self.built + [p.buffer(2) for p, _ in self.ponds] + [self.views] + [shapely.affinity.translate(s["shape"], *(s["look"] * t)).buffer(2) for s in self.stands for t in (9, 18, 27, 36, 45)] + ([self.woods] if not self.woods.is_empty else []))
         shapely.prepare(off)
         busy = cKDTree(np.array([o for o, _ in self.spots])) if self.spots else None
         spots, lamps = [], []
