@@ -7,8 +7,10 @@ edges     [[m, left, right], ...]                       the white lines, left ne
 heights   [[m, y], ...]                                 along the middle of the road
 cross     [[m, percent], ...]                           above zero when the right side is higher
 terrain   [[x, z, y], ...]                              heights of the ground beside the road, same zero as heights
+lane      [[x, z, y], ...]                              the pit lane, same zero as heights; then the main straight keeps its real shape and the pits get their own level
 kerbs     [[m0, m1, side, width, kind], ...]            block or redwhite in the colours of the circuit, one of KERBS, flat for a painted strip;
                                                         a sixth entry gives its heights above the plane of the road at 0, 35, 70 and 100 % of its width
+humps     [[m0, m1, side, distance, width], ...]        long yellow sausages behind the kerbs, distance from the white line
 zones     [[kind, side, [[m, near, far], ...]], ...]    gravel, asphalt, grass, concrete, paint (lanes), green, teal, red, white, sky, blue, mint, coral, amber, turf, sand,
                                                         yard (paved ground behind the barriers)
 areas     [[kind, [[x, z], ...], hole, ...], ...]       the same kinds as whole outlines
@@ -27,11 +29,11 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-PAINT = {"white": (176, 176, 172), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46),
+PAINT = {"white": (176, 176, 172), "leaf": (34, 124, 64), "green": (34, 112, 88), "teal": (20, 96, 90), "red": (150, 44, 46),
          "sky": (64, 112, 158), "blue": (58, 88, 132), "mint": (58, 150, 136), "coral": (178, 78, 70), "amber": (186, 150, 78), "turf": (38, 60, 34), "sand": (184, 173, 143)}          # painted asphalt; where two overlap, the first is seen
 
 
-KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "greenyellow": ((28, 108, 62), (214, 186, 52))}
+KERBS = {"tricolour": ((206, 206, 202), (28, 108, 62), (206, 206, 202), (176, 22, 26)), "blackwhite": ((36, 36, 38), (206, 206, 202)), "brazil": ((206, 162, 34), (200, 200, 196), (28, 118, 66)), "greenyellow": ((28, 108, 62), (214, 186, 52))}
 
 
 class Measured:

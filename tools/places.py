@@ -644,3 +644,42 @@ def road_bridge(left, right, clear=5.6, wide=8.0, ramp=32.0):
         out["ASPHALT_PLAIN"].append(sc.quads(faces[:1], [uv]))
         out["STAND_CONCRETE"].append(sc.quads(faces[1:], [uv, uv]))
     return out
+
+
+def office_block(long, deep, high, floors=5, tower=None):
+    """Glass offices above a paddock: dark glass between white floors, a concrete core that stands above the roof, plant on top."""
+    x, z = long / 2, deep / 2
+    out = {k: [] for k in ("GLASS_DARK", "STAND_FASCIA", "STAND_CONCRETE", "DARK_STEEL", "STAND_STEEL")}
+    ring = lambda y, o=0.0: np.array([[-x - o, y, z + o], [-x - o, y, -z - o], [x + o, y, -z - o], [x + o, y, z + o], [-x - o, y, z + o]])
+    out["STAND_CONCRETE"].append(_band(ring(-3), ring(1.0)))
+    step = (high - 1.0) / floors
+    for k in range(floors):
+        y = 1.0 + k * step
+        for i in range(4):
+            a, b = ring(y, -0.5)[[i, i + 1]], ring(y + step - 0.7, -0.5)[[i, i + 1]]
+            n = np.hypot(*(a[1] - a[0])[[0, 2]]) / 14
+            out["GLASS_DARK"].append(sc.quads([[a[0], a[1], b[1], b[0]]], [[[0, 0.9], [n, 0.9], [n, 0], [0, 0]]]))
+        out["STAND_FASCIA"].append(sc.block([-x, y + step - 0.7, -z], [x, y + step, z], bottom=True))
+        for px in np.linspace(-x + 0.4, x - 0.4, max(2, round(long / 6))):
+            out["STAND_STEEL"] += [vn.beam([px, y, s * (z - 0.3)], [px, y + step, s * (z - 0.3)], 0.22) for s in (-1, 1)]
+    if tower:
+        out["STAND_CONCRETE"].append(sc.block([-x * 0.3, high, -z * 0.35], [x * 0.3, high + tower, z * 0.35]))
+        out["DARK_STEEL"].append(sc.block([-x * 0.34, high + tower, -z * 0.4], [x * 0.34, high + tower + 0.5, z * 0.4]))
+    for q in (-0.6, 0.62):
+        out["DARK_STEEL"].append(sc.block([x * q - 2, high, -2], [x * q + 2, high + 1.8, 2]))
+    return {k: v for k, v in out.items() if v}
+
+
+def radio_mast(high=50.0, wide=2.4):
+    """A lattice mast in red and white sections."""
+    out = {"SIGNAL_ORANGE": [], "STAND_FASCIA": [], "STAND_CONCRETE": [sc.block([-wide, -3, -wide], [wide, 0.4, wide])]}
+    n = max(4, round(high / 5))
+    size = lambda y: wide / 2 * (1 - 0.72 * y / high)
+    for k in range(n):
+        a, b = high * k / n, high * (k + 1) / n
+        part = out["SIGNAL_ORANGE" if k % 2 == 0 else "STAND_FASCIA"]
+        low, top = [[[s * size(y), y, t * size(y)] for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y in (a, b)]
+        for i in range(4):
+            part += [vn.beam(low[i], top[i], 0.16), vn.beam(low[i], top[(i + 1) % 4], 0.08), vn.beam(top[i], top[(i + 1) % 4], 0.08)]
+    out["SIGNAL_ORANGE"].append(vn.beam([0, high, 0], [0, high * 1.12, 0], 0.1))
+    return out

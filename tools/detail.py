@@ -233,6 +233,16 @@ class Details:
 
     def build_sausages(self):
         """Low orange humps behind the inside kerb of slow corners."""
+        for m0, m1, side, away, wide in (self.measured.data.get("humps", []) if self.measured else []):          # long yellow ones where they were measured
+            metres, _ = self.measured.metres(self.path)
+            for run in runs((metres >= m0) & (metres <= m1)):
+                if len(run) < 3:
+                    continue
+                ease = np.minimum(1, np.minimum(np.arange(len(run)), np.arange(len(run))[::-1]) / 1.5)
+                rows = np.stack([self.offset(run, side * (self.half + away + wide * d), h * ease - 0.02) for d, h in ((0, 0), (0.15, 0.09), (0.5, 0.13), (0.85, 0.09), (1, 0))], 1)
+                part = upright(sheet(rows, np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 2)[:, None], np.linspace(0, 1, 5)[None]), -1)))
+                self.add("SAUSAGE", part)
+                self.add_solid("curb_kerbs", part)
         if self.measured and "kerbs" in self.measured and not self.spec.get("humps"):          # only where the real circuit has them
             return
         for run in runs(np.abs(self.bend) > 1 / 48):

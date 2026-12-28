@@ -51,7 +51,8 @@ class MoreCircuit(base.RealCircuit):
         level = (np.abs(self.path[:, 1]) < 3) & (self.path[:, 0] > self.spec["pit_straight"][0]) & (self.path[:, 0] < self.spec["pit_straight"][1])
         far = np.minimum(np.abs(np.arange(n)[:, None] - np.flatnonzero(level)), n - np.abs(np.arange(n)[:, None] - np.flatnonzero(level))).min(1) * base.STEP
         even = self.path[:, 0] * self.grade          # one slope at the pits, and into it without a step
-        self.heights = even + (self.heights - even) * smoothstep(0, 70, far)
+        if not self.own_level():
+            self.heights = even + (self.heights - even) * smoothstep(0, 70, far)
         print(f"  road between {road.min():.1f} and {road.max():.1f} m above the sea, steepest {np.abs(np.diff(self.heights)).max() / base.STEP:.2f}")
 
     def shorter_lane(self, start, end, reach=48.0):

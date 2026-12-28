@@ -96,7 +96,7 @@ class RealLand:
         out = road * (1 - away) + self.natural(p) * away
         if dunes := c.spec.get("dunes"):
             out = out + self.dunes(p) * dunes * smoothstep(28, 105, distance[:, 0]) * smoothstep(self.radius, self.radius - 180, np.hypot(*(p - self.centre).T))
-        flat = smoothstep(35, 0, shapely.distance(c.level_zone, shapely.points(p)))
+        flat = smoothstep(2 if c.own_level() else 35, 0, shapely.distance(c.level_zone, shapely.points(p)))
         flat = np.where(flat < 1, flat * smoothstep(3, 16, distance[:, 0]), flat)          # beside a road that passes close by, the road decides
         out = out * (1 - flat) + (c.level + p[:, 0] * c.grade) * flat
         for pond, level in c.ponds:
@@ -184,7 +184,7 @@ class RealCircuit(dt.Details, Circuit):
                 if name in self.measured.data:
                     part = self.measured.data[name]
                     self.measured.data[name] = {**part, "shapes": sideways(part["shapes"], aside)} if name == "woods" else sideways(part, aside)
-            for spot in self.measured.data.get("terrain", []):
+            for spot in self.measured.data.get("terrain", []) + self.measured.data.get("lane", []):
                 spot[1] -= aside
         wide = self.true_edges() if self.measured and "edges" in self.measured else None
         n = len(self.path)
@@ -206,10 +206,18 @@ class RealCircuit(dt.Details, Circuit):
         ease = smoothstep(a - 110, a, self.path[:, 0]) * smoothstep(b + 110, b, self.path[:, 0]) * (np.abs(self.path[:, 1]) < 60)
         ease = gaussian_filter1d(ease, 3, mode="wrap")
         ease[zone] = 1
-        soft = soft * (1 - ease) + (self.level + self.grade * self.path[:, 0]) * ease
+        if self.own_level():          # the pits lie at their own height, the main straight keeps its real shape
+            self.level = soft[np.hypot(*self.path.T).argmin()]
+        else:
+            soft = soft * (1 - ease) + (self.level + self.grade * self.path[:, 0]) * ease
         self.base = self.level
         self.level = 0.0
         self.heights = soft - self.base
+        if self.own_level():
+            garage, spots = self.spec["garages"], self.measured.rows("lane")
+            near = (np.abs(spots[:, 0] - garage["middle"]) < garage["bays"] * garage["bay"] / 2) & (np.abs(spots[:, 1]) < 45)
+            self.grade, self.level = np.polyfit(spots[near, 0], spots[near, 2] + self.land.zero - self.base, 1)
+            print(f"  the pits lie {self.level:.2f} m from the main straight, slope {self.grade:.4f}")
         for m0, m1, change in self.spec.get("height_fix", []):
             at = np.arange(n) * STEP
             self.heights += change * smoothstep(m0, (m0 + m1) / 2, at) * smoothstep(m1, (m0 + m1) / 2, at)
@@ -279,8 +287,8 @@ class RealCircuit(dt.Details, Circuit):
         for m0, m1, slope in self.spec.get("banked", []):
             inside = (at >= m0) & (at <= m1)
             lean = np.where(inside, slope * np.clip(np.abs(bend) / (1 / 200), 0, 1), lean)
-        level = smoothstep(40, 120, self.apart_from_pits())
         exact = self.measured and "cross" in self.measured
+        level = np.ones(n) if self.own_level() else smoothstep(40, 120, self.apart_from_pits())
         if cross := self.spec.get("crossing"):          # the bridge stays level
             for k in ("over", "under"):
                 level = level * smoothstep(40, 110, np.abs((at - cross[k] + n * STEP / 2) % (n * STEP) - n * STEP / 2))
@@ -293,6 +301,24 @@ class RealCircuit(dt.Details, Circuit):
     def start_line(self):
         """Where the line and the grid are painted; "start" alone says where the metres of the lap begin."""
         return self.spec.get("line", self.spec["start"])
+
+    def own_level(self):
+        """The heights of the pit lane were measured, so that it need not lie as high as the main straight."""
+        return bool(self.measured and "lane" in self.measured)
+
+    def pit_y(self, x):
+        return self.level + np.asarray(x, float) * self.grade
+
+    def road_y(self, x, z=0.0):
+        """Height of the main straight at x, z metres beside its middle."""
+        if not self.own_level():
+            return np.asarray(x, float) * self.grade
+        if not hasattr(self, "straight_table"):
+            on = np.flatnonzero((np.abs(self.path[:, 1]) < 4) & (np.abs(self.ahead[:, 1]) < 0.2))
+            on = on[np.argsort(self.path[on, 0])]
+            self.straight_table = self.path[on, 0], self.heights[on], self.tilt[on] * np.sign(self.right[on, 1]) / np.hypot(*self.right[on].T)
+        a, high, lean = self.straight_table
+        return np.interp(x, a, high) + np.interp(x, a, lean) * z
 
     def apart_from_pits(self):
         """How far along the lap a point is from the level straight at the pits."""
@@ -438,6 +464,7 @@ class RealCircuit(dt.Details, Circuit):
         self.pit_x = garage["middle"]
         self.garages = box(self.pit_x - width / 2, min(side * self.front, side * (self.front + garage["depth"])), self.pit_x + width / 2, max(side * self.front, side * (self.front + garage["depth"])))
         self.lane_z, self.box_z = garage["lane"], self.front - 3.4
+        self.margin = min(8, garage.get("flat", 8)) if self.own_level() else 8          # how far the concrete goes on past the building, never off the level ground
         # The pit lane follows the map and runs straight past the garages.
         lane = np.array(self.map["pit"])
         if fix := spec.get("pit_fix"):
@@ -448,14 +475,14 @@ class RealCircuit(dt.Details, Circuit):
             near[np.argmax(lane[:, 0] > self.pit_x + width / 2 + 45):] = 0
         lane[:, 1] = lane[:, 1] * (1 - near) + side * self.lane_z * near
         self.lane = gaussian_filter1d(lane, 3, axis=0, mode="nearest")
-        apron = box(self.pit_x - width / 2 - 8, min(side * self.lane_z, side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * self.lane_z, side * (self.front + 8)))
+        apron = box(self.pit_x - width / 2 - self.margin, min(side * self.lane_z, side * (self.front + 8)), self.pit_x + width / 2 + self.margin, max(side * self.lane_z, side * (self.front + 8)))
         self.pit = whole(LineString(self.lane).buffer(3.4, cap_style="flat").union(apron).difference(self.road))
         self.dig = Polygon()
         self.dip = np.zeros(len(self.lane))
         if under := spec.get("underpass"):
             self.find_underpass(under)
         # Concrete in front of the garages, asphalt between the pit lane and the main straight.
-        self.slabs = box(self.pit_x - width / 2 - 8, min(side * (self.box_z - 2.0), side * (self.front + 8)), self.pit_x + width / 2 + 8, max(side * (self.box_z - 2.0), side * (self.front + 8)))
+        self.slabs = box(self.pit_x - width / 2 - self.margin, min(side * (self.box_z - 2.0), side * (self.front + 8)), self.pit_x + width / 2 + self.margin, max(side * (self.box_z - 2.0), side * (self.front + 8)))
         self.strip_ = box(self.pit_x - width / 2 - 14, min(side * half, side * self.lane_z), self.pit_x + width / 2 + 14, max(side * half, side * self.lane_z)).difference(self.road)
         self.pit = (max(lines_of(self.pit), key=lambda g: g.area) if self.dig.is_empty else self.pit).buffer(0)
         # Heights near the road and the pit lane.
@@ -471,9 +498,15 @@ class RealCircuit(dt.Details, Circuit):
             ground = ground + gaussian_filter1d(self.heights - self.land.natural(self.path), 6, mode="wrap")[i] * smoothstep(120, 40, d)
         lane_height = beside_road * smoothstep(30, 12, d) + ground * (1 - smoothstep(30, 12, d))
         inside = (np.abs(self.lane[:, 0] - self.pit_x) < width / 2 + garage.get("level", 40)) & (np.abs(self.lane[:, 1]) < 45)
-        self.lane_height = gaussian_filter1d(np.where(inside, self.lane[:, 0] * self.grade, lane_height), 6, mode="nearest")
+        self.lane_height = gaussian_filter1d(np.where(inside, self.pit_y(self.lane[:, 0]), lane_height), 6, mode="nearest")
         beside = smoothstep(half + 13, half + 7, d) * ~inside          # where the lane leaves or joins the road it has the road's height
         self.lane_height = beside_road * beside + self.lane_height * (1 - beside)
+        if self.own_level():
+            known = self.measured.rows("lane")
+            real = known[cKDTree(known[:, :2]).query(self.lane)[1], 2] + self.land.zero - self.base
+            real = np.where(inside, self.pit_y(self.lane[:, 0]), gaussian_filter1d(real, 2, mode="nearest"))
+            free = smoothstep(half + 1.0, half + 5.0, d)
+            self.lane_height = gaussian_filter1d(beside_road * (1 - free) + real * free, 2, mode="nearest")
         if spec.get("even_entry"):          # the way in falls and climbs with neither the lap nor the land beside it
             t = np.r_[0, np.cumsum(np.hypot(*np.diff(self.lane, axis=0).T))]
             i, j = np.argmax(d > half + 1.0), np.argmax(inside)
@@ -484,7 +517,7 @@ class RealCircuit(dt.Details, Circuit):
         slope = lambda: np.abs(np.diff(self.lane_height) / apart)
         before = slope().max()
         for _ in range(600):
-            steep = slope() > 0.11
+            steep = slope() > (0.16 if self.own_level() else 0.11)
             if not steep.any():
                 break
             near = np.clip(gaussian_filter1d(np.r_[steep, False].astype(float) + np.r_[False, steep], 2) * 2, 0, 1) * ~(joined | inside)
@@ -502,7 +535,8 @@ class RealCircuit(dt.Details, Circuit):
         self.tree = tree
         a, b = spec["pit_straight"]
         reach = garage.get("yard", 60)
-        self.level_zone = box(self.pit_x - width / 2 - 25, min(-side * (half + 4), side * (self.front + reach)), self.pit_x + width / 2 + 25, max(-side * (half + 4), side * (self.front + reach)))
+        flat = garage.get("flat", 25)          # the level ground goes on this far past the building
+        self.level_zone = box(self.pit_x - width / 2 - flat, min(side * (self.lane_z - 3.4) if self.own_level() else -side * (half + 4), side * (self.front + reach)), self.pit_x + width / 2 + flat, max(side * (self.lane_z - 3.4) if self.own_level() else -side * (half + 4), side * (self.front + reach)))
         if self.measured:          # not across another part of the lap that passes close by at its own height
             passing = [p for p in self.path if abs(p[1]) > 14 and self.level_zone.distance(Point(p)) < 40]
             if passing:
@@ -764,7 +798,7 @@ class RealCircuit(dt.Details, Circuit):
         self.build_names()
         self.build_wear()
         # Pit lane edges, grid, start line and boxes.
-        side, y = self.side, lambda x: x * self.grade
+        side, y = self.side, lambda x, z: self.pit_y(x) if abs(z) > half + 1 and z * self.side > 0 else self.road_y(x, z)
         g = self.spec["garages"]
         width = g["bays"] * g["bay"]
         for shift in (-3.0, 3.0):
@@ -775,7 +809,7 @@ class RealCircuit(dt.Details, Circuit):
                 if len(run) > 2 and keep[run[0]]:
                     self.lane_lines = getattr(self, "lane_lines", []) + [(edge[run], self.lane_height[at[run]])]
         quad = lambda x0, x1, z0, z1, uv: self.add("WHITELINE_MARKINGS", upright(sheet(
-            np.array([[[x0, y(x0) + 0.024, z0], [x0, y(x0) + 0.024, z1]], [[x1, y(x1) + 0.024, z0], [x1, y(x1) + 0.024, z1]]]), np.array(uv, float))))
+            np.array([[[x0, y(x0, z0) + 0.024, z0], [x0, y(x0, z1) + 0.024, z1]], [[x1, y(x1, z0) + 0.024, z0], [x1, y(x1, z1) + 0.024, z1]]]), np.array(uv, float))))
         start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):
             x, z = start - 6 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
@@ -787,7 +821,7 @@ class RealCircuit(dt.Details, Circuit):
                 quad(e, e + 0.2, min(z0, z1), max(z0, z1), [[[0, 0.2], [0.4, 0.2]], [[0, 0.246], [0.4, 0.246]]])
             for z in (z1,):
                 quad(x - 3.6, x + 3.6, z - 0.1, z + 0.1, [[[0, 0.2], [0, 0.246]], [[0.6, 0.2], [0.6, 0.246]]])
-        z, x0, x1 = side * (self.box_z - 2.0), self.pit_x - width / 2 - 8, self.pit_x + width / 2 + 8
+        z, x0, x1 = side * (self.box_z - 2.0), self.pit_x - width / 2 - self.margin, self.pit_x + width / 2 + self.margin
         for a in np.arange(x0, x1 - 1, 8):
             quad(a, min(a + 8, x1), z - 0.09, z + 0.09, [[[a / 12, 0.2], [a / 12, 0.246]], [[a / 12 + 0.66, 0.2], [a / 12 + 0.66, 0.246]]])
 
@@ -922,7 +956,7 @@ class RealCircuit(dt.Details, Circuit):
         start, pole = self.start_line, self.spec.get("pole", 1)
         for i in range(self.spec["grid"]):                                 # black stripes in front of every starting place
             x, z = start - 8 - 8 * i, (2.6 if i % 2 == 0 else -2.6) * pole
-            y = lambda q: q * self.grade
+            y = lambda q: float(self.road_y(q, z))
             for wheel in (-0.75, 0.75):
                 rows = np.array([[[q, y(q) + 0.014, z + wheel + o] for o in (-0.16, 0.16)] for q in np.linspace(x, x + rng.uniform(9, 17), 5)])
                 kind = rng.integers(4)
@@ -1257,7 +1291,7 @@ class RealCircuit(dt.Details, Circuit):
             "RAIL_BOARDS": (vn.rail_boards(s["name"], look.get("scrim", ((22, 58, 110), (232, 232, 228), (196, 40, 44)))), None, 0.8, 400),
             "SIGNS": (dt.signs(look.get("sign", (20, 34, 72))), None, 0.7, 500), "GROUND_NAME": (dt.ground_name(s["name"]), "BLEND", 0.95, 500),
             "CAR_PAINT": (vn.paints(), None, 0.35, 300),
-            "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
+            "SAUSAGE": (sc.shade(Image.new("RGB", (64, 64), (176, 138, 30)), 22, 0.05), None, 0.85, 250), "SIGNAL_ORANGE": (sc.shade(Image.new("RGB", (64, 64), (206, 92, 26)), 15, 0.04), None, 0.7, 500), "HOUSE_BOX": (sc.shade(Image.new("RGB", (64, 64), (206, 206, 202)), 16, 0.04), None, 0.8, 500), "AWNING": (vn.awning(), None, 0.9, 500),
             "BULL": (sc.shade(Image.new("RGB", (256, 256), look.get("bull", (122, 74, 44))), 18, 0.16, (1, 5, 24)), None, 0.7, 600), "COASTER": (sc.shade(Image.new("RGB", (32, 32), look.get("coaster", (190, 44, 48))), 19, 0.03), None, 0.5, 500),
             "DRS_BOARD": (vn.drs_picture(), None, 0.7, 500), "SKYLINE": (vn.towers_picture(), None, 0.9, 6000),
             "TURF": (sc.shade(Image.new("RGB", (128, 128), look.get("turf") or (40, 84, 54)), 17, 0.08, (0.7, 3)), None, 1.0, 300),
@@ -1504,14 +1538,16 @@ class RealCircuit(dt.Details, Circuit):
 
     def build_pits(self):
         g, side = self.spec["garages"], self.side
-        width, y = g["bays"] * g["bay"], lambda x: x * self.grade
+        width, y = g["bays"] * g["bay"], self.pit_y
         building, self.pit_top = vn.pit_building(g["bays"], g["bay"], g["depth"], g["floors"], g.get("roof_reach", 6.5), g.get("style", "wing"), g.get("lean", 1.3), g.get("fins", True))
         self.drop(building, self.pit_x, side * self.front, 0 if side > 0 else np.pi, y(self.pit_x), self.grade * side)
         # Pit wall between the lane and the road, with a fence.
         edge = self.half * self.wide[self.tree.query([self.pit_x, 0])[1]]
         z = side * (edge + (self.lane_z - 3.2 - edge) * 0.5)
         x = np.arange(self.pit_x - width / 2 - 14, self.pit_x + width / 2 + 14.1, 4.0)
-        wall = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (1.05, 0.25), (1.05, -0.25), (-0.5, -0.25))] for a in x])
+        top = np.maximum(y(x), self.road_y(x, z)) if self.own_level() else y(x)          # the wall holds the higher side
+        deep = -0.5 - (np.abs(y(x) - self.road_y(x, z)) if self.own_level() else 0 * x)
+        wall = np.array([[[a, h + (b if b > 0 else e), z + c] for b, c in ((-0.5, 0.25), (1.05, 0.25), (1.05, -0.25), (-0.5, -0.25))] for a, h, e in zip(x, top, deep)])
         uv = np.stack(np.broadcast_arrays((x / 8)[:, None], np.array([1.0, 0.03, 0.0, 0.7])[None]), -1)
         self.add("WALL_PAINT", sheet(wall, uv))
         if g.get("tower", 1):
@@ -1523,15 +1559,15 @@ class RealCircuit(dt.Details, Circuit):
                 self.tower = box(spot[0] - 9, spot[1] - 9, spot[0] + 9, spot[1] + 9)
             else:
                 print("  no room for the control tower")
-        solid = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (3.0, 0.25), (3.0, -0.25), (-0.5, -0.25))] for a in x])
+        solid = np.array([[[a, h + (b if b > 0 else e), z + c] for b, c in ((-0.5, 0.25), (3.0, 0.25), (3.0, -0.25), (-0.5, -0.25))] for a, h, e in zip(x, top, deep)])
         self.add_solid("barrier_pit", sheet(solid, np.zeros(solid.shape[:2] + (2,))))
-        for name, parts in vn.catch_fence(np.c_[x, np.full(len(x), z)], y(x), np.tile([0.0, -float(side)], (len(x), 1)), 3.3, 1.05, self.steel).items():
+        for name, parts in vn.catch_fence(np.c_[x, np.full(len(x), z)], top, np.tile([0.0, -float(side)], (len(x), 1)), 3.3, 1.05, self.steel).items():
             for part in parts:
                 self.add(name, part)
         for k, a in enumerate(np.linspace(self.pit_x - width / 2 + 12, self.pit_x + width / 2 - 12, 10)):
             self.drop(vn.perch(k), a, z + side * 0.55, 0 if side > 0 else np.pi, y(a))
         # Start gantry.
-        start = self.start_line + 12
+        start, y = self.start_line + 12, lambda x: float(self.road_y(x))
         lights, lamps = vn.start_lights()
         self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start))
         self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start)))
@@ -2081,7 +2117,7 @@ class RealCircuit(dt.Details, Circuit):
             self.heads.append(sc.moved(vn.lamp_head(), p[0], y, p[1], yaw))
         a, b = self.spec["pit_straight"]
         x0, x1 = max(a, self.pit_x - self.spec["garages"]["bays"] * self.spec["garages"]["bay"] / 2), b - 15
-        s, y = -self.side, lambda x: x * self.grade
+        s, y = -self.side, lambda x: float(self.road_y(x))
         run = np.arange(x0, x1 + 1, 24.0)
         z = [self.edge_of_track(self.tree.query([x, 0])[1] * STEP, 1 if self.right[self.tree.query([x, 0])[1], 1] * s > 0 else -1)[1] or 12 for x in run]
         z = s * (np.median(z) + 0.75)
@@ -2323,7 +2359,7 @@ class RealCircuit(dt.Details, Circuit):
         lane = np.array(LineString(np.c_[self.lane]).segmentize(4).coords)
         keep = ~shapely.contains(self.road.buffer(-1.0), shapely.points(self.lane)) | (self.dip > 1)
         lane, high = self.lane[keep], self.lane_height[keep]
-        if self.dig.is_empty:
+        if self.dig.is_empty and not self.own_level():
             step = max(1, len(lane) // 80)
             lane, high = lane[::step], high[::step]
         else:          # a longer lane with tight bends: close points where it turns or dips
@@ -2336,6 +2372,12 @@ class RealCircuit(dt.Details, Circuit):
                     if j <= i + 1 or np.linalg.norm(points[i:j + 1] - points[i] - share[:, None] * way, axis=1).max() < 0.2:
                         break
                 kept.append(j)
+            if self.own_level():          # the game refuses points closer than 2 m
+                far = [0]
+                for j in kept[1:]:
+                    if np.hypot(*(lane[j] - lane[far[-1]])) > 2.6:
+                        far.append(j)
+                kept = far
             lane, high = lane[kept], high[kept]
             print("  pit lane points", len(lane))
         spot = lambda x, y, z: [round(float(x), 2), round(float(y) + RIDE, 2), round(float(z), 2)]
@@ -2344,9 +2386,9 @@ class RealCircuit(dt.Details, Circuit):
         start = self.start_line - 6
         return {
             "key": self.key, "length_m": round(float(np.hypot(*(np.roll(self.path, -1, 0) - self.path).T).sum()), 1), "author": "Own work on open map data", "source": "OpenStreetMap, Overture Maps, Terrain Tiles; parts by RCC Design", "source_rights": "CC BY 4.0, map data ODbL",
-            "spawn": spot(start, start * self.grade, 2.6 * self.spec.get("pole", 1)),
+            "spawn": spot(start, self.road_y(start, 2.6 * self.spec.get("pole", 1)), 2.6 * self.spec.get("pole", 1)),
             "pit": {"line": [spot(a, b, c) for (a, c), b in zip(lane, high)], "box": spot(lane[middle, 0], high[middle], lane[middle, 1]), "half_width": 3.5,
-                    "boxes": [spot(a, a * self.grade, self.side * self.box_z) for a in x]},
+                    "boxes": [spot(a, self.pit_y(a), self.side * self.box_z) for a in x]},
             "signals": {**self.lamps, "panels": self.signals},
             "lighting": {"floodlit": True},
             "banners": [{"slot": k, "shape": s["shape"], "place": s["place"]} for k, s in self.slots.items()],
