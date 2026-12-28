@@ -1369,6 +1369,9 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
     y = 4.5
     if style == "boxes":
         return club_floors(out, half, bay, bays, depth, y, rear, ends)
+    if style == "terraces":
+        import alpine
+        return alpine.terraces(out, half, bay, bays, depth)
     if style == "suites":
         import oasis
         return oasis.suites(out, half, bay, bays, depth)
