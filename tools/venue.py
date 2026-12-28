@@ -74,13 +74,15 @@ def mesh():
     return image
 
 
-def wall(colour, line=(214, 216, 220), wave=None, teeth=None):
+def wall(colour, line=(214, 216, 220), wave=None, teeth=None, second=None):
     """Painted concrete blocks, 4 m each, on fork-lift feet. The tile is 8 m by 1.1 m."""
     image = Image.new("RGB", (1024, 144), colour)
     pen = ImageDraw.Draw(image)
     pen.rectangle([0, 0, 1023, 7], fill=(188, 190, 192))
     pen.rectangle([0, 112, 1023, 117], fill=line)
     pen.rectangle([0, 118, 1023, 143], fill=tuple(int(c * 0.55) for c in colour))
+    if second:        # every other block in a second colour
+        pen.rectangle([512, 8, 1023, 111], fill=second)
     if wave:          # two waves run along the foot of the blocks
         x = np.arange(1024)
         for tone, high, low, shift in ((wave[0], 62, 24, 0.0), (wave[1], 84, 17, 2.1)):
@@ -1385,6 +1387,12 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
     y = 4.5
     if style == "boxes":
         return club_floors(out, half, bay, bays, depth, y, rear, ends)
+    if style == "terraces":
+        import alpine
+        return alpine.terraces(out, half, bay, bays, depth)
+    if style == "suites":
+        import oasis
+        return oasis.suites(out, half, bay, bays, depth)
     for f in range(floors):
         # The slab sticks out as a white band; the glass above leans forward on the first floor and stands back on the terrace.
         reach = -2.2 if f == 0 else -0.6
