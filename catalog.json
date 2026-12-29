@@ -85,11 +85,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a front-engined muscle car with a supercharged V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 2023930,
-      "sha256": "1d28b5438620343fe64108c4ce9fbb7a375b27e5915a1baa1cc846345058a4e5",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-harlan-s500-1d28b5438620.zip",
+      "bytes": 2023949,
+      "sha256": "89afeb723dcfb3b28e023261d409fdb66ba6e9339d5230d1090bb973ff06df58",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-harlan-s500-89afeb723dcf.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-harlan-s500.jpg",
-      "preview_id": "4803438772c6543d"
+      "preview_id": "d8ab8c7f5fb5032e"
     },
     {
       "key": "car-kaido-gx-r",

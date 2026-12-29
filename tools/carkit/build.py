@@ -219,8 +219,8 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     elif style == "five":            # five broad spokes with a groove
         out += around(spoke([(.050, .040, f + d, f + d + .05, .008, 0), (.110, .032, f + d - .012, f + d + .035, .008, 0), (q * .75, .030, f + d * .35, f + d * .35 + .035, .008, 0), (q - .005, .042, f, f + .036, .008, 0)], group, material), 5)
         out += around(spoke([(.085, .006, f + d - .009, f + d + .01, .002, 0), (q - .03, .009, f + d * .1 - .003, f + d * .1 + .01, .002, 0)], group, second), 5)
-    elif style == "six":             # six forged spokes with a waist
-        out += around(spoke([(.048, .030, f + d, f + d + .05, .007, 0), (.105, .023, f + d - .010, f + d + .035, .007, 0), (q * .72, .020, f + d * .40, f + d * .40 + .036, .006, 0), (q - .005, .032, f, f + .036, .007, 0)], group, material), 6)
+    elif style in ("six", "seven"):   # forged spokes with a waist
+        out += around(spoke([(.048, .030, f + d, f + d + .05, .007, 0), (.105, .023, f + d - .010, f + d + .035, .007, 0), (q * .72, .020, f + d * .40, f + d * .40 + .036, .006, 0), (q - .005, .032, f, f + .036, .007, 0)], group, material), 6 if style == "six" else 7)
     elif style == "fork7":           # seven Y spokes
         out += around(spoke([(.045, .024, f + d, f + d + .05, .006, 0), (.120, .018, f + d - .012, f + d + .034, .006, 0)], group, material), 7)
         for s in (-1, 1):
