@@ -4,6 +4,7 @@ The keys mean the same as in real_circuits.py; build_more.py adds a few of its o
 import numpy as np
 import places as pl
 import scenery as sc
+import valle as vl
 def bridge(slot, at, place, **more):
     return {"slot": slot, "kind": "bridge", "at": at, "place": place, **more}
 def row(slot, start, end, side, place):
@@ -124,6 +125,30 @@ MORE = {
         "banners": [bridge("bridge_1", 150, "Bridge over the start straight"), bridge("bridge_2", 560, "Bridge on the climb"), bridge("bridge_3", 2290, "Bridge at the harbour"), bridge("bridge_4", 2560, "Bridge before the pool"),
                     row("straight_1", 20, 140, -1, "Boards along the start straight"), row("turn_1", 270, 330, -1, "Boards outside turn 1"), row("climb", 420, 640, 1, "Boards on the climb"), row("square", 880, 960, -1, "Boards on the square"), row("turn_5", 1150, 1220, -1, "Boards outside turn 5"),
                     row("hairpin", 1270, 1345, -1, "Boards outside the hairpin"), row("turn_8", 1440, 1505, -1, "Boards before the tunnel"), row("turn_10", 2090, 2190, -1, "Boards at the harbour chicane"), row("turn_12", 2380, 2450, 1, "Boards outside turn 12"), row("pool", 2640, 2740, -1, "Boards at the pool"), row("turn_18", 2990, 3060, -1, "Boards outside the slow right")],
+    },
+    # A flat park in a high valley: a very long straight, slow bends among full stands, and a road right through a stadium.
+    "track-cobrizo": {
+        "daylight": True, "uneven": 0.006, "turns": [1087, 1172, 1228, 1950, 2030, 2180, 2455, 2530, 2735, 2930, 3015, 3740, 3830, 3945, 4030, 4150], "hills": 4, "names": 2, "avenues": {"kind": "TREE_ROWAN", "gap": 14, "count": 300},
+        "code": "mexico", "stretch": 1.0549, "origin": (-99.0936552, 19.4061212), "shift": (0.04, 3.024), "straight": ((-99.0936587, 19.4060956), (-99.0847222, 19.4048767)), "height_limits": (2200, 2500), "near": 1200, "middle": (440, 360), "blur": (2225, 6.0),
+        "lap": [772755821, 1313598528, 772754605, 772754608, 1128592398, 1128592396, 772755824, 823823141, 823823140], "pit": [638504647, 772763791],
+        "name": "Valle Cobrizo", "nation": "eagle", "seed": 187, "width": 12.0, "radius": 1000, "verge": 7, "start": 60, "line": 106, "pole": -1, "grid": 20, "pit_straight": (-190, 205), "pit_ease": 60, "pit_window": (4095, 300), "tightest": 14, "smooth": 5,
+        "garages": {"style": "balconies", "front": 33.0, "depth": 44, "bays": 46, "bay": 7.0, "middle": 20, "lane": 14.9, "floors": 3, "boxes": 13, "yard": 34, "tower": 0, "flat": 3},
+        "tones": {"TREES_LEAF": (66, 88, 46), "GRASS_A": (84, 98, 50), "GRASS_B": (96, 100, 58)}, "dry": 0.6,
+        "bank": (12, 50), "height_smooth": 40, "cars": 700, "parked": 0.6, "pitched_below": 0,
+        "paints": {"MEMBRANE": (222, 146, 78), "COPPER_SHELL": (150, 104, 74), "GIRDER_BLUE": (28, 62, 150), "ROOF_RED": (182, 62, 48), "SIGNAL_YELLOW": (226, 184, 34), "STAR_ROOF": (226, 226, 222)}, "camps": 0, "belts": {"none": 6, "scrim": 0.6}, "board_share": 0.7,
+        "trees": {"alone": 430, "known": 430, "detail": 55, "count": 4600, "space": 5.0, "canopy": 13, "loose": 0.004, "size": 1.0, "mix": {"TREE_OAK": 5, "TREE_ROWAN": 3, "TREE_BUSH": 2}},
+        "far": 9000, "far_look": {"wood": (58, 78, 44), "open": (138, 126, 112), "wood_slope": (0.12, 0.24)},
+        "look": {"asphalt": (62, 62, 64), "wall": (196, 196, 192), "waves": ((214, 40, 110), (24, 120, 72)), "scrim": ((18, 104, 66), (236, 234, 226), (186, 34, 44)), "flags": [(18, 112, 70), (238, 236, 230), (190, 32, 44)], "seats": [(120, 124, 128), (206, 40, 96), (30, 120, 80)], "tiles": (156, 98, 70), "house": (212, 200, 178), "house_b": (196, 126, 96), "water": (50, 68, 58)},
+        "town_style": "brick", "town": (560, 34), "sights": [], "landmarks": [], "tarmac": [], "gravel": [], "early": [vl.build],
+        "structures": [(lambda: pl.covered_footbridge(33, 37, clear=8.2, stairs=(1, -1), roof=False), 345, 1.7, 0, True), (lambda: pl.covered_footbridge(31, 31, clear=8.2, stairs=(1, 1), roof=False), 1461, 0, 0, True), (lambda: pl.covered_footbridge(36, 31, clear=8.2, stairs=(-1, 1), roof=False), 1785, 0, 0, True),
+                       (lambda: vl.girder_bridge(78, 9.0, 6.0, 2.5, 20.0, (-17.0, 17.0)), 736, 0, 1.40, True), (lambda: vl.girder_bridge(206, 9.0, 6.6, 2.2, 74.0, (-17.0, 17.0)), 770, -2.6, 1.571, True),
+                       (lambda: sc.big_wheel(20.5, 24), 1841, 63.8, 0.37, False), (lambda: pl.radio_mast(35, 3), 3731, 58.2, 0, False),
+                       *[(lambda w=w, a=a, b=b: vl.screen_wall(w, a, b), m, off, np.radians(turn), False) for m, off, w, a, b, turn in
+                         ((254, 22.5, 16, 4.6, 15.0, 24), (1052, 28.5, 16, 4.6, 15.0, -39), (1924, -43.7, 28, 8.9, 27.0, -110), (3772, 41.3, 14, 4.0, 21.5, 180), (1238, -59, 13, 6.0, 21.5, 139), (2196, -49, 13, 6.0, 21.5, 168), (1403, 105.4, 22, 14.0, 37.0, -12),
+                          (555, 18.1, 7, 3.5, 7.5, 170), (598, 17.9, 7, 3.5, 7.5, 171), (649, 18.3, 7, 3.5, 7.5, 171), (1019, 15.3, 7, 4.0, 7.9, 175), (1692, 12.9, 7, 3.5, 7.4, 180), (1737, 13.3, 7, 3.5, 7.4, 180), (1866, -20.4, 7, 3.1, 7.0, 5), (4375, -28, 6, 2.3, 7.0, 0), (4451, -27.3, 6, 2.0, 6.7, 0), (27, -29.5, 6, 1.9, 6.5, 0), (103, -28.9, 6, 1.9, 6.5, 0))]],
+        "banners": [bridge("bridge_1", 345, "Footbridge after the start", shell=2.3), bridge("bridge_2", 1461, "Footbridge on the second straight", shell=2.3), bridge("bridge_3", 1785, "Footbridge before turn 4", shell=2.3), bridge("bridge_4", 3485, "Bridge before the stadium"),
+                    row("straight_1", 20, 200, -1, "Boards along the main straight"), row("turn_1", 1030, 1130, -1, "Boards outside turn 1"), row("turn_3", 1200, 1290, -1, "Boards outside turn 3"), row("straight_2", 1540, 1740, 1, "Boards on the second straight"), row("turn_4", 1930, 2000, 1, "Boards outside turn 4"),
+                    row("turn_6", 2160, 2270, -1, "Boards outside turn 6"), row("turn_8", 2440, 2510, -1, "Boards outside turn 8"), row("turn_10", 2890, 2990, -1, "Boards outside turn 10"), row("straight_3", 3340, 3500, 1, "Boards before the stadium"), row("stadium", 3780, 3860, 1, "Boards in the stadium"), row("last", 4130, 4250, -1, "Boards outside the last corner")],
     },
 }
 for spec in MORE.values():

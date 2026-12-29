@@ -2208,6 +2208,11 @@ class RealCircuit(dt.Details, Circuit):
             if self.free.buffer(0.6).contains(spot) or self.road.distance(spot) < 6 or self.pit.distance(spot) < 2 or self.garages.buffer(1).contains(spot) or taken.contains(spot) or any(s["shape"].buffer(2).contains(spot) for s in self.stands):
                 continue
             yaw, y = np.arctan2(*(near - p)), self.surface([p])[0]
+            if high < 18:          # street lamps
+                self.drop(vn.lamp_post(high - 1.0, 2.0, self.steel), x, z, yaw, y)
+                self.heads.append(sc.moved(vn.lamp_head(), x + np.sin(yaw) * 2.3, y + high - 1.8, z + np.cos(yaw) * 2.3, yaw))
+                self.spots.append((p, 3))
+                continue
             parts = oasis.tall_mast(high)
             lamps = [sc.moved(q, x, y, z, yaw) for q in parts.pop("LAMP_FACE")]
             self.drop(parts, x, z, yaw, y)

@@ -24,7 +24,7 @@ from real_circuits import REAL
 class Frame:
     def __init__(self, spec):
         self.lon, self.lat = spec["origin"]
-        self.scale = np.array([111320 * np.cos(np.radians(self.lat)), 111200.0])
+        self.scale = np.array([111320 * np.cos(np.radians(self.lat)), 111200.0]) * spec.get("stretch", 1.0)          # the reference this circuit follows is drawn larger than the ground
         a, b = (self.flat(p) for p in spec["straight"])
         along = (b - a) / np.hypot(*(b - a))
         self.turn = np.array([along, [-along[1], along[0]]])

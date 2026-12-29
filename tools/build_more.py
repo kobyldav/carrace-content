@@ -87,6 +87,9 @@ class MoreCircuit(base.RealCircuit):
                     box = shape.minimum_rotated_rectangle
                     ring = [[list(c) for c in (box if shape.area > 0.6 * box.area else shape.simplify(2.0)).exterior.coords]]
             kept.append([kind, high, floors, ring])
+        if known := self.measured and self.measured.data.get("houses"):          # the houses round the circuit were measured
+            taken = unary_union([Polygon(r).buffer(3) for _, _, r in known] + [Polygon(r[1]).buffer(3) for _, _, levels in self.measured.data.get("bowls", []) for r in levels] + [Polygon(r).buffer(20) for _, r, _ in self.measured.data.get("halls", [])])
+            kept = [b for b in kept if tree.query(np.array(b[3][0]).mean(0))[0] > 330 and not Polygon(b[3][0]).buffer(0).intersects(taken)]
         self.map["buildings"] = kept
         if small:
             print(f"  {small} small buildings far away left out")
@@ -102,6 +105,8 @@ class MoreCircuit(base.RealCircuit):
         out["TOWN_DECK"] = (sc.concrete((120, 114, 104), 21)(), None, 0.95, 500)
         out["STONE_WALL"], out["PAVING"] = (pl.stone_wall(), None, 0.95, 400), (pl.paving(), None, 0.95, 400)
         out["POOL"] = (sc.shade(Image.new("RGB", (128, 128), (44, 150, 176)), 5, 0.06), None, 0.2, 500)
+        for name, colour in self.spec.get("paints", {}).items():
+            out[name] = (sc.cladding(colour)(), None, 0.8, 500)
         out["RAILING"] = (pl.railing(), "MASK", 0.7, 300)
         out["TOWN_ROOF"] = (sc.cladding((150, 142, 134))(), None, 0.8, 500)
         for name, draw in self.town_walls().items():

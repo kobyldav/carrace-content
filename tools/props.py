@@ -172,6 +172,16 @@ def model(kind, k, long, wide, high):
         return toilets(long)
     if kind == "kiosk":
         return vn.stall(long, k)
+    if kind == "lorry":          # these are drawn along z too
+        return vn.transporter(*((0, 8), (5, 11), (8, 1), (9, 11))[k % 4])
+    if kind == "suv":
+        return vn.small_car("suv", (0, 1, 2, 3, 5)[k % 5])
+    if kind == "firetruck":
+        return vn.rescue_van(5, 3)
+    if kind == "cabin":
+        return vn.join(vn.cabin(k, long), {"STAND_STEEL": [block([x - 0.15, -0.6, -1.2], [x + 0.15, 0.1, 1.2]) for x in (-long * 0.35, long * 0.35)]})
+    if kind == "container":
+        return {("COAT_BLUE", "COAT_RED", "SIGNAL_ORANGE")[k % 3]: [block([-long / 2, 0, -1.25], [long / 2, 2.6, 1.25])]}
     if kind in ("ambulance", "van"):          # drawn along z: turned by the caller
         return vn.rescue_van(0, 5 if kind == "ambulance" else 3)
     if kind in ("pickup", "loader"):
@@ -191,7 +201,7 @@ def place(c):
         if any(w.distance(spot) < (room if not small else 0.2) for w in walls) or rim.distance(spot) < room or any(b.distance(spot) < room for b in c.built):
             continue
         near = c.path[c.tree.query([x, z])[1]] - [x, z]
-        yaw = np.arctan2(*near) if kind in ("platform", "umbrella", "lift") else -np.radians(turn) + (np.pi / 2 if kind in ("van", "ambulance") else 0)
+        yaw = np.arctan2(*near) if kind in ("platform", "umbrella", "lift") else -np.radians(turn) + (np.pi / 2 if kind in ("van", "ambulance", "lorry", "suv", "firetruck") else 0)
         if kind == "boom" and np.cos(yaw) * near[0] - np.sin(yaw) * near[1] < 0:
             yaw += np.pi
         c.drop(model(kind, k, long, wide, high), x, z, yaw, float(c.surface([[x, z]])[0]))

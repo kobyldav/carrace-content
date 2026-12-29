@@ -24,6 +24,11 @@ def nation_flags(kind, others):
         pen.polygon([(36, 192), (256, 32), (476, 192), (256, 352)], fill=(250, 216, 30))
         pen.ellipse([160, 96, 352, 288], fill=(24, 44, 116))
         pen.arc([90, 180, 420, 480], 225, 310, fill=(240, 240, 240), width=18)
+    elif kind == "eagle":          # green, white and red with a small brown device
+        for k, colour in enumerate(((0, 104, 71), (240, 240, 236), (206, 17, 38))):
+            pen.rectangle([k * 512 / 3, 0, (k + 1) * 512 / 3, 384], fill=colour)
+        pen.arc([206, 142, 306, 246], 20, 160, fill=(70, 120, 60), width=12)
+        pen.polygon([(222, 170), (256, 134), (292, 168), (272, 214), (240, 216)], fill=(122, 84, 50))
     small = np.asarray(flag.resize((128, 96), Image.LANCZOS), float)
     fold = 1 + 0.16 * np.sin(np.arange(1024) / 128 * 2 * np.pi * 1.5)
     for k in range(0, 8, 2):
