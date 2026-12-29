@@ -147,11 +147,12 @@ Published on 28 December 2026 (packages, pictures and catalog only; tools and me
 - Still estimates: camber, small bumps, the look of buildings, and run-off at Aldermoor where clouds cover the picture.
 - Not checked: a phone, a person driving.
 
-## Third version: after reference maps, 29 December 2026 (NOT published)
+## Third version: after reference maps, published 29 December 2026 after approval
 Parco Verdano and Lago Verde rebuilt, Valle Cobrizo (Mexico City, `track-cobrizo`) new. All three were measured from maps whose makers allowed it; models and textures are our own, the maps themselves are never in this repository.
 - Taken over: road edges, heights, camber, kerbs, painted ground, barriers, pit lanes, stands, buildings, trees.
 - Lago Verde: the pit lane lay about 4 m beside its real place, which also made the step at the pit entry; now measured (`lane_at`, `pitwalls`).
 - Checked on a computer: 7 rivals with a forced stop each and 10 rivals over two laps finished on all three without retirements; 5 rivals finished in game versions 31004 and 31005; no steps beside the road; every sponsor board can be seen.
 - Known: at Valle Cobrizo one rival brushes a wall in the slow chicane during the pit race and goes on. Looks of buildings are simplified, and names of real companies are replaced by our boards.
 - Added later the same day after feedback: gantries, footbridges and start lights as on the maps (`tools/overhead.py`), distance and DRS boards, painted ground, foam blocks and coloured board sections (`tools/roadside.py`), barriers and fences of the main straights, the old main stand of Parco Verdano (`park.honour_stand`). Sponsor places: 21 at Parco Verdano, 22 at Lago Verde, 31 at Valle Cobrizo. All races above were run again with these.
+- Ready after that, NOT published: Lago Verde with the rails between the road and the way out of the pits, Valle Cobrizo with two more painted grounds (ground_8, ground_9, 33 places). Raced again in all three game versions.
 - Not checked: a phone, a person driving.

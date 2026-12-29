@@ -171,6 +171,7 @@ MORE = {
                     {"slot": "bridge_6", "kind": "hung", "place": "Bridges in the stadium", "tone": BLUE, "board": "BOARD_NAVY", "faces": [((-352.2, 132.6), (-327.1, 132.6), 6.1, 11.2), ((-320.2, 122.1), (-370.3, 122.1), 6.1, 11.2), ((-323.4, 168.3), (-348.5, 168.3), 5.3, 10.4)]},
                     paint("ground_1", "Painted verge after the start", GREEN, along=(196, 280, -1, 3.4, 3.3)), paint("ground_2", "Painted run-off at turn 1", YELLOW, 1075, -1), paint("ground_3", "Painted run-off at turn 3", BLACK, 1255, -1),
                     paint("ground_4", "Painted run-off at turn 4", PURPLE, 1940, 1), paint("ground_5", "Painted run-off at turn 6", RED, 2170, -1), paint("ground_6", "Painted run-off in the esses", BLUE, 2760, 1), paint("ground_7", "Painted ground in the stadium", BLACK, 3760, 1),
+                    paint("ground_8", "Painted strip beside the way out of the pits", GREEN, along=(138, 187, 1, 3.1, 2.6)), paint("ground_9", "Painted strip before the finish line", MAROON, along=(4226, 4300, 1, 2.6, 3.0)),
                     foam("foam_1", "Foam blocks at turns 1 to 4", YELLOW, (1090, 1, 5, 2), (1180, 1, 5, 2), (1960, -1, 5, 2)), foam("foam_2", "Foam blocks in the stadium", BLUE, (3750, 1, 5, 2), (3830, -1, 5, 2), (3950, 1, 5, 1))],
     },
 }
