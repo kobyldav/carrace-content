@@ -72,7 +72,8 @@ def build(car, field, s):
     for dy, h, m in s["strip"]:
         x0, x1 = s["strip_x"]
         parts.append(block((x1 - x0, h, .012), m, min(.004, h * .4), 2, ((x0 + x1) / 2, dy, s["strip_z"]), rotation(x=-4)))
-    # Console.
+    # Console; a car with its driver in the middle carries it beside the seat.
+    first = len(parts)
     hw = s["tunnel"][0]
     top = s["console"]
     side = prism(outline(top + [(top[-1][0], s["tunnel"][1] - .06), (top[0][0], s["tunnel"][1] - .06)], r=.012), SIDE, -.3, .3)
@@ -98,12 +99,15 @@ def build(car, field, s):
         q = s["brake_lever"]
         parts.append(tube([(-.045, height(q + .1) + .01, q + .10), (-.045, height(q) + .035, q), (-.045, height(q) + .060, q - .10)], [.010] * 9 + [.014] * 8, "LEATHER", 10, bend=8, caps=True))
         parts.append(c.lathe_y([(0, .007), (.016, .007), (.017, 0)], "CHROME", (-.045, height(q) + .062, q - .10)))
+    parts[first:] = [placed(p, (get("console_x", 0), 0, 0)) for p in parts[first:]]
     # Seats.
     hip = s["hip"]
-    for sgn in (1, -1):
-        p = (hip[0] * sgn, hip[1], hip[2])
+    for p in get("seats", [hip, (-hip[0], hip[1], hip[2])]):
         chair, frame = c.seat(p, get("recline", 22), get("seat_back", "LEATHER"), get("cloth", "ALCANTARA"), get("cloth_edge", "LEATHER"), get("seat_width", .250), get("bolster", .085), racing=get("racing_seats", False), inserts=get("stitch", "STITCH"))
         parts += tuck(field, chair, .05)
+        if p[0] == 0:
+            parts += c.harness(p, frame, (p[1] + .62, p[2] + .50), get("belts", "BELT"))
+            continue
         outer = -1 if p[0] < 0 else 1
         px = abs(on_surface(field, [(outer * 1.15, s["belt"] + .05, s["pillar_z"])], (-outer, 0, 0), 0, .7)[0][0]) - .06
         parts += c.belt3(p, frame, outer, (outer * px, s["belt"] + .10, s["pillar_z"]), get("belts", "BELT"))

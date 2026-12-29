@@ -242,6 +242,21 @@
       "preview_id": "4b86c318a82d3d82"
     },
     {
+      "key": "car-meridian-centro",
+      "kind": "cars",
+      "title": "Meridian Centro",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a light mid-engined coupe with a naturally aspirated V12 and the driver seated in the middle. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1931843,
+      "sha256": "e607eeef7cfe27e3ffce71953064c47c1688746439eaed4d1d3ca7094bcf6ed2",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-centro-e607eeef7cfe.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-centro.jpg",
+      "preview_id": "82a466c27f13dfda"
+    },
+    {
       "key": "car-meridian-s65-gt3",
       "kind": "cars",
       "title": "Meridian S65 GT3",

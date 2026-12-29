@@ -105,8 +105,11 @@ class Cuts(Skin):
             v = self.parts["paint"]["vertices"]
             self.take_value("house%d" % i, "paint", np.hypot(v[:, 2] - z, v[:, 1] - y) - r - .006 if not inner else np.maximum(np.hypot(v[:, 2] - z, v[:, 1] - y) - r - .006, inner - np.abs(v[:, 0])), None, "LINER")
 
-    def windscreen(self, shape, low=.85, back=.15, band=.026, steep=-.2):
-        self.take("frit", "paint", shape, FRONT, glazing_front(back, low, steep), "TRIM_GLOSS")
+    def windscreen(self, shape, low=.85, back=.15, band=.026, steep=-.2, behind=None):
+        """behind(x): the glass starts only behind this line across the car."""
+        where = glazing_front(back, low, steep)
+        limit = where if behind is None else lambda v, n: np.maximum(where(v, n), behind(v[:, 0]) - v[:, 2])
+        self.take("frit", "paint", shape, FRONT, limit, "TRIM_GLOSS")
         self.take("screen", "frit", shape, FRONT, None, "GLASS_FRONT", grow=-band)
 
     def side_window(self, shape, pillars=(), band=.014, name="side", where=None):
@@ -219,6 +222,21 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     elif style == "five":            # five broad spokes with a groove
         out += around(spoke([(.050, .040, f + d, f + d + .05, .008, 0), (.110, .032, f + d - .012, f + d + .035, .008, 0), (q * .75, .030, f + d * .35, f + d * .35 + .035, .008, 0), (q - .005, .042, f, f + .036, .008, 0)], group, material), 5)
         out += around(spoke([(.085, .006, f + d - .009, f + d + .01, .002, 0), (q - .03, .009, f + d * .1 - .003, f + d * .1 + .01, .002, 0)], group, second), 5)
+    elif style == "holes5":          # a dished plate with five round windows
+        from .wheel import bolts
+        from .solid import extrude, shape_points
+        ring = lambda r, n: np.array([(r * np.cos(t), r * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)])
+        holes = [ring(q * .215, 18) + q * .60 * np.array([np.cos(a), np.sin(a)]) for a in np.radians(90 + 72 * np.arange(5))]
+        p = extrude(ring(q * .90, 60), .022, material, .003, holes=holes)
+        v = p["vertices"]
+        v[:, :3], v[:, 3:6] = np.column_stack([f + d - v[:, 2], v[:, 1], v[:, 0]]), np.column_stack([-v[:, 5], v[:, 4], v[:, 3]])
+        p["group"] = group
+        out.append(p)
+        out.append(ring_facing([(f + d + .002, q * .895), (f + d * .5, q * .93), (f + .004, q - .006)], material, group))
+    elif style == "twin5":           # five spokes, each split by a slot, cast in one piece
+        out += around(spoke([(.045, .036, f + d, f + d + .05, .008, 0), (.098, .032, f + d - .010, f + d + .035, .008, 0)], group, material), 5)
+        for s in (-1, 1):
+            out += around(spoke([(.092, .013, f + d - .010, f + d + .035, .005, s * .018), (q * .75, .013, f + d * .35, f + d * .35 + .035, .005, s * .022), (q - .005, .018, f, f + .036, .006, s * .034)], group, material), 5)
     elif style in ("six", "seven"):   # forged spokes with a waist
         out += around(spoke([(.048, .030, f + d, f + d + .05, .007, 0), (.105, .023, f + d - .010, f + d + .035, .007, 0), (q * .72, .020, f + d * .40, f + d * .40 + .036, .006, 0), (q - .005, .032, f, f + .036, .007, 0)], group, material), 6 if style == "six" else 7)
     elif style == "fork7":           # seven Y spokes

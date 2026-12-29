@@ -441,6 +441,39 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-lavena-d4-rally/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
 | 30 | `car-lavena-d4-rally/roof-front` | 4:1 | roof over the windscreen |  |
 
+## Meridian Centro (`car-meridian-centro`)
+
+![Numbered places on the Meridian Centro](cars/car-meridian-centro.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-meridian-centro/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-meridian-centro/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-meridian-centro/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 4 | `car-meridian-centro/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 5 | `car-meridian-centro/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 6 | `car-meridian-centro/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 7 | `car-meridian-centro/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-meridian-centro/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-meridian-centro/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-meridian-centro/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-meridian-centro/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-meridian-centro/roof-edge` | 8:1 | above the side window, both sides |  |
+| 13 | `car-meridian-centro/flank` | 1:1 | before the rear wheel, both sides |  |
+| 14 | `car-meridian-centro/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-meridian-centro/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 16 | `car-meridian-centro/deck` | 8:1 | rear deck |  |
+| 17 | `car-meridian-centro/tail` | 8:1 | tail, upper field |  |
+| 18 | `car-meridian-centro/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 19 | `car-meridian-centro/mirror` | 4:1 | door mirrors, both sides |  |
+| 20 | `car-meridian-centro/lid-side` | 4:1 | bonnet beside the duct, both sides |  |
+| 21 | `car-meridian-centro/roof-side` | 4:1 | roof beside the air box, both sides |  |
+| 22 | `car-meridian-centro/chin` | 8:1 | nose between the mouths |  |
+| 23 | `car-meridian-centro/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 24 | `car-meridian-centro/door-rear` | 4:1 | panel before the rear wheel, both sides |  |
+| 25 | `car-meridian-centro/tail-low` | 4:1 | rear bumper, outer corner, both sides |  |
+| 26 | `car-meridian-centro/deck-side` | 4:1 | engine lid beside the louvres, both sides |  |
+
 ## Meridian S65 GT3 (`car-meridian-s65-gt3`)
 
 ![Numbered places on the Meridian S65 GT3](cars/car-meridian-s65-gt3.jpg)
