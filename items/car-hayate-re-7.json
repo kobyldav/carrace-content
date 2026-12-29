@@ -1,0 +1,10 @@
+{
+  "key": "car-hayate-re-7",
+  "kind": "cars",
+  "title": "Hayate RE-7",
+  "author": "kobyldav",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+  "changes": "Our own model, built from scratch: a light front-engined coupe with a twin-turbo rotary engine. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+  "min_version": 1
+}

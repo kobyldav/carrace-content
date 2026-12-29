@@ -119,6 +119,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-harlan-s500/haunch-back` | 4:1 | rear bumper side, both sides |  |
 | 30 | `car-harlan-s500/door-rear` | 4:1 | door, second row, both sides |  |
 
+## Hayate RE-7 (`car-hayate-re-7`)
+
+![Numbered places on the Hayate RE-7](cars/car-hayate-re-7.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-hayate-re-7/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-hayate-re-7/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-hayate-re-7/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-hayate-re-7/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-hayate-re-7/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 6 | `car-hayate-re-7/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 7 | `car-hayate-re-7/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-hayate-re-7/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-hayate-re-7/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-hayate-re-7/door-low` | 8:1 | door, lower edge, both sides |  |
+| 11 | `car-hayate-re-7/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-hayate-re-7/roof` | 4:1 | roof |  |
+| 13 | `car-hayate-re-7/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-hayate-re-7/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-hayate-re-7/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 16 | `car-hayate-re-7/rear-window` | 8:1 | top edge of the rear window |  |
+| 17 | `car-hayate-re-7/deck` | 8:1 | rear deck |  |
+| 18 | `car-hayate-re-7/tail` | 8:1 | tail, upper field |  |
+| 19 | `car-hayate-re-7/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 20 | `car-hayate-re-7/wing-main` | 4:1 | rear wing, upper side |  |
+| 21 | `car-hayate-re-7/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 22 | `car-hayate-re-7/mirror` | 4:1 | door mirrors, both sides |  |
+| 23 | `car-hayate-re-7/nose` | 8:1 | nose under the badge |  |
+| 24 | `car-hayate-re-7/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 25 | `car-hayate-re-7/lamp-lid` | 4:1 | lid of the lamp, both sides |  |
+| 26 | `car-hayate-re-7/door-rear` | 4:1 | door, second row, both sides |  |
+| 27 | `car-hayate-re-7/skirt` | 8:1 | sill, both sides |  |
+| 28 | `car-hayate-re-7/tail-low` | 4:1 | rear bumper beside the plate, both sides |  |
+
 ## Kaido GX-R (`car-kaido-gx-r`)
 
 ![Numbered places on the Kaido GX-R](cars/car-kaido-gx-r.jpg)
