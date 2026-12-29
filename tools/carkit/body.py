@@ -84,6 +84,11 @@ class Skin:
         return self.parts.pop(name)
 
     def finish(self, mirror=True):
+        if "paint" in self.parts and len(self.parts["paint"]["faces"]):
+            # Nobody paints the underside.
+            under, paint = split(self.parts["paint"], self.parts["paint"]["vertices"][:, 4] + .72)
+            under["material"] = under["label"] = "TRIM"
+            self.parts["paint"], self.parts["under"] = paint, under
         out = [p for p in list(self.parts.values()) + self.done if len(p["faces"])]
         return out + [mirrored(p) for p in out] if mirror else out
 
