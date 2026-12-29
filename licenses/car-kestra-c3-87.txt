@@ -1,0 +1,10 @@
+"Kestra C3 87" by kobyldav
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Modelled from scratch with tools/carkit of https://github.com/kobyldav/carrace-content .
+It contains no parts of other models.
+
+The car, its name and its badge are invented. It is not connected with or
+endorsed by any car maker. The work is provided as is, without warranties.

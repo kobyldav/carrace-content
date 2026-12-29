@@ -229,6 +229,44 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 30 | `car-kaido-horizon-r/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
 | 31 | `car-kaido-horizon-r/tail-low` | 4:1 | rear bumper beside the plate, both sides |  |
 
+## Kestra C3 87 (`car-kestra-c3-87`)
+
+![Numbered places on the Kestra C3 87](cars/car-kestra-c3-87.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kestra-c3-87/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kestra-c3-87/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kestra-c3-87/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kestra-c3-87/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 5 | `car-kestra-c3-87/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 6 | `car-kestra-c3-87/door-number` | 1:1 | door, start number field, both sides |  |
+| 7 | `car-kestra-c3-87/door-large` | 4:1 | door, large field, both sides |  |
+| 8 | `car-kestra-c3-87/door-top` | 8:1 | door, below the window, both sides |  |
+| 9 | `car-kestra-c3-87/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-kestra-c3-87/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-kestra-c3-87/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-kestra-c3-87/roof` | 4:1 | roof |  |
+| 13 | `car-kestra-c3-87/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-kestra-c3-87/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-kestra-c3-87/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 16 | `car-kestra-c3-87/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 17 | `car-kestra-c3-87/rear-window` | 8:1 | top edge of the rear window |  |
+| 18 | `car-kestra-c3-87/deck` | 8:1 | rear deck |  |
+| 19 | `car-kestra-c3-87/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 20 | `car-kestra-c3-87/tail-side` | 4:1 | tail, outside, both sides |  |
+| 21 | `car-kestra-c3-87/wing-main` | 4:1 | rear wing, upper side |  |
+| 22 | `car-kestra-c3-87/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 23 | `car-kestra-c3-87/mirror` | 4:1 | door mirrors, both sides |  |
+| 24 | `car-kestra-c3-87/nose` | 8:1 | front bumper above the black strip |  |
+| 25 | `car-kestra-c3-87/lip` | 4:1 | front spoiler beside the slots, both sides |  |
+| 26 | `car-kestra-c3-87/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 27 | `car-kestra-c3-87/door-rear` | 4:1 | door, second row, both sides |  |
+| 28 | `car-kestra-c3-87/flare-front` | 1:1 | front flare before the door, both sides |  |
+| 29 | `car-kestra-c3-87/flare-rear` | 4:1 | rear flare behind the wheel, both sides |  |
+| 30 | `car-kestra-c3-87/tail-low` | 8:1 | rear bumper, middle |  |
+| 31 | `car-kestra-c3-87/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+
 ## Kestra C3 CS (`car-kestra-c3-cs`)
 
 ![Numbered places on the Kestra C3 CS](cars/car-kestra-c3-cs.jpg)
