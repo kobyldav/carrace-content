@@ -198,7 +198,7 @@ def place(c):
         spot = Point(x, z)
         small = kind in ("speaker", "umbrella", "boom", "lift", "platform", "toilet")
         room = 0.6 if small else min(long, wide) / 2 + 0.3
-        if any(w.distance(spot) < (room if not small else 0.2) for w in walls) or rim.distance(spot) < room or any(b.distance(spot) < room for b in c.built):
+        if c.free.contains(spot) and kind in ("van", "ambulance", "lorry", "suv", "firetruck", "container", "marquee", "tent") or any(w.distance(spot) < (room if not small else 0.2) for w in walls) or rim.distance(spot) < room or any(b.distance(spot) < room for b in c.built):
             continue
         near = c.path[c.tree.query([x, z])[1]] - [x, z]
         yaw = np.arctan2(*near) if kind in ("platform", "umbrella", "lift") else -np.radians(turn) + (np.pi / 2 if kind in ("van", "ambulance", "lorry", "suv", "firetruck") else 0)

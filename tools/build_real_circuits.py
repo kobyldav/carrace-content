@@ -796,41 +796,6 @@ class RealCircuit(dt.Details, Circuit):
         for side in (-1, 1):
             low, high = sorted((side * (half - 0.32), side * (half - 0.14)))
             self.ribbon(index, low, high, 0.022, "WHITELINE_MARKINGS", along / 12, (0.192, 0.254))
-            for run in runs(self.kerbs[side]):
-                if len(run) < 3:
-                    continue
-                ease = np.minimum(1, np.minimum(np.arange(len(run)), np.arange(len(run))[::-1]) / 2)
-                broad, kinds = self.kerb_wide[side][run] / 1.9, self.kerb_kind[side][run]
-                low = np.where(kinds == "flat", 0.25, 1.0)
-                profile = [(-0.05, 0.004), (0.25, 0.045), (1.3, 0.06), (1.85, -0.03)]
-                rows = np.stack([self.offset(run, side * (half + (o * broad if o > 0 else o)), up * ease * low + (0.004 if up > 0 else 0)) for o, up in profile], 1)
-                exact = self.kerb_shape[side][run]
-                known = np.isfinite(exact[:, 0])
-                if known.any():          # measured heights above the plane of the road, from its edge to the far side of the kerb
-                    lean = side * self.tilt[run] / self.wide[run]
-                    for k, share in enumerate((0.0, 0.35, 0.7, 1.0)):
-                        d = -0.05 if k == 0 else share * self.kerb_wide[side][run]
-                        real = self.offset(run, side * (half + d), 0)
-                        real[:, 1] += np.maximum(d, 0) * lean + (0.004 if k == 0 else exact[:, k] * np.maximum(ease, 0.3))
-                        rows[known, k] = real[known]
-                if self.measured:          # beside a tilted road the ground can rise above the kerb
-                    for k, up in ((1, 0.012), (2, 0.018), (3, -0.02)) if known.any() else ((1, 0.02), (2, 0.035), (3, -0.02)):
-                        rows[:, k, 1] = np.maximum(rows[:, k, 1], self.land.height(rows[:, k][:, [0, 2]]) + up * ease * low)
-                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.2, 0.7, 1.0])[None]), -1)
-                part = upright(sheet(rows, uv))
-                self.add_solid("curb_kerbs", part)
-                for piece in pieces_of(self.kerb_line[side][run]):
-                    if len(piece) > 1:
-                        t = (0.02, 0.24)          # share of the first part of the kerb, which lies 0 to 35 % across
-                        line = np.stack([rows[piece, 0] * (1 - q) + rows[piece, 1] * q + [0, 0.007, 0] for q in t], 1)
-                        self.add("KERB_LINE", upright(sheet(line, uv[piece][:, :2])))
-                for piece in pieces_of(kinds == "flat"):
-                    self.kerb_piece("KERB_FLAT", rows, uv, piece)
-                for kind, colours in KERBS.items():
-                    for piece in pieces_of(kinds == kind):
-                        self.kerb_piece(f"KERB_{kind.upper()}", rows, uv * [2 / len(colours), 1], piece)
-                for piece in pieces_of(~np.isin(kinds, ("flat", *KERBS))):
-                    self.kerb_piece("KERB_BLOCKS", rows, uv, piece)
         self.build_bands()
         self.build_turf()
         self.build_marks()
@@ -865,6 +830,47 @@ class RealCircuit(dt.Details, Circuit):
         z, x0, x1 = side * (self.box_z - 2.0), self.pit_x - width / 2 - self.margin, self.pit_x + width / 2 + self.margin
         for a in np.arange(x0, x1 - 1, 8):
             quad(a, min(a + 8, x1), z - 0.09, z + 0.09, [[[a / 12, 0.2], [a / 12, 0.246]], [[a / 12 + 0.66, 0.2], [a / 12 + 0.66, 0.246]]])
+
+    def build_kerbs(self):
+        """After the ground, so that none of it shows through."""
+        half = self.half
+        for side in (-1, 1):
+            for run in runs(self.kerbs[side]):
+                if len(run) < 3:
+                    continue
+                ease = np.minimum(1, np.minimum(np.arange(len(run)), np.arange(len(run))[::-1]) / 2)
+                broad, kinds = self.kerb_wide[side][run] / 1.9, self.kerb_kind[side][run]
+                low = np.where(kinds == "flat", 0.25, 1.0)
+                profile = [(-0.05, 0.004), (0.25, 0.045), (1.3, 0.06), (1.85, -0.03)]
+                rows = np.stack([self.offset(run, side * (half + (o * broad if o > 0 else o)), up * ease * low + (0.004 if up > 0 else 0)) for o, up in profile], 1)
+                exact = self.kerb_shape[side][run]
+                known = np.isfinite(exact[:, 0])
+                if known.any():          # measured heights above the plane of the road, from its edge to the far side of the kerb
+                    lean = side * self.tilt[run] / self.wide[run]
+                    for k, share in enumerate((0.0, 0.35, 0.7, 1.0)):
+                        d = -0.05 if k == 0 else share * self.kerb_wide[side][run]
+                        real = self.offset(run, side * (half + d), 0)
+                        real[:, 1] += np.maximum(d, 0) * lean + (0.004 if k == 0 else exact[:, k] * np.maximum(ease, 0.3))
+                        rows[known, k] = real[known]
+                if self.measured:          # beside a tilted road the ground can rise above the kerb
+                    for k, up in ((1, 0.012), (2, 0.018), (3, 0.004)) if known.any() else ((1, 0.02), (2, 0.035), (3, -0.02)):
+                        lay = [self.surface(q[:, [0, 2]]) for q in (rows[:, k], (rows[:, k] + rows[:, k - 1]) / 2, rows[:, k] * 0.75 + rows[:, k - 1] * 0.25)]
+                        rows[:, k, 1] = np.maximum(rows[:, k, 1], np.maximum(self.land.height(rows[:, k][:, [0, 2]]), np.max(lay, 0)) + up * ease * low)
+                uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.2, 0.7, 1.0])[None]), -1)
+                part = upright(sheet(rows, uv))
+                self.add_solid("curb_kerbs", part)
+                for piece in pieces_of(self.kerb_line[side][run]):
+                    if len(piece) > 1:
+                        t = (0.02, 0.24)          # share of the first part of the kerb, which lies 0 to 35 % across
+                        line = np.stack([rows[piece, 0] * (1 - q) + rows[piece, 1] * q + [0, 0.007, 0] for q in t], 1)
+                        self.add("KERB_LINE", upright(sheet(line, uv[piece][:, :2])))
+                for piece in pieces_of(kinds == "flat"):
+                    self.kerb_piece("KERB_FLAT", rows, uv, piece)
+                for kind, colours in KERBS.items():
+                    for piece in pieces_of(kinds == kind):
+                        self.kerb_piece(f"KERB_{kind.upper()}", rows, uv * [2 / len(colours), 1], piece)
+                for piece in pieces_of(~np.isin(kinds, ("flat", *KERBS))):
+                    self.kerb_piece("KERB_BLOCKS", rows, uv, piece)
 
     def kerb_piece(self, material, rows, uv, piece):
         """Part of a kerb in one colouring; it runs up to the next part."""
@@ -1073,6 +1079,7 @@ class RealCircuit(dt.Details, Circuit):
     # --- ground ---
     def build_land(self):
         shapes = {"lawn": self.lawn, "road": self.road, "slabs": self.slabs.intersection(self.pit), "pit": self.pit.difference(self.dig), "dig": self.dig, "inner": self.strip_.difference(self.pit), "paint": self.paint, **self.coats, "tarmac": self.tarmac, "gravel": self.gravel, "streets": self.streets, "dirt": self.dirt}
+        shapes.update(cover := self.ground_cover())
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
         if self.own_level():          # corners along both faces of the pit wall
             rims += [box(self.wall_ends[0], min(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78)), self.wall_ends[1], max(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78))).segmentize(6).boundary]
@@ -1113,8 +1120,10 @@ class RealCircuit(dt.Details, Circuit):
         distance = self.near_tree.query(flat[faces].mean(1))[0]
         pond = unary_union([p for p, _ in self.ponds]) if self.ponds else Polygon()
         layers = [("road", None, None, 1)]
-        layers += [("slabs", "PIT_CONCRETE", "asphalt_pit", 0.125), ("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("inner", "RUNOFF", "asphalt_runoff", 0.2), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), *((k, f"COAT_{k.upper()}", "asphalt_runoff", 0.125) for k in self.coats), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.15),
+        layers += [("slabs", "PIT_CONCRETE", "asphalt_pit", 0.125), ("pit", "ASPHALT_PLAIN", "asphalt_pit", 0.33), ("inner", "RUNOFF", "asphalt_runoff", 0.2), ("paint", "PAINTED_RUNOFF", "asphalt_runoff", 0.125), *((k, f"COAT_{k.upper()}", "asphalt_runoff", 0.125) for k in self.coats), ("near concrete", "PAVED", "asphalt_runoff", 0.2), ("tarmac", "RUNOFF", "asphalt_runoff", 0.2), ("near asphalt", "RUNOFF", "asphalt_runoff", 0.2), ("gravel", "GRAVEL", "grass_gravel", 0.15),
                    ("lawn", "LAWN", "grass_land", 0.21), ("streets", "ASPHALT_PLAIN", "grass_streets", 0.33), ("dirt", "DIRT", "grass_land", 0.2)]
+        layers += [(k, "PAVED" if k == "far concrete" else "ASPHALT_PLAIN" if k == "far asphalt" else f"COAT_{k[4:].upper()}", "grass_streets", 0.2) for k in cover if k.startswith("far ")]
+        layers = [l for l in layers if l[0] in shapes or l[0] == "road"]
         shapes.update({"fields": self.fields, "woods": self.woods})
         layers += [("fields", "FIELD", "grass_land", 0.1), ("woods", "WOODLAND", "grass_land", 0.2)]
         if self.deck.any():          # where the bridge begins, its ground starts below the road: level with it, older versions of the game find grass on the road
@@ -1139,6 +1148,23 @@ class RealCircuit(dt.Details, Circuit):
         for shape, level in self.ponds:
             self.flat_shape(shape, level - 0.35, "SEA", 0.03)
         self.build_canopy(flat, height, faces)
+
+    def ground_cover(self):
+        """Paving and sports fields measured round the circuit, also beyond the barriers."""
+        rings = self.measured.data.get("cover", []) if self.measured else []
+        off = unary_union([self.road, self.pit, self.strip_, self.gravel, *self.coats.values()] + [p for p, _ in self.ponds])
+        out = {}
+        for kind in dict.fromkeys(r[0] for r in rings):
+            shape = unary_union([Polygon(r[1], r[2:]).buffer(0) for r in rings if r[0] == kind]).difference(off).intersection(self.outline.buffer(-5))
+            if kind == "concrete":
+                out["near concrete"] = whole(shape.intersection(self.free.buffer(0.3)))
+                shape = shape.difference(self.free.buffer(0.3))
+            else:
+                if kind == "asphalt":
+                    out["near asphalt"] = whole(shape.intersection(self.free.buffer(0.3)))
+                shape = shape.difference(unary_union([self.free.buffer(0.3), self.streets]))
+            out["far " + kind] = whole(shape.simplify(0.2))
+        return {k: s for k, s in out.items() if not s.is_empty}
 
     def ground_part(self, flat, height, normal, faces, material, tag, scale):
         if not len(faces):
@@ -1318,7 +1344,7 @@ class RealCircuit(dt.Details, Circuit):
             "CANOPY": (sc.canopy(look.get("canopy", (58, 70, 46)))(), None, 1.0, 400), "FAR_LAND": (None, None, 1.0, 6000), "FAR_PEAKS": (None, None, 1.0, 6000),
             "FIELD": (self.field_picture(look.get("field", (112, 104, 56))), None, 1.0, 500), "WOODLAND": (sc.shade(Image.new("RGB", (256, 256), look.get("floor", (58, 62, 38))), 23, 0.16, (1, 4, 14)), None, 1.0, 500),
             "DIRT": (sc.shade(Image.new("RGB", (256, 256), look.get("dirt", (96, 84, 64))), 24, 0.1, (1, 5)), None, 1.0, 400),
-            "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
+            "PAVED": (sc.shade(Image.new("RGB", (512, 512), look.get("paved", (136, 128, 116))), 27, 0.06, (0.7, 3, 40)), None, 0.95, 400), "RUNOFF": (sc.shade(Image.new("RGB", (512, 512), look.get("runoff", (50, 51, 54))), 25, 0.07, (0.7, 3, 40)), None, 0.95, 300),
             "PAINTED_RUNOFF": (self.painted(look.get("paint", ((120, 26, 24), (150, 150, 147)))), None, 0.9, 300),
             # Below a roughness of 0.99 the game keeps a material as it is: no water, rubber or dry line on the road.
             "ASPHALT": (vn.asphalt(look.get("asphalt", (95, 93, 90)))(), None, 1.0, 200),
@@ -1513,6 +1539,7 @@ class RealCircuit(dt.Details, Circuit):
 
     def rail_boards(self, points, inward, ground, where, out=0.11, high=(0.22, 1.14), rest=15):
         """Printed boards in front of the guardrail, in stretches, wherever it stands near the road."""
+        rest = self.spec.get("rail_rest", rest)
         for run in pieces_of(where):
             at = 2 + int(self.rng.integers(0, 6))
             while at + 6 < len(run):
@@ -2372,9 +2399,11 @@ class RealCircuit(dt.Details, Circuit):
             for material, parts in self.broadleaf(name, near).items():
                 tree[material] = [{"vertices": q["vertices"].copy(), "faces": q["faces"]} for q in parts]
             top = max(q["vertices"][:, 1].max() for parts in tree.values() for q in parts)
+            reach = max(np.percentile(np.hypot(q["vertices"][:, 0], q["vertices"][:, 2]), 97) for parts in tree.values() for q in parts) * high / top
+            broad = np.clip(wide * self.spec["trees"].get("full", 1.0) / 2 / reach, 0.6, 1.5)          # as wide as it is there
             for parts in tree.values():
                 for q in parts:
-                    q["vertices"][:, :3] *= high / top
+                    q["vertices"][:, :3] *= np.array([broad, 1, broad]) * high / top
             self.drop(tree, *p, self.rng.uniform(0, 6.28), y)
         print(f"  {len(spots)} surveyed trees of {len(keep)}")
         return spots
@@ -2611,7 +2640,7 @@ def main():
         c.own.update(c.spec["own_images"]() if "own_images" in c.spec else {})
         c.own["BRAKE_BOARD"] = (brake_picture(), None, 0.8, 400)
         c.plan(output / (key + ".png"))
-        for step in (c.build_road, c.build_land, c.build_loops, c.lay_strips, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_sights, c.build_props, c.build_trees, c.build_banners):
+        for step in (c.build_road, c.build_land, c.build_kerbs, c.build_loops, c.lay_strips, c.build_horizon, c.build_barriers, c.build_bridge, c.build_pits, c.build_stands, c.build_houses, c.build_sights, c.build_props, c.build_trees, c.build_banners):
             step()
         for landmark in c.spec.get("landmarks", []):
             landmark(c)

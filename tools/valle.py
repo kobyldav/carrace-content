@@ -51,7 +51,7 @@ def upright_walls(a, b, out, low, high, tile=8.0):
 
 
 # --- seat bowls ---
-def bowl(c, name, step, levels):
+def bowl(c, name, step, levels, back="STAND_BACK"):
     """Terraces between outlines of equal height, with people on every step and walls behind."""
     shapes = {}
     for y, ring, *holes in levels:
@@ -89,22 +89,30 @@ def bowl(c, name, step, levels):
                 c.add("STAND_CROWD", part)
             f = np.flatnonzero(~front)
             if len(f):
-                c.add("STAND_BACK", upright_walls(a[f], b[f], out[f], top - step if k else ground - 1.5, top + (1.1 if k == len(shapes) - 1 else 0), 8.0))
+                c.add(back, upright_walls(a[f], b[f], out[f], top - step if k else ground - 1.5, top + (1.1 if k == len(shapes) - 1 else 0), 8.0))
     c.built.append(foot.buffer(3))
     return foot, shapes, ys, ground
 
 
 def rear_line(shapes, foot):
     """The long outer edge behind the highest row, from one end to the other."""
-    best = max(polygons(shapes[-1]), key=lambda g: g.area)
-    edge = best.exterior.intersection(foot.exterior.buffer(1.6)) if foot.geom_type == "Polygon" else best.exterior
-    lines = [g for g in getattr(edge, "geoms", [edge]) if g.geom_type == "LineString"]
-    merged = linemerge(lines) if len(lines) > 1 else lines[0]
-    line = max(getattr(merged, "geoms", [merged]), key=lambda g: g.length)
-    line = line.simplify(0.6)
+    ring = max(polygons(foot), key=lambda g: g.area).exterior
+    q = np.array([ring.interpolate(d).coords[0] for d in np.arange(0, ring.length, 2.0)])
+    spots = shapely.points(q)
+    rank = np.max([np.where(shapely.distance(s, spots) < 5.0, k, 0) for k, s in enumerate(shapes) if not s.is_empty], 0)
+    high = rank >= 0.55 * rank.max()
+    high = np.array([high[np.arange(k - 4, k + 5) % len(q)].mean() > 0.5 for k in range(len(q))])
+    at = np.roll(np.arange(len(q)), -int(np.flatnonzero(~high)[0]) if not high.all() else 0)
+    run = max((r for r in np.split(at, np.flatnonzero(np.diff(high[at].astype(int))) + 1) if high[r[0]]), key=len)
+    line = LineString(q[run]).simplify(0.6)
     p = np.array([line.interpolate(d).coords[0] for d in np.linspace(0, line.length, max(8, int(line.length / 4)))])
     for _ in range(3):
         p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+    lean = lambda k, n: (lambda d: d / max(np.hypot(*d), 1e-6))(p[n] - p[k])
+    while len(p) > 12 and lean(0, 2) @ lean(4, 7) < 0.86:          # the line stops before it turns the corner at either end
+        p = p[1:]
+    while len(p) > 12 and lean(-3, -1) @ lean(-8, -5) < 0.86:
+        p = p[:-1]
     way = np.gradient(p, axis=0)
     way /= np.hypot(*way.T)[:, None]
     out = np.c_[way[:, 1], -way[:, 0]]
@@ -146,6 +154,27 @@ def stadium_roof(c, shapes, foot, ground):
     for i in range(1, len(p) - 1, 3):
         q = grid[i, -1] * 0.8 + grid[i, -2] * 0.2
         c.add("DARK_STEEL", block(q - [0.7, 0.9, 0.7], q + [0.7, -0.3, 0.7], bottom=True))
+
+
+def arcade(c, shapes, foot, ground):
+    """Columns behind the stadium with two galleries between them, where people walk to their rows."""
+    p, out = rear_line(shapes, foot)
+    clear = c.free.buffer(1.0)
+    good = ~shapely.intersects(clear, shapely.points(p + out * 5.2))
+    for y, deep in ((5.2, 4.6), (11.6, 3.8), (17.6, 2.6)):
+        for i in range(len(p) - 1):
+            if good[i] and good[i + 1]:
+                pair, side = p[i:i + 2], out[i:i + 2]
+                sweep(c, "STAND_CONCRETE", pair, side, [(0, y), (deep, y), (deep, y - .55), (0, y - .55)], ground)
+                sweep(c, "SCRIM" if y > 6 and i % 5 == 0 else "STAND_FASCIA", pair, side, [(deep, y + .2), (deep, y + (1.6 if i % 5 == 0 else .5))], ground, 6.0)
+                a, b = (pair + side * deep)
+                for h in (.85, 1.2):
+                    c.add("STAND_STEEL", beam([a[0], ground + y + h, a[1]], [b[0], ground + y + h, b[1]], .07))
+    for i in range(0, len(p), 2):
+        if good[i]:
+            q = p[i] + out[i] * 4.4
+            c.add("STAND_CONCRETE", beam([q[0], ground - 2, q[1]], [q[0], ground + 21.8, q[1]], .95))
+            c.built.append(Point(q).buffer(1.2))
 
 
 def shed_roof(c, shapes, foot, ground, high, reach):
@@ -392,6 +421,30 @@ def girder_bridge(long, wide=9.0, low=6.3, deep=2.6, ramp=38.0, piers=(-11.0, 11
     return out
 
 
+def ramp_bridge(left, right, clear=6.0, wide=3.6, ramp=36.0):
+    """A footbridge with closed sides whose long ramps run along the road."""
+    out = {k: [] for k in ("STAND_CONCRETE", "STAND_FASCIA", "STAND_STEEL", "SIGNAL_YELLOW")}
+    x = wide / 2
+    out["STAND_CONCRETE"].append(block([-x, clear - .5, -left - wide], [x, clear, right + wide], bottom=True))
+    for s in (-1, 1):
+        out["STAND_FASCIA"].append(block([s * x - .08, clear - .5, -left], [s * x + .08, clear + 1.5, right], bottom=True))
+        for z in np.arange(-left, right + .1, 3.0):
+            out["STAND_STEEL"].append(beam([s * x, clear + 1.5, z], [s * x, clear + 3.0, z], .07))
+        out["STAND_STEEL"].append(beam([s * x, clear + 3.0, -left], [s * x, clear + 3.0, right], .08))
+    for z, way in ((-left - wide / 2, 1), (right + wide / 2, -1)):
+        a, b = way * x, way * (x + ramp)
+        for s in (-1, 1):
+            q = z + s * wide / 2
+            out["STAND_FASCIA"] += [beam([a, clear - .3, q], [b, -.2, q], .4)]
+            out["STAND_STEEL"] += [beam([a, clear + h, q], [b, h, q], .07) for h in (.55, 1.1)]
+            for t in np.linspace(0, .85, 6):
+                p = a + (b - a) * t
+                out["STAND_STEEL"] += [beam([p, clear * (1 - t), q], [p, clear * (1 - t) + 1.1, q], .06), beam([p, -2, q], [p, clear * (1 - t) - .3, q], .26)]
+        c = [[a, clear, z - x], [b, 0, z - x], [b, 0, z + x], [a, clear, z + x]]
+        out["SIGNAL_YELLOW"].append(both([c], [[[0, 0], [9, 0], [9, 1], [0, 1]]]))
+    return out
+
+
 def truss_walk(left, right, clear=8.0, wide=9.0, high=4.6, feet=()):
     """A broad walkway inside a white lattice tube with a flat roof, across the road along z."""
     out = {k: [] for k in ("STAND_FASCIA", "TRUSS", "STAND_STEEL", "STAND_CONCRETE", "STAND_ROOF", "DARK_STEEL")}
@@ -498,8 +551,9 @@ def build(c):
     import shapely.affinity          # noqa: F401
     d = c.measured.data
     for name, step, levels in d.get("bowls", []):
-        made = bowl(c, name, step, levels)
+        made = bowl(c, name, step, levels, "PAVED" if name == "stadium" else "STAND_BACK")
         if name == "stadium":
+            arcade(c, made[1], made[0], made[3])
             stadium_roof(c, made[1], made[0], made[3])
         elif name == "stand4":
             shed_roof(c, made[1], made[0], made[3], 19.4, 13.0)

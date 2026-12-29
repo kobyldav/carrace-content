@@ -158,7 +158,7 @@ class Measured:
             far = np.stack([cKDTree(p).query(points)[0] for p in spots])
             return np.where(far.min(0) < 7, np.array(kinds, dtype=object)[far.argmin(0)], "armco")
         m, side = self.metres(points)
-        kinds = np.full(len(points), "armco", dtype=object)
+        kinds = np.full(len(points), self.data.get("else", "armco"), dtype=object)
         for where, kind, rows in self.data["barriers"]:
             a, b = rows[0][0], rows[-1][0]
             kinds[(side == where) & ((m >= a) & (m < b) | (m + self.length >= a) & (m + self.length < b))] = kind
