@@ -10,11 +10,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a front-engined GT3 race car with a large naturally aspirated V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1845986,
-      "sha256": "d0b33ea70deff6638d4bc9ebb3c27efc3f2d2c6e3a48c5d086de5c119ace585f",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-albrecht-gt3-d0b33ea70def.zip",
+      "bytes": 1852404,
+      "sha256": "4de0449ccd7545a7ef4b6ff8f2d16acde72d98c12929847c35a2960ef5bb320a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-albrecht-gt3-4de0449ccd75.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-albrecht-gt3.jpg",
-      "preview_id": "9de6bd3ea51f79e7"
+      "preview_id": "8c020c061fc7f86a"
     },
     {
       "key": "car-classic-racer",
