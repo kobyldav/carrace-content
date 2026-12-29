@@ -48,14 +48,18 @@ def barrel(rim, width, group, material="RIM", lip=0.012, steps=64):
     """The rim itself: outer lip, well, inner lip."""
     w = width / 2
     outside = [(-w - 0.004, rim + 0.012), (-w - 0.006, rim + 0.004), (-w - 0.001, rim - 0.002), (-w + 0.012, rim - lip), (-w + 0.035, rim - lip - 0.012), (w * 0.2, rim - 0.034), (w - 0.012, rim - 0.016), (w, rim + 0.004)]
-    p = lathe(outside, material, steps, sharp=40, group=group)
     from .solid import flipped
-    v, f = p["vertices"], p["faces"]
-    c = v[f][:, :, :3]
-    n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
-    m = c.mean(1)
-    # Seen from inside the wheel.
-    return flipped(p) if (n[:, 1] * m[:, 1] + n[:, 2] * m[:, 2]).sum() > 0 else p
+    out = []
+    # The well behind the spokes stays in the shade, so that the spokes stand out.
+    for points, name in ((outside[:4], material), (outside[3:], "RIM_SECOND")):
+        p = lathe(points, name, steps, sharp=40, group=group)
+        v, f = p["vertices"], p["faces"]
+        c = v[f][:, :, :3]
+        n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
+        m = c.mean(1)
+        # Seen from inside the wheel.
+        out.append(flipped(p) if (n[:, 1] * m[:, 1] + n[:, 2] * m[:, 2]).sum() > 0 else p)
+    return out
 
 
 def spoke(rows, group, material="RIM", sharp=45):

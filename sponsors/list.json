@@ -1,59 +1,29 @@
 {
   "sponsors": [
     {
-      "name": "TEST",
-      "from": "2026-12-24",
-      "until": "2027-01-25",
+      "name": "Corgi TV",
+      "from": "2026-12-28",
+      "until": "2027-03-28",
       "where": [
         "all"
       ],
       "pictures": {
-        "8:1": "treti.jpeg",
-        "4:1": "druha.jpeg",
-        "1:1": "prvni.jpeg"
+        "8:1": "c.jpeg",
+        "4:1": "b.jpeg",
+        "1:1": "a.jpeg"
       }
     },
     {
-      "name": "David",
-      "from": "2026-12-31",
+      "name": "daww",
+      "from": "2026-12-01",
       "until": "2027-01-30",
       "where": [
-        "car-norden-rs/windscreen",
-        "car-norden-rs/lid-top",
-        "car-norden-rs/lid-middle",
-        "car-norden-rs/lid-nose",
-        "car-norden-rs/nose-side",
-        "car-norden-rs/mirror",
-        "car-norden-rs/endplate",
-        "car-norden-rs/wing-under",
-        "car-norden-rs/wing-main",
-        "car-norden-rs/plate",
-        "car-norden-rs/tail-side",
-        "car-norden-rs/tail",
-        "car-norden-rs/engine-lid",
-        "car-norden-rs/haunch-back",
-        "car-norden-rs/rear-window",
-        "car-norden-rs/haunch-top",
-        "car-norden-rs/haunch",
-        "car-norden-rs/roof-edge",
-        "car-norden-rs/roof",
-        "car-norden-rs/side-window",
-        "car-norden-rs/skirt",
-        "car-norden-rs/door-top",
-        "car-norden-rs/door-large",
-        "car-norden-rs/door-number",
-        "car-norden-rs/door-low",
-        "car-norden-rs/wing-low",
-        "car-norden-rs/wing-back",
-        "car-norden-rs/wing-front",
-        "car-norden-rs/lamp-side",
-        "car-norden-rs/grille",
-        "track-aldermoor/straight_1"
+        "singapore/wall_08",
+        "car-meridian-s65-gt3/windscreen"
       ],
       "pictures": {
-        "8:1": "objednavka-1-8x1.png",
-        "4:1": "objednavka-1-4x1.png",
-        "1:1": "objednavka-1-1x1.png"
+        "4:1": "objednavka-2-4x1.png",
+        "8:1": "objednavka-2-8x1.png"
       }
     }
   ]

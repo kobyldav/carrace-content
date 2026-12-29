@@ -198,7 +198,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
-| 1 | `car-meridian-s65-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 1 | `car-meridian-s65-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen | daww (2026-12-01 to 2027-01-30) |
 | 2 | `car-meridian-s65-gt3/lid` | 4:1 | front lid, large field |  |
 | 3 | `car-meridian-s65-gt3/nose` | 8:1 | nose above the mouth |  |
 | 4 | `car-meridian-s65-gt3/mouth` | 4:1 | small plate in the mouth |  |
@@ -235,36 +235,36 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | No. | Logo | Shape | Place | Sold to |
 | --- | --- | --- | --- | --- |
-| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen | David (2026-12-31 to 2027-01-30) |
-| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle | David (2026-12-31 to 2027-01-30) |
-| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field | David (2026-12-31 to 2027-01-30) |
-| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille | David (2026-12-31 to 2027-01-30) |
-| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides | David (2026-12-31 to 2027-01-30) |
-| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille | David (2026-12-31 to 2027-01-30) |
-| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides | David (2026-12-31 to 2027-01-30) |
-| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides | David (2026-12-31 to 2027-01-30) |
-| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides | David (2026-12-31 to 2027-01-30) |
-| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides | David (2026-12-31 to 2027-01-30) |
-| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides | David (2026-12-31 to 2027-01-30) |
-| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides | David (2026-12-31 to 2027-01-30) |
-| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides | David (2026-12-31 to 2027-01-30) |
-| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides | David (2026-12-31 to 2027-01-30) |
-| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides | David (2026-12-31 to 2027-01-30) |
-| 17 | `car-norden-rs/roof` | 4:1 | roof | David (2026-12-31 to 2027-01-30) |
-| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides | David (2026-12-31 to 2027-01-30) |
-| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides | David (2026-12-31 to 2027-01-30) |
-| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window | David (2026-12-31 to 2027-01-30) |
-| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille | David (2026-12-31 to 2027-01-30) |
-| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail | David (2026-12-31 to 2027-01-30) |
-| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides | David (2026-12-31 to 2027-01-30) |
-| 26 | `car-norden-rs/plate` | 4:1 | number plate field | David (2026-12-31 to 2027-01-30) |
-| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side | David (2026-12-31 to 2027-01-30) |
-| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind | David (2026-12-31 to 2027-01-30) |
-| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides | David (2026-12-31 to 2027-01-30) |
-| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides | David (2026-12-31 to 2027-01-30) |
+| 1 | `car-norden-rs/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-norden-rs/lid-top` | 4:1 | front lid, upper middle |  |
+| 3 | `car-norden-rs/lid-middle` | 4:1 | front lid, large middle field |  |
+| 4 | `car-norden-rs/lid-nose` | 8:1 | nose above the grille |  |
+| 5 | `car-norden-rs/nose-side` | 4:1 | nose below the lamps, both sides |  |
+| 6 | `car-norden-rs/grille` | 4:1 | small plate in the grille |  |
+| 7 | `car-norden-rs/lamp-side` | 4:1 | front wing behind the lamp, both sides |  |
+| 8 | `car-norden-rs/wing-front` | 1:1 | front wing above the wheel, both sides |  |
+| 9 | `car-norden-rs/wing-back` | 4:1 | behind the front wheel, upper field, both sides |  |
+| 10 | `car-norden-rs/wing-low` | 4:1 | behind the front wheel, lower field, both sides |  |
+| 11 | `car-norden-rs/door-number` | 1:1 | door, start number field, both sides |  |
+| 12 | `car-norden-rs/door-large` | 4:1 | door, large field, both sides |  |
+| 13 | `car-norden-rs/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-norden-rs/door-top` | 8:1 | door, below the window, both sides |  |
+| 15 | `car-norden-rs/skirt` | 8:1 | side skirt, both sides |  |
+| 16 | `car-norden-rs/side-window` | 4:1 | rear side window, both sides |  |
+| 17 | `car-norden-rs/roof` | 4:1 | roof |  |
+| 18 | `car-norden-rs/roof-edge` | 8:1 | above the side window, both sides |  |
+| 19 | `car-norden-rs/haunch` | 1:1 | rear wing before the wheel, both sides |  |
+| 20 | `car-norden-rs/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 21 | `car-norden-rs/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 22 | `car-norden-rs/rear-window` | 8:1 | top edge of the rear window |  |
+| 23 | `car-norden-rs/engine-lid` | 4:1 | engine lid below the grille |  |
+| 24 | `car-norden-rs/tail` | 8:1 | middle of the tail |  |
+| 25 | `car-norden-rs/tail-side` | 4:1 | tail, outside, both sides |  |
+| 26 | `car-norden-rs/plate` | 4:1 | number plate field |  |
+| 27 | `car-norden-rs/wing-main` | 4:1 | rear wing, upper side |  |
+| 28 | `car-norden-rs/wing-under` | 8:1 | rear wing flap, seen from behind |  |
+| 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
 
 ## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
 
@@ -397,7 +397,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `singapore/wall_05` | 4:1 | Boards beside the track, 1250 to 1560 m into the lap |  |
 | `singapore/wall_06` | 4:1 | Boards beside the track, 1560 to 1870 m into the lap |  |
 | `singapore/wall_07` | 4:1 | Boards beside the track, 1870 to 2190 m into the lap |  |
-| `singapore/wall_08` | 4:1 | Boards beside the track, 2190 to 2500 m into the lap |  |
+| `singapore/wall_08` | 4:1 | Boards beside the track, 2190 to 2500 m into the lap | daww (2026-12-01 to 2027-01-30) |
 | `singapore/wall_09` | 4:1 | Boards beside the track, 2500 to 2810 m into the lap |  |
 | `singapore/wall_10` | 4:1 | Boards beside the track, 2810 to 3120 m into the lap |  |
 | `singapore/wall_11` | 4:1 | Boards beside the track, 3120 to 3440 m into the lap |  |
@@ -415,7 +415,7 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-aldermoor/bridge_2` | 8:1 | Road bridge on the second straight |  |
 | `track-aldermoor/bridge_3` | 8:1 | Bridge on the old main straight |  |
 | `track-aldermoor/bridge_4` | 8:1 | Road bridge on the long straight |  |
-| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight | David (2026-12-31 to 2027-01-30) |
+| `track-aldermoor/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-aldermoor/tower_1` | 1:1 | Tower at turn 1 |  |
 | `track-aldermoor/tower_2` | 1:1 | Tower at the hairpin |  |
 | `track-aldermoor/turn_1` | 4:1 | Boards outside turn 1 |  |
@@ -426,6 +426,42 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-aldermoor/turn_6` | 4:1 | Boards outside turn 6 |  |
 | `track-aldermoor/turn_7` | 4:1 | Boards outside the long right |  |
 | `track-aldermoor/turn_9` | 4:1 | Boards outside turn 9 |  |
+
+## Valle Cobrizo, Mexico (`track-cobrizo`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-cobrizo/bridge_1` | 8:1 | Footbridge after the start |  |
+| `track-cobrizo/bridge_2` | 8:1 | Footbridge before turn 1 |  |
+| `track-cobrizo/bridge_3` | 8:1 | Footbridge on the second straight |  |
+| `track-cobrizo/bridge_4` | 8:1 | Footbridge before turn 4 |  |
+| `track-cobrizo/bridge_5` | 8:1 | Gantry before the stadium |  |
+| `track-cobrizo/bridge_6` | 4:1 | Bridges in the stadium |  |
+| `track-cobrizo/foam_1` | 4:1 | Foam blocks at turns 1 to 4 |  |
+| `track-cobrizo/foam_2` | 4:1 | Foam blocks in the stadium |  |
+| `track-cobrizo/ground_1` | 4:1 | Painted verge after the start |  |
+| `track-cobrizo/ground_2` | 4:1 | Painted run-off at turn 1 |  |
+| `track-cobrizo/ground_3` | 4:1 | Painted run-off at turn 3 |  |
+| `track-cobrizo/ground_4` | 4:1 | Painted run-off at turn 4 |  |
+| `track-cobrizo/ground_5` | 4:1 | Painted run-off at turn 6 |  |
+| `track-cobrizo/ground_6` | 4:1 | Painted run-off in the esses |  |
+| `track-cobrizo/ground_7` | 4:1 | Painted ground in the stadium |  |
+| `track-cobrizo/last` | 4:1 | Boards in the last corner |  |
+| `track-cobrizo/pit_wall` | 4:1 | Boards along the pit wall |  |
+| `track-cobrizo/stadium_1` | 4:1 | Boards at the entry of the stadium |  |
+| `track-cobrizo/stadium_2` | 4:1 | Boards inside the stadium |  |
+| `track-cobrizo/start` | 8:1 | Gantry with the start lights |  |
+| `track-cobrizo/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-cobrizo/straight_2` | 4:1 | Boards on the second straight |  |
+| `track-cobrizo/straight_3` | 4:1 | Boards before the stadium |  |
+| `track-cobrizo/turn_1` | 4:1 | Boards before turn 1 |  |
+| `track-cobrizo/turn_10` | 4:1 | Boards in turns 10 and 11 |  |
+| `track-cobrizo/turn_3` | 4:1 | Boards in turns 1 to 3 |  |
+| `track-cobrizo/turn_4` | 4:1 | Boards in turns 4 and 5 |  |
+| `track-cobrizo/turn_6` | 4:1 | Boards outside turn 6 |  |
+| `track-cobrizo/turn_7` | 4:1 | Boards before turn 7 |  |
+| `track-cobrizo/turn_8` | 4:1 | Boards in turns 7 and 8 |  |
+| `track-cobrizo/turn_9` | 4:1 | Boards in turn 9 |  |
 
 ## Port Helene, Monaco (`track-helene`)
 
@@ -492,8 +528,15 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-lagoverde/bridge_1` | 8:1 | Footbridge over the main straight |  |
 | `track-lagoverde/bridge_2` | 8:1 | Bridge on the back straight |  |
 | `track-lagoverde/bridge_3` | 8:1 | Bridge at the top of the climb |  |
-| `track-lagoverde/bridge_4` | 8:1 | Bridge before the main straight |  |
+| `track-lagoverde/bridge_4` | 8:1 | Bridge in the infield |  |
 | `track-lagoverde/climb` | 4:1 | Boards on the climb to the finish |  |
+| `track-lagoverde/foam_1` | 4:1 | Foam blocks at turns 1 to 4 |  |
+| `track-lagoverde/foam_2` | 4:1 | Foam blocks in the infield |  |
+| `track-lagoverde/ground_1` | 4:1 | Painted run-off at turn 1 |  |
+| `track-lagoverde/ground_2` | 4:1 | Painted run-off at turn 4 |  |
+| `track-lagoverde/ground_3` | 4:1 | Painted run-off after the long straight |  |
+| `track-lagoverde/ground_4` | 4:1 | Painted run-off at turn 12 |  |
+| `track-lagoverde/start` | 8:1 | Gantry with the start lights |  |
 | `track-lagoverde/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-lagoverde/tower_1` | 1:1 | Tower at turn 2 |  |
 | `track-lagoverde/tower_2` | 1:1 | Tower at turn 4 |  |
@@ -587,6 +630,13 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-verdano/bridge_2` | 8:1 | Bridge on the run to the second chicane |  |
 | `track-verdano/bridge_3` | 8:1 | Footbridge after the third chicane |  |
 | `track-verdano/bridge_4` | 8:1 | Footbridge on the back straight |  |
+| `track-verdano/bridge_5` | 4:1 | Old road bridge in the park |  |
+| `track-verdano/foam_1` | 4:1 | Foam blocks at the first two chicanes |  |
+| `track-verdano/foam_2` | 4:1 | Foam blocks in the park and the last corner |  |
+| `track-verdano/ground_1` | 4:1 | Painted run-off at the first chicane |  |
+| `track-verdano/ground_2` | 4:1 | Painted run-off at the second chicane |  |
+| `track-verdano/ground_3` | 4:1 | Painted ground at the third chicane |  |
+| `track-verdano/ground_4` | 4:1 | Painted run-off at the last corner |  |
 | `track-verdano/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-verdano/tower_1` | 1:1 | Tower at the first chicane |  |
 | `track-verdano/tower_2` | 1:1 | Tower at the last corner |  |

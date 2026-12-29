@@ -2,7 +2,7 @@
 import numpy as np
 
 from .body import FRONT, SIDE, TOP, Skin, from_above, from_front, glazing_front, glazing_side, onto, outline, right_side
-from .field import Loft, cut, cylinder, face, mirror, smax, smin, spline, tubes, view
+from .field import Loft, arch, crest, cut, cylinder, dressed, face, mirror, smax, smin, spline, tubes, view
 from .fittings import axes_of, block, floor_plate, lamp_bowl, on_surface, side_plate, smooth_path, sweep, wing
 from .part import placed
 from .solid import flipped, lathe, outward, rotation, sheet
@@ -26,7 +26,21 @@ def lower_body(rows, crown=2.0, edge=0.0, ground=.10):
     return Loft(lines, tight=[0, .5, .4, 0, 0, edge, 0, 0, 0, 0])
 
 
-def cabin_body(rows, base=.5, front=(.15, .6, .42), rear=(.5, .8, .22), rail=.25, crown=2.4, bulge=.018):
+def lines_body(z, *lines, tight=None, fair=.06):
+    """A body from its long lines, bottom middle to top middle: every line is (x at each z, y at each z)."""
+    even = lambda q: np.broadcast_to(np.asarray(q, float), len(z))
+    return Loft([list(zip(z, even(x), even(y))) for x, y in lines], tight=tight or [0, .5, .5] + [0] * (len(lines) - 3), fair=fair)
+
+
+def hollow(outline_of, axes, depth, ramp=None, edge=.05, low=.6):
+    """A scoop pressed into a panel: full `depth` well inside the outline; `ramp(p)` 0..1 lets it deepen."""
+    def f(p):
+        d = depth * smooth_step(-outline_of(p[:, axes[0]], p[:, axes[1]]) / edge) * np.clip((np.abs(p[:, 0]) - low) / .1, 0, 1)
+        return -d if ramp is None else -d * ramp(p)
+    return f
+
+
+def cabin_body(rows, base=.5, front=(.15, .6, .42), rear=(.5, .8, .22), rail=.25, crown=2.4, bulge=.018, fair=.045):
     """Glasshouse. Row: z, roof y in the middle, rail half width, drop of the rail, belt half width, belt y.
 
     front and rear: (from z, over this length, curvature in plan).
@@ -42,7 +56,7 @@ def cabin_body(rows, base=.5, front=(.15, .6, .42), rear=(.5, .8, .22), rail=.25
         x, zz = np.abs(p[:, 0]), p[:, 2]
         return zz - smooth_step((front[0] - zz) / front[1]) * front[2] * x ** 2 + smooth_step((zz - rear[0]) / rear[1]) * rear[2] * x ** 2
 
-    return Loft(lines, tight=[0, 0, 0, 0, rail, 0, 0, 0, 0], bend=bend)
+    return Loft(lines, tight=[0, 0, 0, 0, rail, 0, 0, 0, 0], bend=bend, fair=fair)
 
 
 def nose_face(points, curve, power=2.6, wide=.92, slope=.35):
@@ -56,7 +70,7 @@ def tail_face(points, curve, power=2.6, wide=.92, slope=.3):
     return face(lambda x, y: zr(y) - curve * np.clip(np.abs(x) / wide, 0, 1.2) ** power, 1, slope)
 
 
-def whole_body(lower, swells, front, rear, cabin, wheels, lips=(.014, .014), lip_radius=.06, shoulder=.70, nose_k=.10, tail_k=.05, cabin_k=.05, arch_k=.010, extra=None, before=None, arch_half=(.42, .44)):
+def whole_body(lower, swells, front, rear, cabin, wheels, lips=(.014, .014), lip_radius=.06, shoulder=.70, nose_k=.10, tail_k=.05, cabin_k=.05, arch_k=.010, extra=None, before=None, arch_half=(.42, .44), marks=()):
     """Join the pieces. swells: (field, softness); wheels: ((z, y, opening radius, x middle), ...)."""
     def body(p):
         d = lower(p)
@@ -75,6 +89,8 @@ def whole_body(lower, swells, front, rear, cabin, wheels, lips=(.014, .014), lip
         for (z, y, r, _), h in zip(wheels, lips):
             q = np.hypot(p[:, 2] - z, p[:, 1] - y)
             d = d - h * np.exp(-((q - r - .022) / .032) ** 2) * np.clip((p[:, 0] - shoulder) / .12, 0, 1) * np.clip((y + r + .12 - p[:, 1]) / .1, 0, 1)
+        for m in marks:
+            d = d - m(p)
         return d
 
     arches = [cylinder((x, y, z), r, half) for (z, y, r, x), half in zip(wheels, arch_half)]
@@ -193,6 +209,10 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     out = []
     if style == "race10":            # ten slim double-bent spokes
         out += around(spoke([(.045, .020, f + d, f + d + .05, .004, 0), (.085, .014, f + d - .006, f + d + .04, .004, 0), (q * .72, .011, f + d * .55, f + d * .55 + .036, .004, 0), (q - .006, .016, f + .002, f + .036, .004, 0)], group, material), 10)
+    elif style == "fork10":          # ten forged Y spokes with open ends
+        out += around(spoke([(.045, .015, f + d, f + d + .05, .004, 0), (.085, .011, f + d - .006, f + d + .040, .004, 0), (q * .60, .010, f + d * .62, f + d * .62 + .036, .004, 0)], group, material), 10)
+        for s in (-1, 1):
+            out += around(spoke([(q * .57, .007, f + d * .64, f + d * .64 + .034, .003, s * .003), (q * .78, .0065, f + d * .30, f + d * .30 + .032, .003, s * .017), (q - .005, .008, f + .001, f + .034, .003, s * .034)], group, material), 10)
     elif style == "race5twin":       # five pairs
         for s in (-1, 1):
             out += around(spoke([(.045, .015, f + d, f + d + .05, .004, s * .016), (q * .55, .012, f + d * .7, f + d * .7 + .038, .004, s * .022), (q - .006, .014, f + .002, f + .036, .004, s * .040)], group, material), 6)
@@ -224,7 +244,7 @@ def wheel_set(front, rear, style="race10", lock=True, bolts_n=5, caliper_angles=
     out, still = {}, []
     for (r, w, q, z, t, brake), group, dish, angle in ((front, "LF", dishes[0], caliper_angles[0]), (rear, "LR", dishes[1], caliper_angles[1])):
         f = -w / 2 + .020
-        parts = tyre(r, w, q, group) + [barrel(q, w, group, "RIM")]
+        parts = tyre(r, w, q, group) + barrel(q, w, group, "RIM")
         parts += star(style, q, f, dish, group)
         parts.append(ring_facing([(f + dish + .02, .066), (f + dish - .002, .062), (f + dish - .008, .052), (f + dish - .008, .030)], hub, group))
         if lock:

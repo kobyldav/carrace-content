@@ -145,11 +145,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1897812,
-      "sha256": "38fc6d4295b89c37f9a029f7f0fd96281efaa4182874715fd58fcf5950bcb8ae",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-s65-gt3-38fc6d4295b8.zip",
+      "bytes": 1908312,
+      "sha256": "1584d4397ee1f50b7bf0c880596c77c51cb1e7426d89e6eaa1429e30cbe87a6a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-s65-gt3-1584d4397ee1.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-s65-gt3.jpg",
-      "preview_id": "f7a5ad9167f270ba"
+      "preview_id": "19e60f9733456323"
     },
     {
       "key": "car-meridian-v10",
@@ -175,11 +175,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a rear-engined road-legal track car with a naturally aspirated flat six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 2063504,
-      "sha256": "182b1e2a4b84441a855e6b1d9d3b9936783663affeb3c80b080b800c92eccdc8",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-182b1e2a4b84.zip",
+      "bytes": 2005271,
+      "sha256": "0763a5b98a3f966a985f2d083ed138bcd7364559aaad80637200d3bd01fec655",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-0763a5b98a3f.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-rs.jpg",
-      "preview_id": "54e66d5d996592e7"
+      "preview_id": "e34fbebe4c0b3063"
     },
     {
       "key": "car-norden-turbo",
@@ -205,11 +205,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo flat-plane V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1863140,
-      "sha256": "445d6f07a2766c4fa2e8c2dbf14b07d83d61ab2f279ef8b4e947198b4565bcd5",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r48-gt3-445d6f07a276.zip",
+      "bytes": 1863998,
+      "sha256": "444aed25dca1cc3b899dfebe34bd0ae5a09f12b15c88ca21f902e897b676c306",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r48-gt3-444aed25dca1.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-rosetti-r48-gt3.jpg",
-      "preview_id": "1168ea940b931ff3"
+      "preview_id": "b9653ba6086c718f"
     },
     {
       "key": "car-selva",
@@ -287,6 +287,21 @@
       "preview_id": "38fdf0aa62ba821f"
     },
     {
+      "key": "track-cobrizo",
+      "kind": "tracks",
+      "title": "Valle Cobrizo, Mexico",
+      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
+      "license": "CC-BY-4.0",
+      "source": "https://www.openstreetmap.org/copyright",
+      "changes": "Our own circuit. A flat circuit in a city park high in the mountains, with a very long straight, slow bends among full stands and a road through a stadium. Our own models, measured with its makers' permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "min_version": 1,
+      "bytes": 21690195,
+      "sha256": "be7fff4a969537aa683d0ad7b7e093a7b4bc76148bbaf360acdc34f005013f5c",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-cobrizo-be7fff4a9695.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-cobrizo.jpg",
+      "preview_id": "18b2db7c9c58c21c"
+    },
+    {
       "key": "track-helene",
       "kind": "tracks",
       "title": "Port Helene, Monaco",
@@ -338,13 +353,13 @@
       "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
       "license": "CC-BY-4.0",
       "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock. Our own models, measured with its maker's permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 17629649,
-      "sha256": "c0deedb10e73335f5d1ef560f19ca36927ab154d03af074165e063e1bc15d11e",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-c0deedb10e73.zip",
+      "bytes": 18114763,
+      "sha256": "fafeb56c9fe33431e8021dd8013c1e3c22a77daf23aca61cef3aabf3921ace05",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-fafeb56c9fe3.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoverde.jpg",
-      "preview_id": "d4386be85abceda9"
+      "preview_id": "cb3e21a7762d7d8c"
     },
     {
       "key": "track-rimal",
@@ -413,13 +428,13 @@
       "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
       "license": "CC-BY-4.0",
       "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval. Our own models, measured with its maker's permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 26526254,
-      "sha256": "017e58ebe598a5c3f2947193cb7988f3da3045c27346275cb4de4901d84818d7",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-017e58ebe598.zip",
+      "bytes": 24440207,
+      "sha256": "e1cd1471122fae7436c14f71c4324c2f7efe33247a96bfc2324df8c4ebf250da",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-e1cd1471122f.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-verdano.jpg",
-      "preview_id": "fa75f17d429c1ff8"
+      "preview_id": "54462a737e1622ce"
     }
   ]
 }
