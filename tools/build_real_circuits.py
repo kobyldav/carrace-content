@@ -1514,14 +1514,15 @@ class RealCircuit(dt.Details, Circuit):
             self.rail(points, inward, ground, np.flatnonzero(~hidden & ~wall & ~foam))
             self.rail_boards(points, inward, ground, ~hidden & ~wall & ~foam & (np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("rail_boards", 17)))
             self.rail_boards(points, inward, ground, wall & ~boards, 0.06, (0.3, 1.04), self.spec.get("wall_boards", 9))
-            self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, 1.1, 0.0), "used": hidden})
+            thick = np.clip(shapely.distance(self.road, shapely.points(points)) - 0.75, 0.3, 1.1)          # thinner where the road passes close by
+            self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, thick[:-1], 0.0), "used": hidden})
             strips = lambda run: np.r_[run, run[-1] + 1]
             thin = shapely.contains(self.free, shapely.points(points - inward * 0.6))          # a wall seen from both sides: each face keeps to its own half
             away = thin[:-1] & (((self.path[near] - middle) * inward[:-1]).sum(1) < 0)          # the side that the road does not see
             for run in pieces_of(foam):
                 run = strips(run)
                 at = np.arange(len(run)) * 4 / 6
-                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.1, 1.1), (1.2, 1.1), (1.2, -0.1))], 1)
+                rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.1, thick[run]), (1.2, thick[run]), (1.2, -0.1))], 1)
                 stack = "TYRE_STACK" if real is not None and (real[run[:-1]] == "tyres").mean() > 0.5 else "TECPRO"
                 self.add(stack, sheet(rows[:, :2], np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 0.0])[None]), -1)))
                 self.add(stack, sheet(rows[:, 1:], np.stack(np.broadcast_arrays(at[:, None], np.array([0.12, 0.2])[None]), -1)))
