@@ -250,11 +250,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a front-engined sports coupe with a turbocharged straight six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1976898,
-      "sha256": "64f8d36563e142235854e1f302209c5f51b2f21b943f26207936c47510a86208",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-tensho-sora-64f8d36563e1.zip",
+      "bytes": 1952153,
+      "sha256": "5dbdeba234a71d2a9428f9caea512bd525c8d6d02924d6f052e0c7d9b02fb7f7",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-tensho-sora-5dbdeba234a7.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-tensho-sora.jpg",
-      "preview_id": "98a0bb91784fa967"
+      "preview_id": "64cdd7b8dc865a0b"
     },
     {
       "key": "car-vantero-v10-gt3",

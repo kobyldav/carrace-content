@@ -8,7 +8,7 @@ import numpy as np
 
 from . import sponsors, textures
 from .field import rotation
-from .part import mirrored, placed, tidy
+from .part import join, mirrored, placed, tidy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from glb_car import Writer, fit_budget, simplify, weld  # noqa: E402
@@ -99,8 +99,11 @@ def model(car, cell=.006, log=print):
     skin = car.bodywork(cell)
     field = skin.field
     half, whole = car.fittings(field)
-    body = [ready(tidy(p) if len(p["faces"]) > 4000 else p) for p in skin.finish(mirror=False)] + [ready(p) for p in half]
-    body += [mirrored(p) for p in body] + [ready(p) for p in whole]
+    body = [ready(tidy(p) if len(p["faces"]) > 4000 else p) for p in skin.finish(mirror=False)]
+    # Large panels become one piece with their other half, so that the middle is simplified as one surface.
+    large = [p for p in body if len(p["faces"]) > 4000]
+    body = [p for p in body if len(p["faces"]) <= 4000] + [ready(p) for p in half]
+    body += [mirrored(p) for p in body] + [join([p, mirrored(p)]) for p in large] + [ready(p) for p in whole]
     wheels, still = car.wheels()
     body += [q for p in still for q in (ready(p), mirrored(ready(p)))]
     inside = car.cockpit(field)
