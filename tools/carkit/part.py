@@ -81,6 +81,8 @@ def border(p, only_cut=True):
 def rim(p, depth, material=None, direction=None, only_cut=True):
     """A wall along the cut edge, going `depth` inwards."""
     e = border(p, only_cut)
+    # The middle of the car is no edge: the other half goes on there.
+    e = e[~(np.abs(p["vertices"][e, 0]) < 1e-4).all(1)] if len(e) and only_cut else e
     if not len(e):
         return None
     used, index = np.unique(e, return_inverse=True)
@@ -136,7 +138,12 @@ def tidy(p, cell=0.0012):
     _, first, index = np.unique(key, axis=0, return_index=True, return_inverse=True)
     f = index.reshape(-1)[p["faces"]]
     f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
-    out = {**p, "vertices": v[first], "faces": f}
+    kept = v[first].copy()
+    # Corners on the middle plane stay on it, or a crack opens between the halves.
+    middle = np.bincount(index.reshape(-1), np.abs(v[:, 0]) < 1e-4) > 0
+    kept[middle, 0] = 0
+    kept[middle, 3] = 0
+    out = {**p, "vertices": kept, "faces": f}
     out.pop("edge", None)
     return out
 

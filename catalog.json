@@ -115,11 +115,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a rear-wheel drive coupe with a naturally aspirated straight six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 2052574,
-      "sha256": "c9a0d48b72f1fe0665fa5b07f91d5080e4522a35c85f2e242938e9c8e36e6a5a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c3-cs-c9a0d48b72f1.zip",
+      "bytes": 2030691,
+      "sha256": "d4e8478eedb1d3b9eacbb3358614c1066cecb7fb164408f0f8769c2355a72d14",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kestra-c3-cs-d4e8478eedb1.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kestra-c3-cs.jpg",
-      "preview_id": "4cb1b4ba4e4ba9dc"
+      "preview_id": "5c5c5d47d66d7ce3"
     },
     {
       "key": "car-kestra-c4",

@@ -61,7 +61,7 @@ class Skin:
             if not len(strip["faces"]):
                 continue
             pieces.append(back)
-            rest = {**join(pieces), "edge": np.concatenate([q["edge"] for q in pieces])}
+            rest = sewn({**join(pieces), "edge": np.concatenate([q["edge"] for q in pieces])})
             wall = rim(rest, depth, material)
             self.parts[name] = rest
             self.done.append(shifted(strip, -depth, material))
@@ -91,6 +91,13 @@ class Skin:
             self.parts["paint"], self.parts["under"] = paint, under
         out = [p for p in list(self.parts.values()) + self.done if len(p["faces"])]
         return out + [mirrored(p) for p in out] if mirror else out
+
+
+def sewn(p):
+    """Pieces that meet along a cut share its corners again, so no wall grows where nothing was taken away."""
+    _, first, index = np.unique(p["vertices"], axis=0, return_index=True, return_inverse=True)
+    index = index.reshape(-1)
+    return {**p, "vertices": p["vertices"][first], "faces": index[p["faces"]], "edge": np.bincount(index, p["edge"]) > 0}
 
 
 def limited(value, allowed):
