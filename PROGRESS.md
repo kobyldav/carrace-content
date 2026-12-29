@@ -74,6 +74,21 @@ Load at 12 cockpit points, fewest shadows, published -> third version:
 | track-jinlin | 515 -> 553 | 727 -> 787 | 243k -> 284k | 404k -> 470k | 20.3 MB |
 | track-tsubaki | 562 -> 600 | 849 -> 878 | 240k -> 272k | 507k -> 569k | 21.7 MB |
 
+## Fourth version, 29 December, NOT published, waits for approval: three circuits rebuilt after complete reference maps
+
+Steinfeld Ring, Rimal Sands and Azure Marina were measured again on complete maps that may be used for measuring. All models and pictures in the packages are our own.
+
+- Measured: white lines, heights, camber, bumps, run-off and paint, barriers, stands, masts, trees, props; at Azure Marina also the harbour, jetties and yachts. Camber is no longer an estimate on these three.
+- Azure Marina keeps the 2025 route. The reference has the route from before 2021, so the north hairpin (lap 1104 to 1248) and the long left at the marina (3484 to 3792) still come from aerial pictures.
+- Painted patterns, lettering and boards are our own designs in the measured places.
+- Checked on a computer: nothing on the road, no dips, sponsor boards visible, races with rivals and pit stops in three game versions. Not on a phone.
+
+| Circuit | Draw calls mean / peak | Triangles mean / peak | Package |
+| --- | --- | --- | --- |
+| track-steinfeld | 590 / 831 | 298k / 470k | 19.1 MB |
+| track-rimal | 633 / 916 | 336k / 587k | 20.4 MB |
+| track-lagoon | 614 / 925 | 370k / 600k | 20.8 MB |
+
 ## Quality against Singapore
 - Level or better: run-off, kerbs, boards, stands, trees, landmarks, distant scenery.
 - Below: signs and small print at the roadside are repeated more often; no photographed textures.
