@@ -427,6 +427,42 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-aldermoor/turn_7` | 4:1 | Boards outside the long right |  |
 | `track-aldermoor/turn_9` | 4:1 | Boards outside turn 9 |  |
 
+## Valle Cobrizo, Mexico (`track-cobrizo`)
+
+| Board | Shape | Place | Sold to |
+| --- | --- | --- | --- |
+| `track-cobrizo/bridge_1` | 8:1 | Footbridge after the start |  |
+| `track-cobrizo/bridge_2` | 8:1 | Footbridge before turn 1 |  |
+| `track-cobrizo/bridge_3` | 8:1 | Footbridge on the second straight |  |
+| `track-cobrizo/bridge_4` | 8:1 | Footbridge before turn 4 |  |
+| `track-cobrizo/bridge_5` | 8:1 | Gantry before the stadium |  |
+| `track-cobrizo/bridge_6` | 4:1 | Bridges in the stadium |  |
+| `track-cobrizo/foam_1` | 4:1 | Foam blocks at turns 1 to 4 |  |
+| `track-cobrizo/foam_2` | 4:1 | Foam blocks in the stadium |  |
+| `track-cobrizo/ground_1` | 4:1 | Painted verge after the start |  |
+| `track-cobrizo/ground_2` | 4:1 | Painted run-off at turn 1 |  |
+| `track-cobrizo/ground_3` | 4:1 | Painted run-off at turn 3 |  |
+| `track-cobrizo/ground_4` | 4:1 | Painted run-off at turn 4 |  |
+| `track-cobrizo/ground_5` | 4:1 | Painted run-off at turn 6 |  |
+| `track-cobrizo/ground_6` | 4:1 | Painted run-off in the esses |  |
+| `track-cobrizo/ground_7` | 4:1 | Painted ground in the stadium |  |
+| `track-cobrizo/last` | 4:1 | Boards in the last corner |  |
+| `track-cobrizo/pit_wall` | 4:1 | Boards along the pit wall |  |
+| `track-cobrizo/stadium_1` | 4:1 | Boards at the entry of the stadium |  |
+| `track-cobrizo/stadium_2` | 4:1 | Boards inside the stadium |  |
+| `track-cobrizo/start` | 8:1 | Gantry with the start lights |  |
+| `track-cobrizo/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-cobrizo/straight_2` | 4:1 | Boards on the second straight |  |
+| `track-cobrizo/straight_3` | 4:1 | Boards before the stadium |  |
+| `track-cobrizo/turn_1` | 4:1 | Boards before turn 1 |  |
+| `track-cobrizo/turn_10` | 4:1 | Boards in turns 10 and 11 |  |
+| `track-cobrizo/turn_3` | 4:1 | Boards in turns 1 to 3 |  |
+| `track-cobrizo/turn_4` | 4:1 | Boards in turns 4 and 5 |  |
+| `track-cobrizo/turn_6` | 4:1 | Boards outside turn 6 |  |
+| `track-cobrizo/turn_7` | 4:1 | Boards before turn 7 |  |
+| `track-cobrizo/turn_8` | 4:1 | Boards in turns 7 and 8 |  |
+| `track-cobrizo/turn_9` | 4:1 | Boards in turn 9 |  |
+
 ## Port Helene, Monaco (`track-helene`)
 
 | Board | Shape | Place | Sold to |
@@ -492,8 +528,15 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-lagoverde/bridge_1` | 8:1 | Footbridge over the main straight |  |
 | `track-lagoverde/bridge_2` | 8:1 | Bridge on the back straight |  |
 | `track-lagoverde/bridge_3` | 8:1 | Bridge at the top of the climb |  |
-| `track-lagoverde/bridge_4` | 8:1 | Bridge before the main straight |  |
+| `track-lagoverde/bridge_4` | 8:1 | Bridge in the infield |  |
 | `track-lagoverde/climb` | 4:1 | Boards on the climb to the finish |  |
+| `track-lagoverde/foam_1` | 4:1 | Foam blocks at turns 1 to 4 |  |
+| `track-lagoverde/foam_2` | 4:1 | Foam blocks in the infield |  |
+| `track-lagoverde/ground_1` | 4:1 | Painted run-off at turn 1 |  |
+| `track-lagoverde/ground_2` | 4:1 | Painted run-off at turn 4 |  |
+| `track-lagoverde/ground_3` | 4:1 | Painted run-off after the long straight |  |
+| `track-lagoverde/ground_4` | 4:1 | Painted run-off at turn 12 |  |
+| `track-lagoverde/start` | 8:1 | Gantry with the start lights |  |
 | `track-lagoverde/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-lagoverde/tower_1` | 1:1 | Tower at turn 2 |  |
 | `track-lagoverde/tower_2` | 1:1 | Tower at turn 4 |  |
@@ -587,6 +630,13 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-verdano/bridge_2` | 8:1 | Bridge on the run to the second chicane |  |
 | `track-verdano/bridge_3` | 8:1 | Footbridge after the third chicane |  |
 | `track-verdano/bridge_4` | 8:1 | Footbridge on the back straight |  |
+| `track-verdano/bridge_5` | 4:1 | Old road bridge in the park |  |
+| `track-verdano/foam_1` | 4:1 | Foam blocks at the first two chicanes |  |
+| `track-verdano/foam_2` | 4:1 | Foam blocks in the park and the last corner |  |
+| `track-verdano/ground_1` | 4:1 | Painted run-off at the first chicane |  |
+| `track-verdano/ground_2` | 4:1 | Painted run-off at the second chicane |  |
+| `track-verdano/ground_3` | 4:1 | Painted ground at the third chicane |  |
+| `track-verdano/ground_4` | 4:1 | Painted run-off at the last corner |  |
 | `track-verdano/straight_1` | 4:1 | Boards along the main straight |  |
 | `track-verdano/tower_1` | 1:1 | Tower at the first chicane |  |
 | `track-verdano/tower_2` | 1:1 | Tower at the last corner |  |
