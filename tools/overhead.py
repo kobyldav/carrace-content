@@ -135,3 +135,22 @@ def span(c, b):
         nodes.append(sc.moved(sc.quads(cells, [[[0, 1], [1, 1], [1, 0], [0, 0]]] * n), p[0], level, p[1], yaw))
     c.slot(b["slot"], b.get("shape", "8:1"), b["place"], nodes)
     c.slots[b["slot"]]["tone"] = b.get("tone")
+
+
+def hung(c, b):
+    """Sold pictures on the faces of an oblique bridge: (left end, right end as the driver sees them, low, high), each on a painted board."""
+    nodes, shape = [], 4
+    for (x0, z0), (x1, z1), low, high in b["faces"]:
+        wide, tall = np.hypot(x1 - x0, z1 - z0), high - low
+        n = max(1, round(wide / tall / shape))
+        h = min(tall, wide / n / shape)
+        way = np.array([x1 - x0, z1 - z0]) / wide
+        out = np.array([-way[1], way[0]])
+        at = lambda t, y, d: [x0 + way[0] * t + out[0] * d, y, z0 + way[1] * t + out[1] * d]
+        front = [at(0, low, 0), at(wide, low, 0), at(wide, high, 0), at(0, high, 0)]
+        c.add(b["board"], sc.quads([front, front[::-1]], np.full((2, 4, 2), 0.3)))
+        y, step = (low + high - h) / 2, wide / n
+        cells = [[at(t - h * shape / 2, y, 0.06), at(t + h * shape / 2, y, 0.06), at(t + h * shape / 2, y + h, 0.06), at(t - h * shape / 2, y + h, 0.06)] for t in (np.arange(n) + 0.5) * step]
+        nodes.append(sc.quads(cells, [[[0, 1], [1, 1], [1, 0], [0, 0]]] * n))
+    c.slot(b["slot"], "4:1", b["place"], nodes)
+    c.slots[b["slot"]]["tone"] = b.get("tone")

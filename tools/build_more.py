@@ -448,6 +448,8 @@ class MoreCircuit(base.RealCircuit):
         plain = self.spec["banners"]
         portal = vn.portal
         for b in plain:
+            if b["kind"] == "hung":
+                over.hung(self, b)
             if b["kind"] == "span":
                 over.span(self, b)
                 continue

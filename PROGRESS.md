@@ -153,4 +153,5 @@ Parco Verdano and Lago Verde rebuilt, Valle Cobrizo (Mexico City, `track-cobrizo
 - Lago Verde: the pit lane lay about 4 m beside its real place, which also made the step at the pit entry; now measured (`lane_at`, `pitwalls`).
 - Checked on a computer: 7 rivals with a forced stop each and 10 rivals over two laps finished on all three without retirements; 5 rivals finished in game versions 31004 and 31005; no steps beside the road; every sponsor board can be seen.
 - Known: at Valle Cobrizo one rival brushes a wall in the slow chicane during the pit race and goes on. Looks of buildings are simplified, and names of real companies are replaced by our boards.
+- Added later the same day after feedback: gantries, footbridges and start lights as on the maps (`tools/overhead.py`), distance and DRS boards, painted ground, foam blocks and coloured board sections (`tools/roadside.py`), barriers and fences of the main straights, the old main stand of Parco Verdano (`park.honour_stand`). Sponsor places: 21 at Parco Verdano, 22 at Lago Verde, 31 at Valle Cobrizo. All races above were run again with these.
 - Not checked: a phone, a person driving.
