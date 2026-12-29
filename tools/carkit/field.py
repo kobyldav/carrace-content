@@ -181,7 +181,7 @@ class _Line:
 def outline(points, r=0.0, soft=False, open_end=False, steps=12):
     """2D shape from corners: rounded by r, or a smooth curve through them."""
     points = np.asarray(points, float)
-    if soft:
+    if soft or (open_end and len(points) > 2):
         ring = points if open_end else np.vstack([points[-2:], points, points[:3]])
         t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1) ** 0.5)]
         fit = Akima1DInterpolator(t, ring, method="makima")
@@ -192,7 +192,8 @@ def outline(points, r=0.0, soft=False, open_end=False, steps=12):
         points = fit(grid)
     elif r > 0:
         from shapely.geometry import Polygon
-        points = np.asarray(Polygon(points).buffer(-r).buffer(r).exterior.coords)[:-1]
+        # Inner and outer corners alike.
+        points = np.asarray(Polygon(points).buffer(-r).buffer(2 * r).buffer(-r).exterior.coords)[:-1]
     if open_end:
         return _Line(points)
     points = np.ascontiguousarray(points)

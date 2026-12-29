@@ -51,7 +51,7 @@ def barrel(rim, width, group, material="RIM", lip=0.012, steps=64):
     from .solid import flipped
     out = []
     # The well behind the spokes stays in the shade, so that the spokes stand out.
-    for points, name in ((outside[:5], material), (outside[4:], "RIM_SECOND")):
+    for points, name in ((outside[:4], material), (outside[3:], "RIM_SECOND")):
         p = lathe(points, name, steps, sharp=40, group=group)
         v, f = p["vertices"], p["faces"]
         c = v[f][:, :, :3]

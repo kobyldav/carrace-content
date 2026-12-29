@@ -209,6 +209,10 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     out = []
     if style == "race10":            # ten slim double-bent spokes
         out += around(spoke([(.045, .020, f + d, f + d + .05, .004, 0), (.085, .014, f + d - .006, f + d + .04, .004, 0), (q * .72, .011, f + d * .55, f + d * .55 + .036, .004, 0), (q - .006, .016, f + .002, f + .036, .004, 0)], group, material), 10)
+    elif style == "fork10":          # ten forged Y spokes with open ends
+        out += around(spoke([(.045, .015, f + d, f + d + .05, .004, 0), (.085, .011, f + d - .006, f + d + .040, .004, 0), (q * .60, .010, f + d * .62, f + d * .62 + .036, .004, 0)], group, material), 10)
+        for s in (-1, 1):
+            out += around(spoke([(q * .57, .007, f + d * .64, f + d * .64 + .034, .003, s * .003), (q * .78, .0065, f + d * .30, f + d * .30 + .032, .003, s * .017), (q - .005, .008, f + .001, f + .034, .003, s * .034)], group, material), 10)
     elif style == "race5twin":       # five pairs
         for s in (-1, 1):
             out += around(spoke([(.045, .015, f + d, f + d + .05, .004, s * .016), (q * .55, .012, f + d * .7, f + d * .7 + .038, .004, s * .022), (q - .006, .014, f + .002, f + .036, .004, s * .040)], group, material), 6)

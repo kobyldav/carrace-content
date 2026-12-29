@@ -16,7 +16,7 @@ from glb_car import Writer, fit_budget, simplify, weld  # noqa: E402
 LICENCE = "kobyldav, CC BY 4.0"
 # name: colour, metallic, roughness, then options: tex (key of the pictures), tile (metres per picture), alpha, glow
 LOOK = {
-    "BODYPAINT": ((.42, .44, .47), .35, .24), "BODYPAINT_SECOND": ((.02, .02, .022), .2, .25), "GAP": ((.004, .004, .004), 0, .95),
+    "BODYPAINT": ((.42, .44, .47), 0, .24), "BODYPAINT_SECOND": ((.02, .02, .022), 0, .25), "GAP": ((.004, .004, .004), 0, .95),
     "GLASS_FRONT": ((.03, .04, .045), 0, .04, {"alpha": .14}), "GLASS_SIDE": ((.03, .04, .045), 0, .04, {"alpha": .22}), "GLASS_REAR": ((.02, .025, .03), 0, .05, {"alpha": .45}),
     "LENS_GLASS": ((.6, .65, .7), 0, .03, {"alpha": .16}), "TAILLIGHT": ((.55, .01, .01), 0, .18, {"glow": (.25, .004, .004)}), "BRAKE_LIGHT": ((.6, .01, .01), 0, .18), "LIGHT_WHITE": ((.88, .9, .95), .1, .12, {"glow": (.55, .58, .62)}), "LIGHT_AMBER": ((.9, .35, .02), 0, .2), "LAMP_DARK": ((.02, .02, .022), .3, .35),
     "PLAID": ((1, 1, 1), 0, .95, {"tex": "plaid", "tile": .30}), "LENS_WHITE": ((.60, .58, .58), 0, .15), "BLACK": ((.004, .004, .004), 0, .95), "LINER": ((.010, .010, .011), 0, .95), "TRIM": ((1, 1, 1), 0, .62, {"tex": "plastic", "tile": .06}), "TRIM_GLOSS": ((.010, .010, .011), 0, .10, {"both": True}), "CARBON_FIBER": ((1, 1, 1), .1, .22, {"tex": "carbon", "tile": .055}), "GRILLE_MESH": ((1, 1, 1), .2, .5, {"tex": "mesh", "tile": .055}),
@@ -134,6 +134,8 @@ def write(car, path, cell=.006, budget=92000, test_slots=False, looks=None):
         if name in index:
             return index[name]
         colour, metal, rough, *more = look[name]
+        # The game gives its clear varnish only to paint without metal in it.
+        metal = 0 if name.startswith("BODYPAINT") else metal
         more = more[0] if more else {}
         doc = {"name": name, "pbrMetallicRoughness": {"baseColorFactor": [*colour, more.get("alpha", 1)], "metallicFactor": metal, "roughnessFactor": rough}}
         if "tex" in more:
