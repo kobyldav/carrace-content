@@ -265,11 +265,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a naturally aspirated V10. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1811950,
-      "sha256": "7cea25bbbd424b2bb3a0f94ef921d2b877b6bd7f20e40f53f52851b9260f2125",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-v10-gt3-7cea25bbbd42.zip",
+      "bytes": 1817097,
+      "sha256": "f5665187427bd0771f166b2a8ebcf6a467a8b149e8633e3bc8e1c9c54af3d950",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-v10-gt3-f5665187427b.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-vantero-v10-gt3.jpg",
-      "preview_id": "cb9038f18d0831d7"
+      "preview_id": "8126089275858b05"
     },
     {
       "key": "track-aldermoor",
