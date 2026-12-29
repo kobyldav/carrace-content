@@ -175,11 +175,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a rear-engined road-legal track car with a naturally aspirated flat six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 2063504,
-      "sha256": "182b1e2a4b84441a855e6b1d9d3b9936783663affeb3c80b080b800c92eccdc8",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-182b1e2a4b84.zip",
+      "bytes": 2005271,
+      "sha256": "0763a5b98a3f966a985f2d083ed138bcd7364559aaad80637200d3bd01fec655",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-0763a5b98a3f.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-rs.jpg",
-      "preview_id": "54e66d5d996592e7"
+      "preview_id": "e34fbebe4c0b3063"
     },
     {
       "key": "car-norden-turbo",

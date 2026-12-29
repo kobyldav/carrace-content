@@ -2,7 +2,7 @@
 import numpy as np
 
 from ..body import FRONT, SIDE, TOP, Skin, from_above, from_behind, from_front, glazing_front, glazing_side, onto, outline, right_side
-from ..field import Loft, cut, cylinder, face, mirror, smax, smin, oval, spline, tubes, view
+from ..field import Loft, arch, crest, cut, dressed, cylinder, face, mirror, smax, smin, oval, spline, view
 from ..fittings import axes_of, block, floor_plate, handle, lamp_bowl, lamp_unit, on_surface, lathe, mirror_unit, pipe, rotation, sheet, side_plate, smooth_path, wing, wiper
 from ..part import placed
 from ..pack import set_cg
@@ -16,66 +16,68 @@ FW, RW = 0.275, 0.335
 
 
 def shape():
+    zs = [-2.32, -2.08, -1.75, -1.46, -1.23, -.90, -.60, -.10, .40, .80, 1.23, 1.60, 1.95, 2.40]
+
+    def along(xs, ys):
+        return list(zip(zs, np.broadcast_to(xs, len(zs)), np.broadcast_to(ys, len(zs))))
+
     lower = Loft([
-        [(-2.32, 0, .10), (2.4, 0, .16)],
-        [(-2.32, .60, .10), (-1.7, .78, .10), (0, .80, .10), (1.7, .80, .13), (2.4, .70, .24)],
-        [(-2.32, .84, .16), (-1.7, .915, .16), (-1.23, .925, .16), (-.62, .895, .155), (.5, .915, .17), (1.23, .95, .19), (1.8, .93, .26), (2.4, .84, .34)],
-        [(-2.32, .86, .34), (-1.7, .925, .36), (-1.23, .935, .38), (-.70, .885, .37), (-.2, .872, .36), (.45, .885, .36), (.85, .925, .40), (1.23, .945, .42), (1.8, .93, .45), (2.4, .84, .48)],
-        [(-2.32, .84, .50), (-1.7, .90, .54), (-1.23, .905, .60), (-.70, .872, .60), (-.2, .866, .60), (.45, .876, .60), (.85, .905, .62), (1.23, .925, .64), (1.8, .90, .62), (2.4, .82, .60)],
-        [(-2.32, .74, .57), (-1.95, .78, .60), (-1.6, .80, .66), (-1.23, .81, .72), (-.70, .822, .785), (-.2, .826, .80), (.45, .84, .82), (.85, .86, .83), (1.23, .87, .83), (1.7, .85, .78), (2.4, .78, .69)],
-        [(-2.32, .60, .585), (-1.95, .62, .625), (-1.6, .63, .69), (-1.23, .64, .76), (-.70, .71, .855), (-.2, .745, .88), (.45, .755, .90), (.85, .77, .905), (1.23, .77, .89), (1.7, .73, .83), (2.4, .66, .715)],
-        [(-2.32, .40, .592), (-1.95, .42, .640), (-1.6, .43, .705), (-1.23, .45, .778), (-.70, .54, .885), (-.2, .58, .90), (.85, .60, .92), (1.23, .60, .905), (1.7, .56, .85), (2.4, .50, .735)],
-        [(-2.32, .20, .600), (-1.95, .21, .652), (-1.6, .22, .722), (-1.23, .23, .796), (-.70, .27, .905), (0, .3, .92), (.85, .30, .93), (1.23, .30, .92), (1.7, .28, .87), (2.4, .26, .745)],
-        [(-2.32, 0, .602), (-1.95, 0, .656), (-1.6, 0, .728), (-1.23, 0, .803), (-.70, 0, .915), (0, 0, .93), (.85, 0, .935), (1.23, 0, .925), (1.7, 0, .875), (2.4, 0, .75)],
-    ], tight=[0, .5, .5, 0, 0, 0, 0, 0, 0, 0])
-    # The wings are separate volumes: a tube over each front wheel that ends in the lamp, a wider one behind.
-    front_wing = tubes([(.655, .545, -1.90, .150), (.690, .588, -1.60, .178), (.708, .618, -1.25, .194), (.708, .655, -.85, .183), (.70, .71, -.35, .14)])
-    haunch = tubes([(.70, .70, .10, .13), (.715, .705, .7, .185), (.730, .695, 1.2, .218), (.715, .655, 1.7, .205), (.67, .60, 2.05, .17)])
-    zf = spline([(.05, -2.15), (.10, -2.20), (.2, -2.235), (.35, -2.25), (.47, -2.245), (.55, -2.20), (.62, -2.10), (.75, -1.9), (.9, -1.7)])
-    zr = spline([(.1, 2.04), (.2, 2.13), (.32, 2.20), (.45, 2.235), (.58, 2.235), (.68, 2.25), (.755, 2.265), (.80, 2.24), (.95, 2.1)])
-    front = face(lambda x, y: zf(y) + .36 * np.clip(np.abs(x) / .92, 0, 1.2) ** 2.6, -1, .35)
-    rear = face(lambda x, y: zr(y) - .30 * np.clip(np.abs(x) / .92, 0, 1.2) ** 2.6, 1, .3)
+        along(0, .11),
+        along([.70, .78, .82, .82, .82, .82, .82, .82, .82, .82, .82, .82, .80, .74], [.10, .10, .10, .10, .10, .10, .10, .10, .10, .10, .11, .14, .20, .30]),
+        along([.86, .90, .928, .935, .938, .925, .915, .915, .92, .93, .95, .945, .92, .84], [.17, .17, .17, .17, .17, .17, .17, .17, .17, .18, .19, .22, .28, .36]),
+        along([.86, .905, .932, .940, .944, .925, .908, .902, .912, .935, .960, .955, .925, .84], [.34, .34, .35, .36, .37, .37, .37, .37, .38, .39, .40, .42, .45, .49]),
+        along([.83, .89, .926, .938, .942, .930, .912, .906, .916, .938, .962, .955, .92, .83], [.44, .47, .51, .54, .56, .56, .56, .56, .57, .58, .60, .60, .60, .60]),
+        along([.76, .835, .888, .910, .918, .915, .905, .902, .910, .928, .948, .938, .895, .80], [.49, .54, .625, .69, .725, .735, .735, .735, .74, .76, .775, .765, .73, .68]),
+        along([.67, .735, .800, .835, .850, .860, .862, .866, .866, .870, .880, .862, .815, .74], [.51, .57, .685, .770, .815, .828, .828, .828, .85, .875, .885, .865, .815, .745]),
+        along([.57, .625, .690, .715, .725, .745, .775, .790, .775, .76, .755, .735, .69, .62], [.52, .58, .705, .800, .852, .870, .872, .885, .91, .935, .935, .905, .85, .775]),
+        along([.42, .46, .500, .520, .530, .550, .570, .58, .58, .58, .56, .54, .50, .46], [.522, .575, .690, .780, .828, .862, .872, .89, .92, .945, .955, .925, .87, .79]),
+        along([.22, .24, .255, .265, .270, .280, .290, .30, .30, .30, .29, .28, .26, .24], [.525, .575, .690, .775, .820, .858, .875, .89, .92, .95, .965, .94, .885, .80]),
+        along(0, [.526, .578, .692, .775, .820, .858, .875, .89, .92, .95, .968, .945, .89, .805]),
+    ], tight=[0, .5, .5, 0, 0, 0, 0, 0, 0, 0, 0], fair=.06)
+    zf = spline([(.05, -2.17), (.10, -2.215), (.2, -2.24), (.35, -2.248), (.42, -2.235), (.48, -2.20), (.54, -2.13), (.62, -2.02), (.75, -1.8), (.9, -1.6)])
+    zr = spline([(.1, 1.98), (.2, 2.08), (.32, 2.17), (.45, 2.225), (.58, 2.24), (.68, 2.25), (.755, 2.265), (.82, 2.24), (.95, 2.1)])
+    front = face(lambda x, y: zf(y) + .34 * np.clip(np.abs(x) / .92, 0, 1.2) ** 2.7, -1, .35)
+    rear = face(lambda x, y: zr(y) - .44 * np.clip(np.abs(x) / .92, 0, 1.2) ** 2.5, 1, .3)
 
     def bend(p):
         x, z = np.abs(p[:, 0]), p[:, 2]
-        w = np.clip((.15 - z) / .6, 0, 1)
+        w = np.clip((.15 - z) / .5, 0, 1)
         r = np.clip((z - .5) / .8, 0, 1)
         return z - w * w * (3 - 2 * w) * .42 * x ** 2 + r * r * (3 - 2 * r) * .22 * x ** 2
 
-    top = spline([(-1.05, .78), (-.82, .895), (-.45, 1.105), (-.10, 1.245), (.17, 1.286), (.42, 1.278), (.78, 1.213), (1.15, 1.103), (1.55, .965), (2.0, .805), (2.2, .73)])
-    zs = [-1.05, -.82, -.45, -.10, .17, .42, .78, 1.15, 1.55, 2.2]
+    top = spline([(-1.20, .66), (-.97, .805), (-.65, 1.045), (-.42, 1.203), (-.18, 1.275), (.12, 1.300), (.42, 1.291), (.78, 1.236), (1.15, 1.130), (1.55, .995), (2.0, .845), (2.3, .75)])
+    zc = [-1.20, -.97, -.65, -.42, -.18, .12, .42, .78, 1.15, 1.55, 2.3]
 
     def line(xs, down):
-        return [(z, x, top(z) - d) for z, x, d in zip(zs, xs, down)]
+        return [(z, x, top(z) - d) for z, x, d in zip(zc, xs, down)]
 
     cabin = Loft([
-        [(-1.05, 0, .5), (2.2, 0, .5)],
-        [(-1.05, .78, .5), (.5, .80, .5), (1.2, .74, .5), (2.2, .60, .5)],
-        [(-1.05, .78, .73), (-.82, .775, .80), (-.2, .782, .87), (.5, .782, .895), (1.0, .765, .88), (1.5, .69, .80), (2.2, .60, .66)],
-        [(-1.05, .74, .755), (-.82, .745, .85), (-.45, .715, .99), (-.10, .672, 1.08), (.17, .660, 1.10), (.42, .660, 1.095), (.78, .665, 1.045), (1.15, .67, .955), (1.55, .65, .85), (2.2, .5, .68)],
-        line([.69, .70, .635, .575, .555, .552, .560, .585, .60, .45], [.012, .020, .052, .066, .070, .070, .068, .062, .055, .02]),
-        line([.52, .53, .475, .425, .405, .402, .410, .43, .44, .33], [.005, .008, .018, .023, .025, .026, .026, .024, .02, .01]),
-        line([.2] * 10, [.001, .002, .003, .0035, .004, .004, .004, .004, .003, .001]),
-        line([0] * 10, [0] * 10),
-    ], bend=bend, tight=[0, 0, 0, .25, .15, 0, 0, 0])
+        [(-1.20, 0, .5), (2.3, 0, .5)],
+        [(-1.20, .80, .5), (.5, .82, .5), (1.2, .76, .5), (2.3, .58, .5)],
+        list(zip(zc, [.80, .797, .795, .793, .792, .792, .790, .782, .755, .70, .54], [.62, .775, .855, .885, .905, .925, .94, .955, .94, .87, .70])),
+        list(zip(zc, [.76, .765, .755, .742, .732, .728, .728, .728, .712, .655, .50], [.64, .785, .945, 1.03, 1.07, 1.085, 1.085, 1.06, 1.0, .905, .72])),
+        line([.715, .72, .690, .660, .638, .628, .628, .632, .630, .59, .44], [.012, .016, .040, .060, .070, .074, .074, .070, .060, .045, .02]),
+        line([.56, .56, .535, .505, .480, .470, .470, .478, .48, .45, .34], [.005, .007, .015, .022, .026, .028, .028, .026, .022, .016, .008]),
+        line([.30] * 10 + [.2], [.001, .002, .004, .006, .007, .008, .008, .007, .006, .004, .002]),
+        line([0] * 11, [0] * 11),
+    ], bend=bend, tight=[0, 0, 0, 0, .12, 0, 0, 0], fair=.045)
 
     def body(p):
-        d = smin(lower(p), front_wing(p), .055)
-        d = smin(d, haunch(p), .09)
-        d = smax(smax(d, front(p), .13), rear(p), .05)
-        d = smin(d, cabin(p), .05)
-        # Lips round the wheel openings.
-        for z, r, h in ((FZ, FR, .016), (RZ, RR, .014)):
-            q = np.hypot(p[:, 2] - z, p[:, 1] - r)
-            d = d - h * np.exp(-((q - .415) / .035) ** 2) * np.clip((p[:, 0] - .70) / .12, 0, 1) * np.clip((.86 - p[:, 1]) / .1, 0, 1)
-        return d
+        d = smax(smax(lower(p), front(p), .09), rear(p), .05)
+        return smin(d, cabin(p), .035)
 
-    arches = [cylinder((.98, FR, FZ), .392, .42), cylinder((1.0, RR, RZ), .405, .44)]
-    return mirror(cut(body, *arches, k=.010))
+    # Lips round the wheel openings, the blade in the door behind the front wheel.
+    flank = lambda p: np.clip((np.abs(p[:, 0]) - .74) / .1, 0, 1) * np.clip((.90 - p[:, 1]) / .1, 0, 1)
+    skin = dressed(body, arch(FZ, FR, .395, .012, .075, flank), arch(RZ, RR, .41, .012, .075, flank),
+                   crest([(-.86, .60), (-.55, .640), (-.05, .672), (.30, .690)], SIDE, .013, .16, .035, flank, .25))
+    arches = [cylinder((.98, FR, FZ), .378, .42), cylinder((1.0, RR, RZ), .392, .44)]
+    return mirror(cut(skin, *arches, k=.008))
 
 
-LAMP = (.660, .648, -1.965)
-LAMP_WAY = (.40, .52, -.80)
+LAMP = (.712, .690, -1.715)
+LAMP_WAY = (.42, .62, -.72)
+SCREEN = [(-.3, .800), (.30, .806), (.60, .832), (.745, .862), (.700, .955), (.640, 1.075), (.585, 1.190), (.545, 1.208), (.30, 1.226), (-.3, 1.232)]
+WINDOW = [(-.655, .885), (-.57, .955), (-.42, 1.055), (-.25, 1.135), (-.05, 1.188), (.15, 1.210), (.36, 1.206), (.60, 1.165), (.82, 1.100), (.97, 1.040), (1.015, 1.005), (.985, .985), (.70, .950), (.10, .915)]
 
 
 def bodywork(cell=.006):
@@ -83,51 +85,49 @@ def bodywork(cell=.006):
     field = shape()
     s = Skin(field, (0, .02, -2.5), (1.08, 1.4, 2.45), cell)
     # Wheel houses: the inside of the openings is dark plastic.
-    for z, r, cut_r in ((FZ, FR, .392), (RZ, RR, .405)):
+    for z, r, cut_r in ((FZ, FR, .378), (RZ, RR, .392)):
         s.take_value("house%d" % (z > 0), "paint", np.hypot(s.parts["paint"]["vertices"][:, 2] - z, s.parts["paint"]["vertices"][:, 1] - r) - cut_r - .0035, None, "LINER")
 
     # --- glass
-    screen = outline([(-.3, .925), (.35, .932), (.60, .955), (.665, .985), (.615, 1.10), (.535, 1.195), (.46, 1.222), (.25, 1.238), (-.3, 1.243)], r=.045)
+    screen = outline(SCREEN, r=.02)
     ahead = glazing_front(.15, .85)
     s.take("frit", "paint", screen, FRONT, ahead, "TRIM_GLOSS")
     s.take("screen", "frit", screen, FRONT, None, "GLASS_FRONT", grow=-.026)
-    window = outline([(-.60, .935), (-.52, 1.00), (-.33, 1.115), (-.13, 1.190), (.08, 1.222), (.32, 1.222), (.58, 1.180), (.82, 1.103), (1.02, 1.010), (1.06, .975), (1.00, .955), (.60, .940), (0, .925)], r=.012)
+    window = outline(WINDOW, r=.02)
     s.take("side", "paint", window, SIDE, glazing_side(.4, .3), "TRIM_GLOSS")
     pillar = outline([(.40, .8), (.455, .8), (.405, 1.3), (.345, 1.3)])
     door_glass = lambda a, b: np.maximum(window(a, b), -pillar(a, b))
     s.take("side_glass", "side", door_glass, SIDE, None, "GLASS_SIDE", grow=-.016)
-    back = outline([(-.3, .60), (.36, .62), (.44, .66), (.475, .80), (.47, 1.12), (.43, 1.30), (.36, 1.345), (-.3, 1.37)], r=.03)
+    back = outline([(-.3, .60), (.38, .62), (.455, .68), (.485, .85), (.475, 1.485), (-.3, 1.50)], r=.02)
     s.take("back", "paint", back, TOP, from_above(.9, .3), "TRIM_GLOSS")
     s.take("back_glass", "back", back, TOP, None, "GLASS_REAR", grow=-.022)
 
     # --- lamps
-    lamp = oval(.116, .148, 2.15, 24)
+    lamp = oval(.136, .166, 2.1, 26)
     face_of = lambda name: s.parts[name]["vertices"]
     near = lambda v, n: (np.linalg.norm(v - np.array(LAMP), axis=1) < .26) & (n @ (np.array(LAMP_WAY) / np.linalg.norm(LAMP_WAY)) > .2)
     s.take_value("lamp_ring", "paint", view(LAMP, LAMP_WAY, lamp)(face_of("paint")), near, "TRIM_GLOSS")
     s.take_value("lamp_glass", "lamp_ring", view(LAMP, LAMP_WAY, lamp)(face_of("lamp_ring")) + .008, None, "LENS")
 
     # --- nose
-    dark = outline([(-.3, .438), (.60, .452), (.735, .448), (.775, .40), (.86, .15), (.84, .05), (-.3, .05)], r=.018)
+    dark = outline([(-.3, .345), (.36, .356), (.385, .398), (.68, .418), (.745, .408), (.835, .165), (.83, .05), (-.3, .05)], r=.012)
     s.take("chin", "paint", dark, FRONT, lambda v, n: (v[:, 2] < -1.70) & (n[:, 2] < .1), "TRIM")
-    mouth = outline([(-.3, .372), (.42, .378), (.475, .355), (.445, .205), (.40, .188), (-.3, .180)], r=.02)
+    mouth = outline([(-.3, .322), (.50, .336), (.555, .315), (.545, .205), (.50, .186), (-.3, .180)], r=.02)
     s.take("mouth", "chin", mouth, FRONT, from_front(), "MESH")
     s.sink("mouth", .055, "MESH", "TRIM_GLOSS")
-    cheek = outline([(.535, .372), (.70, .368), (.735, .33), (.765, .20), (.56, .195), (.525, .22)], r=.018)
+    cheek = outline([(.60, .350), (.695, .350), (.755, .205), (.615, .200)], r=.015)
     s.take("cheek", "chin", cheek, FRONT, from_front(0), "MESH")
     s.sink("cheek", .05, "MESH", "TRIM_GLOSS")
-    drl = outline([(.475, .420), (.735, .420), (.722, .442), (.475, .442)], r=.004)
+    drl = outline([(.400, .372), (.685, .386), (.675, .408), (.405, .395)], r=.004)
     s.take("drl", "chin", drl, FRONT, from_front(0), "LIGHT_WHITE")
     s.sink("drl", .012, "LIGHT_WHITE", "TRIM_GLOSS")
 
     # --- front lid with its two outlets
-    lid = outline([(-.3, -2.045), (.30, -2.03), (.445, -1.985), (.485, -1.88), (.50, -1.45), (.535, -1.02), (.575, -.79), (-.3, -.94)], r=.03)
+    lid = outline([(-.3, -2.105), (.35, -2.095), (.42, -2.03), (.46, -1.80), (.515, -1.45), (.555, -1.10), (.60, -.89), (-.3, -1.02)], r=.03)
     s.gap("paint", lid, TOP, .0045, where=from_above(.45, .3))
-    panel = outline([(-.3, -2.02), (.265, -2.005), (.30, -1.95), (.36, -1.35), (.40, -.845), (-.3, -.955)], r=.012)
-    s.take("lid_carbon", "paint", panel, TOP, from_above(.45, .3), "CARBON_FIBER")
-    outlet = outline([(.085, -1.36), (.335, -1.385), (.325, -1.30), (.225, -1.02), (.165, -1.03), (.10, -1.28)], r=.012)
-    s.take("outlet", "lid_carbon", outlet, TOP, None, "BLACK")
-    s.sink("outlet", .045, "BLACK", "CARBON_FIBER")
+    outlet = outline([(.100, -1.885), (.350, -1.850), (.345, -1.62), (.160, -1.46), (.130, -1.47)], r=.012)
+    s.take("outlet", "paint", outlet, TOP, from_above(.45, .3), "BLACK")
+    s.sink("outlet", .045, "BLACK", "TRIM_GLOSS")
 
     # --- sides
     door = outline([(-.655, .235), (-.690, .50), (-.700, .72), (-.665, .93), (-.40, 1.3), (.30, 1.3), (.405, .95), (.435, .74), (.425, .52), (.375, .345), (.31, .245)], r=.02)
@@ -138,28 +138,29 @@ def bodywork(cell=.006):
     s.gap("paint", tail_joint, SIDE, .004, where=lambda v, n: (v[:, 0] > .55) & (n[:, 0] > .1))
     sill = outline([(-.90, .05), (-.90, .182), (.88, .205), (.88, .05)])
     s.take("sill", "paint", sill, SIDE, lambda v, n: v[:, 0] > .1, "TRIM")
-    intake = outline([(.655, .80), (.70, .875), (.785, .885), (.835, .83), (.850, .74), (.835, .66), (.79, .625), (.725, .655)], soft=True)
-    s.take("intake_lip", "paint", intake, SIDE, right_side(.6, .1), "CARBON_FIBER")
-    s.take("intake", "intake_lip", intake, SIDE, None, "BLACK", grow=-.014)
-    s.sink("intake", .085, "BLACK", "BLACK")
-    louvre = outline([(.60, -1.13), (.795, -1.08), (.815, -.93), (.775, -.80), (.645, -.90)], r=.012)
-    s.take("louvre", "paint", louvre, TOP, lambda v, n: (v[:, 1] > .72) & (n[:, 1] > .3), "TRIM_GLOSS")
-    s.sink("louvre", .028, "BLACK", "TRIM_GLOSS")
-    cap = oval(.082, .082)
-    s.gap("paint", lambda a, b: cap(a + .86, b - .735), SIDE, .003, where=right_side(.6, .3))
+    intake = outline([(.655, .800), (.735, .848), (.825, .845), (.872, .785), (.845, .690), (.775, .605), (.690, .585)], r=.03)
+    s.take("intake", "paint", intake, SIDE, right_side(.6, .1), "BLACK", grow=-.018)
+    s.sink("intake", .085, "BLACK", "TRIM_GLOSS")
+    louvre = outline([(-1.385, .845), (-1.246, .880), (-1.09, .850), (-1.0, .765), (-.905, .650), (-.97, .662), (-1.08, .742), (-1.215, .755), (-1.310, .752)], r=.012)
+    s.take("louvre", "paint", louvre, SIDE, lambda v, n: (v[:, 0] > .70) & (n[:, 0] > .1), "TRIM_GLOSS")
+    s.sink("louvre", .022, "TRIM_GLOSS", "TRIM_GLOSS")
 
     # --- tail
-    tail_dark = outline([(-.3, .335), (.40, .335), (.62, .36), (.86, .40), (.92, .30), (.90, .05), (-.3, .05)], r=.02)
+    tail_dark = outline([(-.3, .470), (.56, .470), (.72, .465), (.785, .42), (.80, .31), (.95, .25), (1.05, .05), (-.3, .05)], r=.012)
     s.take("tail_dark", "paint", tail_dark, FRONT, lambda v, n: (v[:, 2] > 1.72) & (n[:, 2] > -.2), "TRIM")
-    bar = outline([(-.3, .672), (.50, .672), (.72, .662), (.84, .672), (.80, .712), (.68, .728), (-.3, .720)], r=.006)
-    s.take("bar", "paint", bar, FRONT, lambda v, n: (v[:, 2] > 1.75) & (n[:, 2] > 0), "TRIM_GLOSS")
-    s.take("bar_light", "bar", bar, FRONT, None, "TAILLIGHT", grow=-.009)
-    vent = outline([(.62, .555), (.815, .565), (.80, .46), (.66, .44)], r=.015)
-    s.take("vent", "paint", vent, FRONT, lambda v, n: (v[:, 2] > 1.75) & (n[:, 2] > -.1), "MESH")
+    plate = outline([(-.3, .440), (.30, .440), (.30, .315), (-.3, .315)], r=.01)
+    s.take("plate", "tail_dark", plate, FRONT, from_behind(), "TRIM_GLOSS")
+    s.sink("plate", .02, "TRIM_GLOSS", "TRIM")
+    vent = outline([(.53, .435), (.735, .430), (.755, .335), (.56, .335)], r=.012)
+    s.take("vent", "tail_dark", vent, FRONT, from_behind(-.1), "MESH")
     s.sink("vent", .035, "MESH", "TRIM_GLOSS")
-    engine = outline([(-.3, 1.45), (.40, 1.43), (.47, 1.47), (.50, 1.98), (.46, 2.09), (-.3, 2.13)], r=.03)
+    bar = outline([(-.3, .682), (.47, .684), (.53, .648), (.78, .690), (.865, .765), (.855, .790), (.66, .742), (.48, .716), (-.3, .712)], r=.006)
+    s.take("bar", "paint", bar, FRONT, lambda v, n: (v[:, 2] > 1.65) & (n[:, 2] > 0), "TRIM_GLOSS")
+    strip = outline([(-.3, .690), (.50, .692), (.66, .716), (.845, .768), (.840, .779), (.66, .731), (.49, .707), (-.3, .704)], r=.002)
+    s.take("bar_light", "bar", strip, FRONT, None, "TAILLIGHT")
+    engine = outline([(-.3, 1.40), (.50, 1.40), (.545, 1.70), (.60, 2.02), (.55, 2.10), (-.3, 2.16)], r=.03)
     s.gap("paint", engine, TOP, .0045, where=from_above(.6, .3))
-    grille = outline([(-.3, 1.52), (.33, 1.51), (.36, 1.55), (.37, 1.84), (.34, 1.88), (-.3, 1.90)], r=.02)
+    grille = outline([(-.3, 1.53), (.44, 1.515), (.45, 1.55), (.435, 1.94), (.40, 1.97), (-.3, 1.985)], r=.015)
     s.take("grille", "paint", grille, TOP, from_above(.6, .3), "BLACK")
     s.sink("grille", .03, "BLACK", "TRIM_GLOSS")
     return s
@@ -174,8 +175,9 @@ def fittings(field):
     edge = np.column_stack([xs, nose - .055])
     whole.append(floor_plate(np.vstack([edge, [(.93, -1.70), (-.93, -1.70)]]), .118, .016, "CARBON_FIBER", .005))
     # Air blades before and behind the front wheel.
-    half.append(side_plate([(-1.715, .12), (-1.655, .12), (-1.645, .30), (-1.600, .46), (-1.52, .60), (-1.56, .615), (-1.66, .50), (-1.705, .33)], .955, .012, "TRIM", .003))
-    half.append(side_plate([(-.80, .13), (-.765, .13), (-.755, .52), (-.80, .555), (-.83, .53)], .945, .014, "TRIM", .003))
+    half.append(side_plate([(-1.775, .13), (-1.675, .13), (-1.665, .30), (-1.615, .44), (-1.53, .575), (-1.565, .58), (-1.685, .485), (-1.755, .33)], .955, .012, "TRIM", .003))
+    half.append(side_plate([(-.835, .13), (-.735, .13), (-.800, .525), (-.880, .535), (-.895, .51)], .945, .014, "TRIM", .003))
+    half.append(side_plate([(1.655, .14), (1.76, .16), (1.78, .30), (1.745, .47), (1.66, .56), (1.625, .54), (1.665, .42), (1.68, .28)], .945, .014, "TRIM", .003))
     # Skirt blade.
     skirt = [(.965, -.80), (.972, -.2), (.975, .55), (.955, .80), (.80, .80), (.80, -.80)]
     half.append(floor_plate([(x, z) for x, z in skirt], .125, .012, "CARBON_FIBER", .004))
@@ -187,46 +189,41 @@ def fittings(field):
         lift = .020 * np.sin(np.linspace(.15, np.pi * .93, 7))
         rows = np.stack([pts - [0, .004, 0], pts + np.column_stack([0 * z, lift, 0 * z])], 1)
         half.append(sheet(rows, "TRIM_GLOSS"))
-    fin = np.array([(.085, -1.29), (.115, -1.18), (.150, -1.06), (.172, -.985)])
+    fin = np.array([(.104, -1.86), (.112, -1.72), (.126, -1.58), (.146, -1.465)])
     pts, _ = onto(field, np.column_stack([fin[:, 0], 0 * fin[:, 0], fin[:, 1]]), -2, 1.5, 1)
     high = pts + [[-.005, .006, 0], [-.012, .030, 0], [-.012, .034, 0], [0, .004, 0]]
     half.append(outward(sheet(np.stack([pts + [.018, -.03, 0], high + [.004, 0, 0], high - [.004, 0, 0], pts + [-.012, -.004, 0], pts + [.018, -.03, 0]], 1), "CARBON_FIBER", sharp=30)))
     for k in range(3):
-        c = np.array([.215 + .02 * k, .712 + .012 * k, -1.32 + .075 * k])
-        half.append(block((.19 - .035 * k, .004, .04), "TRIM_GLOSS", .0015, 1, c, rotation(x=-28)))
-    # Slats in the wing louvre.
-    for k in range(4):
-        t = k / 3
-        c = np.array([.700 + .012 * t, .800 - .006 * t, -1.055 + .20 * t])
-        half.append(block((.165 - .03 * t, .005, .035), "TRIM_GLOSS", .0015, 1, c, rotation(x=-32, y=12)))
+        c = onto(field, [[.235 - .012 * k, 0, -1.78 + .075 * k]], -2, 1.5, 1)[0][0] - [0, .014, 0]
+        half.append(block((.21 - .035 * k, .004, .045), "TRIM_GLOSS", .0015, 1, c, rotation(x=-30)))
     # Mirror, handle, wipers.
-    half += mirror_unit((.985, .985, -.505), (.215, .125, .075), (.735, .925, -.50), arm="TRIM_GLOSS")
-    half += handle(field, .23, .735)
+    half += mirror_unit((.975, .955, -.395), (.235, .125, .085), (.785, .880, -.44), arm="TRIM_GLOSS")
+    half += handle(field, .255, .735, length=.22)
     whole += wiper(field, (-.30, -.905), (.32, -.80)) + wiper(field, (.22, -.905), (.60, -.60))
     # Tail: grille slats, duck tail, diffuser with fins, two pipes in the middle.
-    half += [block((.68 / 2, .006, .034), "TRIM_GLOSS", .002, 1, (.17, .925 - .0235 * k, 1.555 + .052 * k), rotation(x=20)) for k in range(7)]
+    half += [block((.86 / 2, .006, .036), "TRIM_GLOSS", .002, 1, onto(field, [[.215, 0, 1.56 + .058 * k]], -2, 1.5, 1)[0][0] - [0, .012, 0], rotation(x=22)) for k in range(7)]
     rows = []
-    for x in np.linspace(0, .78, 13):
-        z = 2.245 - .30 * (x / .92) ** 2.6
+    for x in np.r_[np.linspace(0, .66, 11), .69, .71, .72]:
+        z = 2.235 - .44 * (x / .92) ** 2.5
         q, _ = onto(field, [[x, 0, z - .16]], -2, 1.2, .8)
         y = q[0, 1]
-        s = np.clip((.80 - x) / .18, 0, 1) ** .6
-        rows.append([(x, y - .006, z - .17), (x, y + .008 * s, z - .10), (x, y + .020 * s, z - .02), (x, y + .030 * s, z + .042 * s), (x, y + .022 * s, z + .046 * s), (x, y - .03, z - .012)])
+        s = np.clip((.72 - x) / .16, 0, 1) ** .6
+        rows.append([(x, y - .006, z - .17), (x, y + .012 * s, z - .11), (x, y + .034 * s, z - .05), (x, y + .058 * s, z + .012 * s), (x, y + .048 * s, z + .018 * s), (x, y - .03, z - .012)])
     half.append(outward_strip(sheet(np.array(rows), "BODYPAINT", sharp=50)))
     for x in (.12, .27, .42, .57):
         half.append(side_plate([(1.78, .125), (2.02, .135), (2.17, .20), (2.19, .30), (1.95, .19), (1.78, .16)], x, .006, "CARBON_FIBER", .002))
     whole.append(sheet(np.array([[(x, .115, 1.70), (x, .13, 1.90), (x, .20, 2.10 - .12 * (x / .8) ** 2), (x, .335, 2.215 - .20 * (x / .8) ** 2)] for x in np.linspace(-.78, .78, 13)]), "CARBON_FIBER"))
     for x in (-.062, .062):
-        whole += pipe((x, .365, 2.262), .054, .16)
-    whole.append(block((.30, .16, .05), "TRIM_GLOSS", .03, 3, (0, .365, 2.195)))
+        whole += pipe((x, .238, 2.215), .050, .20)
+    whole.append(block((.25, .13, .05), "TRIM_GLOSS", .03, 3, (0, .238, 2.13)))
     # Swan-neck wing with two elements.
     span = .93
-    main = [(x, 1.300 + .012 * np.cos(x / span * np.pi / 2) - .028 * (abs(x) / span) ** 3, 2.085 + .05 * (x / span) ** 2, .245, 4 + 6 * (1 - (x / span) ** 2)) for x in np.linspace(-span, span, 15)]
+    main = [(x, 1.262 + .010 * np.cos(x / span * np.pi / 2) - .012 * (abs(x) / span) ** 3, 1.755 + .02 * (x / span) ** 2, .245, 5 + 4 * (1 - (x / span) ** 2)) for x in np.linspace(-span, span, 15)]
     flap = [(x, y + .040 + .243 * np.sin(np.radians(a)), z + .222, .115, a + 21) for x, y, z, c, a in main]
     whole += [wing(main, "CARBON_FIBER", .10, .07), wing(flap, "CARBON_FIBER", .10, .06)]
-    plate_shape = [(2.055, 1.235), (2.20, 1.205), (2.42, 1.225), (2.475, 1.30), (2.47, 1.395), (2.36, 1.385), (2.12, 1.325), (2.06, 1.30)]
+    plate_shape = [(1.665, 1.185), (1.83, 1.180), (1.96, 1.210), (2.105, 1.305), (2.12, 1.385), (1.92, 1.388), (1.775, 1.355), (1.695, 1.275)]
     half.append(side_plate(plate_shape, span + .012, .012, "BODYPAINT", .004))
-    neck = smooth_path([(1.98, .815), (2.02, .98), (1.99, 1.18), (1.985, 1.335), (2.05, 1.392), (2.16, 1.372), (2.215, 1.325)], 5)
+    neck = smooth_path([(1.655, .940), (1.70, 1.10), (1.745, 1.27), (1.80, 1.375), (1.90, 1.415), (2.01, 1.405), (2.06, 1.365)], 5)
     wide = spline([(0, .060), (.3, .036), (.6, .030), (1, .024)])(np.linspace(0, 1, len(neck)))
     way = np.gradient(neck, axis=0)
     way /= np.linalg.norm(way, axis=1, keepdims=True)
@@ -234,8 +231,8 @@ def fittings(field):
     half.append(side_plate(np.vstack([neck + side, (neck - side)[::-1]]), .345, .014, "TRIM_GLOSS", .004))
     # Lamp: bowl, four lights, bright ring.
     a, b, way3 = axes_of(LAMP_WAY)
-    t, turn = np.linspace(0, 2 * np.pi, 48, endpoint=False), np.radians(24)
-    ring = np.column_stack([.110 * np.cos(t), .142 * np.sin(t)]) @ np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])
+    t, turn = np.linspace(0, 2 * np.pi, 48, endpoint=False), np.radians(26)
+    ring = np.column_stack([.129 * np.cos(t), .159 * np.sin(t)]) @ np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])
     half.append(lamp_bowl(field, LAMP, LAMP_WAY, ring, [(1.0, .003), (.95, .020), (.72, .050), (0, .054)]))
     base = on_surface(field, [LAMP], -way3)[0]
     half += lamp_unit(base - way3 * .034, way3, .040)
@@ -259,7 +256,7 @@ def wheels():
     out, still = {}, []
     for group, r, w, q, z, t, disc_r in (("LF", FR, FW, .254, FZ, FT, .204), ("LR", RR, RW, .267, RZ, RT, .195)):
         face_x = -w / 2 + .022
-        parts = tyre(r, w, q, group) + [barrel(q, w, group, "RIM")]
+        parts = tyre(r, w, q, group) + barrel(q, w, group, "RIM")
         dish = .030 if group == "LF" else .060
         arm = spoke([(.040, .030, face_x + dish, face_x + dish + .05, .006, 0), (.075, .021, face_x + dish - .004, face_x + dish + .045, .006, 0), (.125, .017, face_x + dish - .012, face_x + dish + .034, .005, 0)], group)
         for sign in (-1, 1):
@@ -281,15 +278,15 @@ def lathe_out(profile, material, group):
     return flipped(p) if np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])[:, 0].sum() > 0 else p
 
 
-EYE = (-.36, 1.110, .265)
+EYE = (-.36, 1.085, .285)
 WHEEL_AT, WHEEL_TILT = (-.36, .885, -.215), 21
 
 
 def cockpit(field):
     """The inside. Returns fixed parts, the steering wheel with its screen, needles and mirrors."""
     from .. import cabin as c
-    screen = outline([(-.3, .925), (.35, .932), (.60, .955), (.665, .985), (.615, 1.10), (.535, 1.195), (.46, 1.222), (.25, 1.238), (-.3, 1.243)], r=.045)
-    window = outline([(-.60, .935), (-.52, 1.00), (-.33, 1.115), (-.13, 1.190), (.08, 1.222), (.32, 1.222), (.58, 1.180), (.82, 1.103), (1.02, 1.010), (1.06, .975), (1.00, .955), (.60, .940), (0, .925)], r=.012)
+    screen = outline(SCREEN, r=.02)
+    window = outline(WINDOW, r=.02)
     pillar = outline([(.40, .8), (.455, .8), (.405, 1.3), (.345, 1.3)])
     back = outline([(-.3, .60), (.36, .62), (.44, .66), (.475, .80), (.47, 1.12), (.43, 1.30), (.36, 1.345), (-.3, 1.37)], r=.03)
     windows = [
@@ -297,7 +294,7 @@ def cockpit(field):
         (lambda a, b: np.maximum(window(a, b), -pillar(a, b)) + .006, SIDE, glazing_side(.4, .3)),
         (lambda a, b: back(a, b) + .012, TOP, from_above(.9, .3))]
     parts = both_sides(c.shell(field, windows, (-.98, 1.30), .22, belt=.915))
-    parts += c.pillar(field, [(.735, .915, -.66), (.690, 1.00, -.50), (.640, 1.09, -.33), (.585, 1.19, -.12), (.555, 1.235, .02)])
+    parts += c.pillar(field, [(.765, .875, -.70), (.725, .97, -.56), (.675, 1.075, -.41), (.615, 1.170, -.26), (.585, 1.210, -.12)])
     parts += c.floor(field, (-.72, .98), .20, .79, (.105, .40))
     # Dashboard: flat top, a round-shouldered cowl over the dials, a shelf below.
     profile = [(-1.0, .885), (-.62, .930), (-.47, .925), (-.445, .900), (-.450, .850), (-.462, .785), (-.500, .765), (-.505, .690), (-.56, .640), (-1.0, .62)]
@@ -425,33 +422,33 @@ EMBLEMS = [("BADGE_DECAL", (0, .60, -2.02), (0, .9, -.45), .062, 0), ("SCRIPT_DE
 
 SPONSORS = [
     ("windscreen", "sun strip across the top of the windscreen", "8:1", [((0, 1.19, -.27), (0, .55, -.85), .86, 0)]),
-    ("lid-top", "front lid, upper middle", "4:1", [((0, .80, -1.12), (0, 1, -.2), .22, 0)]),
-    ("lid-middle", "front lid, large middle field", "4:1", [((0, .72, -1.56), (0, 1, -.2), .54, 0)]),
+    ("lid-top", "front lid, upper middle", "4:1", [((0, .84, -1.17), (0, 1, -.2), .34, 0)]),
+    ("lid-middle", "front lid, large middle field", "4:1", [((0, .71, -1.99), (0, 1, -.35), .44, 0)]),
     ("lid-nose", "nose above the grille", "8:1", [((0, .52, -2.20), (0, .6, -.8), .50, 0)]),
     ("nose-side", "nose below the lamps, both sides", "4:1", [((.62, .515, -2.10), (.35, .25, -.9), .24, 0)], "both"),
     ("grille", "small plate in the grille", "4:1", [((0, .30, -2.22), (0, 0, -1), .20, 0)]),
-    ("lamp-side", "front wing behind the lamp, both sides", "4:1", [((.72, .72, -1.62), (.45, .85, -.2), .22, 0)], "both"),
-    ("wing-front", "front wing above the wheel, both sides", "1:1", [((.80, .80, -1.23), (.62, .78, 0), .15, 0)], "both"),
-    ("wing-back", "behind the front wheel, upper field, both sides", "4:1", [((.88, .62, -.63), (1, .1, 0), .20, 0)], "both"),
-    ("wing-low", "behind the front wheel, lower field, both sides", "4:1", [((.88, .53, -.63), (1, 0, 0), .20, 0)], "both"),
-    ("door-number", "door, start number field, both sides", "1:1", [((.88, .58, -.36), (1, 0, 0), .27, 0)], "both"),
-    ("door-large", "door, large field, both sides", "4:1", [((.88, .60, .07), (1, 0, 0), .54, 0)], "both"),
+    ("lamp-side", "front wing behind the lamp, both sides", "4:1", [((.80, .80, -1.47), (.45, .85, -.2), .17, 0)], "both"),
+    ("wing-front", "front wing above the wheel, both sides", "1:1", [((.89, .60, -1.63), (.9, .2, -.2), .10, 0)], "both"),
+    ("wing-back", "behind the front wheel, upper field, both sides", "4:1", [((.88, .60, -.66), (1, .1, 0), .17, 0)], "both"),
+    ("wing-low", "behind the front wheel, lower field, both sides", "4:1", [((.88, .35, -.62), (1, 0, 0), .15, 0)], "both"),
+    ("door-number", "door, start number field, both sides", "1:1", [((.88, .530, -.36), (1, 0, 0), .22, 0)], "both"),
+    ("door-large", "door, large field, both sides", "4:1", [((.88, .575, .07), (1, 0, 0), .54, 0)], "both"),
     ("door-low", "door, lower edge, both sides", "8:1", [((.88, .37, -.12), (1, 0, 0), .74, 0)], "both"),
     ("door-top", "door, below the window, both sides", "8:1", [((.86, .845, -.12), (1, .35, 0), .44, 0)], "both"),
     ("skirt", "side skirt, both sides", "8:1", [((.90, .155, .0), (1, 0, 0), .46, 0)], "both"),
-    ("side-window", "rear side window, both sides", "4:1", [((.70, 1.04, .67), (1, .5, .1), .24, -8)], "both"),
+    ("side-window", "rear side window, both sides", "4:1", [((.70, 1.055, .69), (1, .5, .1), .22, -10)], "both"),
     ("roof", "roof", "4:1", [((0, 1.28, .22), (0, 1, 0), .30, 0)]),
     ("roof-edge", "above the side window, both sides", "8:1", [((.585, 1.235, .15), (.8, .75, 0), .42, 0)], "both"),
     ("haunch", "rear wing before the wheel, both sides", "1:1", [((.92, .48, .72), (1, 0, 0), .17, 0)], "both"),
     ("haunch-top", "rear wing above the wheel, both sides", "4:1", [((.90, .86, 1.24), (.75, .65, 0), .40, 0)], "both"),
     ("haunch-back", "rear wing behind the wheel, both sides", "4:1", [((.90, .62, 1.86), (1, .1, .35), .25, 0)], "both"),
     ("rear-window", "top edge of the rear window", "8:1", [((0, 1.16, .98), (0, .92, .38), .60, 0)]),
-    ("engine-lid", "engine lid below the grille", "4:1", [((0, .84, 2.00), (0, .95, .3), .26, 0)]),
+    ("engine-lid", "engine lid below the grille", "4:1", [((0, .84, 2.07), (0, .95, .3), .26, 0)]),
     ("tail", "middle of the tail", "8:1", [((0, .575, 2.24), (0, 0, 1), .62, 0)]),
-    ("tail-side", "tail, outside, both sides", "4:1", [((.62, .60, 2.15), (.3, 0, .95), .22, 0)], "both"),
-    ("plate", "number plate field", "4:1", [((0, .485, 2.24), (0, -.1, 1), .44, 0)]),
-    ("wing-main", "rear wing, upper side", "4:1", [((0, 1.31, 2.20), (0, 1, -.12), .60, 0)]),
-    ("wing-under", "rear wing flap, seen from behind", "8:1", [((0, 1.38, 2.37), (0, -.86, .5), .78, 0)]),
-    ("endplate", "end plates of the rear wing, both sides", "4:1", [((.94, 1.30, 2.27), (1, 0, 0), .30, 0)], "both"),
-    ("mirror", "door mirrors, both sides", "4:1", [((.985, .985, -.56), (0, .1, -1), .13, 0)], "both"),
+    ("tail-side", "tail, outside, both sides", "4:1", [((.64, .565, 2.05), (.45, 0, .9), .20, 0)], "both"),
+    ("plate", "number plate field", "4:1", [((0, .378, 2.24), (0, -.05, 1), .42, 0)]),
+    ("wing-main", "rear wing, upper side", "4:1", [((0, 1.28, 1.86), (0, 1, -.12), .60, 0)]),
+    ("wing-under", "rear wing flap, seen from behind", "8:1", [((0, 1.36, 2.05), (0, -.80, .6), .78, 0)]),
+    ("endplate", "end plates of the rear wing, both sides", "4:1", [((.94, 1.29, 1.90), (1, 0, 0), .26, 0)], "both"),
+    ("mirror", "door mirrors, both sides", "4:1", [((.975, .955, -.46), (0, .1, -1), .13, 0)], "both"),
 ]

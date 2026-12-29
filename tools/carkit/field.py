@@ -221,23 +221,38 @@ def _loft(p, z0, step, table):
         t = min(max((p[i, 2] - z0) / step, 0.0), n - 1.001)
         k = int(t)
         w = t - k
-        best, inside = 1e18, False
-        ax = table[k, m - 1, 0] * (1 - w) + table[k + 1, m - 1, 0] * w
-        ay = table[k, m - 1, 1] * (1 - w) + table[k + 1, m - 1, 1] * w
+        a, b = table[k], table[k + 1]
+        best, near, inside = 1e18, 1, False
+        ax, ay = a[m - 1, 0] * (1 - w) + b[m - 1, 0] * w, a[m - 1, 1] * (1 - w) + b[m - 1, 1] * w
         for j in range(m):
-            bx = table[k, j, 0] * (1 - w) + table[k + 1, j, 0] * w
-            by = table[k, j, 1] * (1 - w) + table[k + 1, j, 1] * w
-            if j > 0 and j < m - 1:
-                dx, dy = bx - ax, by - ay
-                s = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-18)
-                s = min(1.0, max(0.0, s))
-                ex, ey = x - ax - s * dx, y - ay - s * dy
-                best = min(best, ex * ex + ey * ey)
+            bx, by = a[j, 0] * (1 - w) + b[j, 0] * w, a[j, 1] * (1 - w) + b[j, 1] * w
+            if 0 < j < m - 1:
+                d = (x - bx) * (x - bx) + (y - by) * (y - by)
+                if d < best:
+                    best, near = d, j
             if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
                 inside = not inside
             ax, ay = bx, by
+        # The points are dense: only the pieces beside the nearest one can be closer.
+        for j in range(max(2, near - 1), min(m - 1, near + 3)):
+            ax, ay = a[j - 1, 0] * (1 - w) + b[j - 1, 0] * w, a[j - 1, 1] * (1 - w) + b[j - 1, 1] * w
+            bx, by = a[j, 0] * (1 - w) + b[j, 0] * w, a[j, 1] * (1 - w) + b[j, 1] * w
+            dx, dy = bx - ax, by - ay
+            s = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-18)
+            s = min(1.0, max(0.0, s))
+            ex, ey = x - ax - s * dx, y - ay - s * dy
+            best = min(best, ex * ex + ey * ey)
         out[i] = -np.sqrt(best) if inside else np.sqrt(best)
     return out
+
+
+def faired(rows, step, by):
+    """Even out curves along the first axis: no waves shorter than about `by` metres."""
+    from scipy.ndimage import gaussian_filter1d
+    pad = int(np.ceil(4 * by / step))
+    first = 2 * rows[:1] - rows[pad:0:-1]
+    last = 2 * rows[-1:] - rows[-2:-pad - 2:-1]
+    return gaussian_filter1d(np.concatenate([first, rows, last]), by / step, axis=0)[pad:-pad]
 
 
 class Loft:
@@ -245,16 +260,20 @@ class Loft:
 
     `lines` runs from the bottom centre round the flank to the top centre. Every
     line is a list of (z, x, y) and flows along the whole car. `tight` marks
-    lines with a sharp edge (0 soft .. 1 hard).
+    lines with a sharp edge (0 soft .. 1 hard); a list of (z, value) lets an edge
+    fade in and out. `fair` evens the lines out along the car, in metres.
     """
 
-    def __init__(self, lines, tight=None, per=9, step=0.004, bend=None, closed=True):
+    def __init__(self, lines, tight=None, per=18, step=0.004, bend=None, closed=True, fair=0.05):
         curves = [spline(line) for line in lines]
         low = min(min(q[0] for q in line) for line in lines)
         high = max(max(q[0] for q in line) for line in lines)
         z = np.arange(low, high + step, step)
         rows = np.stack([c(z) for c in curves], 1)                          # z, line, xy
-        tight = np.zeros(len(lines)) if tight is None else np.asarray(tight, float)
+        if fair:
+            rows = faired(rows, step, fair)
+        tight = [0] * len(lines) if tight is None else tight
+        tight = np.stack([np.interp(z, *np.transpose(t)) if np.ndim(t) else np.full(len(z), float(t)) for t in tight], 1)
         self.table, self.z0, self.step, self.bend = _sections(rows, tight, per, closed), low, step, bend
 
     def __call__(self, p):
@@ -272,25 +291,34 @@ class Loft:
 
 
 def _sections(rows, tight, per, closed):
-    """Round the corner points of all sections: a cubic between lines, pulled straight at tight ones."""
-    n = rows.shape[1]
+    """Round the corner points of all sections: curves with even curvature, broken at the tight lines."""
+    count, n = rows.shape[:2]
     # Mirror the ends so that the skin crosses the middle of the car at right angles.
-    before, after = rows[:, 1:2] * [-1, 1], rows[:, -2:-1] * [-1, 1]
-    ring = np.concatenate([before, rows, after], 1)
-    length = np.maximum(np.linalg.norm(np.diff(ring, axis=1), axis=2), 1e-5)          # n + 1
-    slope = np.diff(ring, axis=1) / length[..., None]
-    a, b = length[:, :-1, None], length[:, 1:, None]
-    tangent = (slope[:, :-1] * b + slope[:, 1:] * a) / (a + b)
+    ring = np.concatenate([rows[:, 2:0:-1] * [-1, 1], rows, rows[:, -2:-4:-1] * [-1, 1]], 1)
+    size = np.maximum(np.linalg.norm(np.diff(ring, axis=1), axis=2), 1e-4) ** .75          # between neighbours
+    slope = np.diff(ring, axis=1) / size[..., None]
+    # Tangents of a cubic spline with even curvature (solved for all sections at once).
+    m = ring.shape[1]
+    a, b = size[:, :-1], size[:, 1:]
+    system = np.zeros((count, m, m))
+    right = np.zeros((count, m, 2))
+    k = np.arange(1, m - 1)
+    system[:, k, k - 1], system[:, k, k], system[:, k, k + 1] = b, 2 * (a + b), a
+    right[:, 1:-1] = 3 * (slope[:, :-1] * b[..., None] + slope[:, 1:] * a[..., None])
+    system[:, 0, 0] = system[:, -1, -1] = 1
+    right[:, 0], right[:, -1] = slope[:, 0], slope[:, -1]
+    tangent = np.linalg.solve(system, right)[:, 2:-2]
+    size, slope = size[:, 2:-2], slope[:, 2:-2]
     out = []
     u = np.linspace(0, 1, per, endpoint=False)[None, :, None]
+    u2, u3 = u * u, u * u * u
     for j in range(n - 1):
-        size = length[:, j + 1, None, None]
-        straight = slope[:, j + 1][:, None]
-        t0 = tangent[:, j][:, None] * (1 - tight[j]) + straight * tight[j]
-        t1 = tangent[:, j + 1][:, None] * (1 - tight[j + 1]) + straight * tight[j + 1]
+        h, straight = size[:, j, None, None], slope[:, j][:, None]
+        k0, k1 = tight[:, j, None, None], tight[:, j + 1, None, None]
+        t0 = tangent[:, j][:, None] * (1 - k0) + straight * k0
+        t1 = tangent[:, j + 1][:, None] * (1 - k1) + straight * k1
         p0, p1 = rows[:, j][:, None], rows[:, j + 1][:, None]
-        u2, u3 = u * u, u * u * u
-        out.append(p0 * (2 * u3 - 3 * u2 + 1) + t0 * size * (u3 - 2 * u2 + u) + p1 * (3 * u2 - 2 * u3) + t1 * size * (u3 - u2))
+        out.append(p0 * (2 * u3 - 3 * u2 + 1) + t0 * h * (u3 - 2 * u2 + u) + p1 * (3 * u2 - 2 * u3) + t1 * h * (u3 - u2))
     out.append(rows[:, -1:])
     table = np.concatenate(out, 1)
     if closed:
@@ -298,6 +326,72 @@ def _sections(rows, tight, per, closed):
         first, last = table[:, :1] * [0, 1] - [0.4, 0], table[:, -1:] * [0, 1] - [0.4, 0]
         table = np.concatenate([first, table, last], 1)
     return np.ascontiguousarray(table)
+
+
+def crest(line, axes, rise, below, above, allowed=None, fade=.12, sharp=.004):
+    """How much a panel stands out along a sharp line drawn on it.
+
+    The line is (a, b) points in the plane `axes`; the metal rises towards it over
+    `below` on its right-hand side and falls away over `above` on its left-hand side
+    (0 gives a step). It fades out over `fade` at the ends.
+    """
+    line = np.asarray(line, float)
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    grid = np.linspace(0, t[-1], 240)
+    path = np.ascontiguousarray(spline(np.column_stack([t, line]))(grid))
+    if len(line) > 2:
+        path = np.ascontiguousarray(faired(path, grid[1], min(.04, t[-1] / 10)))
+
+    def f(p):
+        a, b = np.ascontiguousarray(p[:, axes[0]]), np.ascontiguousarray(p[:, axes[1]])
+        d, along = _beside(a, b, path)
+        s = np.where(d < 0, -d / max(below, sharp), d / max(above, sharp))
+        s = np.clip(1 - s, 0, 1)
+        shape = s * s * (1.6 - .6 * s)
+        end = np.clip(np.minimum(along, 1 - along) * t[-1] / fade, 0, 1)
+        out = rise * shape * end * end * (3 - 2 * end)
+        return out if allowed is None else out * allowed(p)
+    return f
+
+
+@numba.njit(parallel=True, fastmath=True, cache=True)
+def _beside(a, b, line):
+    """Signed distance to an open line (negative on its right) and the place along it, 0..1."""
+    out, along = np.empty(len(a)), np.empty(len(a))
+    n = len(line)
+    for i in numba.prange(len(a)):
+        best = 1e18
+        for j in range(n - 1):
+            dx, dy = line[j + 1, 0] - line[j, 0], line[j + 1, 1] - line[j, 1]
+            t = ((a[i] - line[j, 0]) * dx + (b[i] - line[j, 1]) * dy) / (dx * dx + dy * dy + 1e-18)
+            t = min(1.0, max(0.0, t))
+            ex, ey = a[i] - line[j, 0] - t * dx, b[i] - line[j, 1] - t * dy
+            d = ex * ex + ey * ey
+            if d < best:
+                best, along[i] = d, (j + t) / (n - 1)
+                out[i] = 1.0 if dx * ey - dy * ex > 0 else -1.0
+        out[i] *= np.sqrt(best)
+    return out, along
+
+
+def arch(z, y, radius, rise, spread, allowed=None, low=-9.0):
+    """The metal swelling round a wheel opening: full at `radius`, gone `spread` further out."""
+    def f(p):
+        q = np.hypot(p[:, 2] - z, p[:, 1] - y)
+        s = np.clip(1 - np.maximum(q - radius, 0) / spread, 0, 1)
+        out = rise * s * s * (3 - 2 * s) * np.clip((p[:, 1] - low) / .1, 0, 1)
+        return out if allowed is None else out * allowed(p)
+    return f
+
+
+def dressed(field, *marks):
+    """A field with crests and arches standing out of it."""
+    def f(p):
+        d = field(p)
+        for m in marks:
+            d = d - m(p)
+        return d
+    return f
 
 
 def height(surface, slope=0.0):

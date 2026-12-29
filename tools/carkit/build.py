@@ -224,7 +224,7 @@ def wheel_set(front, rear, style="race10", lock=True, bolts_n=5, caliper_angles=
     out, still = {}, []
     for (r, w, q, z, t, brake), group, dish, angle in ((front, "LF", dishes[0], caliper_angles[0]), (rear, "LR", dishes[1], caliper_angles[1])):
         f = -w / 2 + .020
-        parts = tyre(r, w, q, group) + [barrel(q, w, group, "RIM")]
+        parts = tyre(r, w, q, group) + barrel(q, w, group, "RIM")
         parts += star(style, q, f, dish, group)
         parts.append(ring_facing([(f + dish + .02, .066), (f + dish - .002, .062), (f + dish - .008, .052), (f + dish - .008, .030)], hub, group))
         if lock:
