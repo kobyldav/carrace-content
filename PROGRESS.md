@@ -145,3 +145,11 @@ Published on 28 December 2026 (packages, pictures and catalog only; tools and me
 - Checked on a computer: 7 rivals with a forced stop each finished on all four; 5 rivals finished in game versions 31004 and 31005.
 - Still estimates: camber, small bumps, the look of buildings, and run-off at Aldermoor where clouds cover the picture.
 - Not checked: a phone, a person driving.
+
+## Third version: after reference maps, 29 December 2026 (NOT published)
+Parco Verdano and Lago Verde rebuilt, Valle Cobrizo (Mexico City, `track-cobrizo`) new. All three were measured from maps whose makers allowed it; models and textures are our own, the maps themselves are never in this repository.
+- Taken over: road edges, heights, camber, kerbs, painted ground, barriers, pit lanes, stands, buildings, trees.
+- Lago Verde: the pit lane lay about 4 m beside its real place, which also made the step at the pit entry; now measured (`lane_at`, `pitwalls`).
+- Checked on a computer: 7 rivals with a forced stop each and 10 rivals over two laps finished on all three without retirements; 5 rivals finished in game versions 31004 and 31005; no steps beside the road; every sponsor board can be seen.
+- Known: at Valle Cobrizo one rival brushes a wall in the slow chicane during the pit race and goes on. Looks of buildings are simplified, and names of real companies are replaced by our boards.
+- Not checked: a phone, a person driving.

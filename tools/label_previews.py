@@ -30,6 +30,7 @@ COUNTRIES = {
     "track-aldermoor": "Great Britain",
     "track-helene": "Monaco",
     "track-lagoverde": "Brazil",
+    "track-cobrizo": "Mexico",
 }
 SCALE = 3  # layout is for 1280 x 720; drawn three times as large and scaled down for smooth edges
 SIZE = (1920, 1080)
@@ -69,6 +70,12 @@ def flag(country, wide, high):
     elif country == "Italy":
         for i, colour in enumerate(("#008c45", "#f4f5f0", "#cd212a")):
             draw.rectangle((wide * i / 3, 0, wide * (i + 1) / 3, high), fill=colour)
+    elif country == "Mexico":
+        for i, colour in enumerate(("#006847", "#ffffff", "#ce1126")):
+            draw.rectangle((wide * i / 3, 0, wide * (i + 1) / 3, high), fill=colour)
+        x, y, r = wide / 2, high / 2, high * 0.15          # the arms, much simplified: a brown bird over a green wreath
+        draw.arc((x - r, y - r, x + r, y + r), 10, 170, fill="#3f7d3a", width=max(int(high * 0.035), 1))
+        draw.polygon([(x - r * 0.75, y - r * 0.55), (x - r * 0.1, y - r * 0.9), (x + r * 0.35, y - r * 0.55), (x + r * 0.7, y + r * 0.35), (x + r * 0.1, y + r * 0.15), (x - r * 0.25, y + r * 0.5), (x - r * 0.3, y - r * 0.1)], fill="#7a4a21")
     elif country == "Monaco":
         draw.rectangle((0, 0, wide, high / 2), fill="#ce1126")
     elif country == "Brazil":

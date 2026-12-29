@@ -217,11 +217,11 @@ class RealCircuit(dt.Details, Circuit):
         file = MAPS / f"{self.key}.measured.json"
         self.measured = Measured(file, self.path, STEP) if file.exists() else None
         if self.measured and (aside := self.spec.get("aside")):
-            for name in ("areas", "lines", "stands", "posts", "woods", "trees"):
+            for name in ("areas", "lines", "stands", "posts", "woods", "trees", "pitwalls"):
                 if name in self.measured.data:
                     part = self.measured.data[name]
                     self.measured.data[name] = {**part, "shapes": sideways(part["shapes"], aside)} if name == "woods" else [[kind, x, z - aside, *rest] for kind, x, z, *rest in part] if name == "trees" else sideways(part, aside)
-            for spot in self.measured.data.get("terrain", []) + self.measured.data.get("lane", []):
+            for spot in self.measured.data.get("terrain", []) + self.measured.data.get("lane", []) + self.measured.data.get("lane_at", []):
                 spot[1] -= aside
         wide = self.true_edges() if self.measured and "edges" in self.measured else None
         n = len(self.path)
@@ -521,7 +521,7 @@ class RealCircuit(dt.Details, Circuit):
         self.lane_z, self.box_z = garage["lane"], garage.get("box", self.front - 3.4)
         self.margin = min(8, garage.get("flat", 8)) if self.own_level() else 8          # how far the concrete goes on past the building, never off the level ground
         # The pit lane follows the map and runs straight past the garages.
-        lane = np.array(self.map["pit"])
+        lane = np.array(self.measured.data["lane_at"] if self.measured and "lane_at" in self.measured.data else self.map["pit"], float)
         if fix := spec.get("pit_fix"):
             lane = fix(lane)
         lane = np.array(LineString(lane).segmentize(3).coords)
@@ -695,9 +695,15 @@ class RealCircuit(dt.Details, Circuit):
         self.free = max(lines_of(free), key=lambda g: g.area).union(self.pit).difference(self.garages)
         self.free = max(lines_of(self.free), key=lambda g: g.area)
         self.free = Polygon(self.free.exterior, [r for r in self.free.interiors if Polygon(r).area > 900 or "free" in (self.measured or {}) and Polygon(r).area < r.length * 0.3 and r.length > 24]).simplify(0.08)
+        for _, line in (self.measured.data.get("pitwalls", []) if self.measured else []):          # rails between the pit lane and the road
+            line = LineString(line).difference(unary_union([self.pit.buffer(0.6), self.road.buffer(1.3)]))
+            for part in lines_of(line):
+                if part.length > 12 and part.distance(self.free.exterior) > 1.5:
+                    self.free = max(lines_of(self.free.difference(part.buffer(0.15))), key=lambda g: g.area)
         if self.measured and "barriers" in self.measured:
-            self.gravel, self.tarmac, self.banded = (whole(g.intersection(self.free)) for g in (self.gravel, self.tarmac, self.banded))
-            self.coats = {k: whole(g.intersection(self.free)) for k, g in self.coats.items()}
+            seen = self.free.union(self.pit.buffer(14)) if self.spec.get("paved_lane") else self.free          # also the ground beside the pit lane
+            self.gravel, self.banded, self.tarmac = whole(self.gravel.intersection(self.free)), whole(self.banded.intersection(self.free)), whole(self.tarmac.intersection(seen))
+            self.coats = {k: whole(g.intersection(seen)) for k, g in self.coats.items()}
 
         # Outside the barriers: roads, car parks, buildings, stands.
         clear = self.free.buffer(1.2)
