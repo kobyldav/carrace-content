@@ -228,14 +228,16 @@ def coarse(part, triangles):
 def fit_budget(parts, budget, scale=lambda part: 1.0, limit=0.03, normal_weight=0.004):
     """Simplify all parts with one error, the smallest that meets the triangle budget.
 
-    A high `normal_weight` spends the triangles where the shading bends, which keeps glossy paint free of dents.
+    A high `normal_weight` spends the triangles where the shading bends, which keeps glossy paint free of dents;
+    it can be a function of the part.
     """
+    weight = normal_weight if callable(normal_weight) else lambda part: normal_weight
     parts = [weld(p) for p in parts]
     low, high = 1e-5, limit
-    best = [simplify(p, limit * scale(p), normal_weight) for p in parts]
+    best = [simplify(p, limit * scale(p), weight(p)) for p in parts]
     for _ in range(9):
         middle = (low * high) ** 0.5
-        result = [simplify(p, middle * scale(p), normal_weight) for p in parts]
+        result = [simplify(p, middle * scale(p), weight(p)) for p in parts]
         if sum(len(p["faces"]) for p in result) > budget:
             low = middle
         else:

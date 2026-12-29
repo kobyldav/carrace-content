@@ -127,7 +127,9 @@ def write(car, path, cell=.006, budget=92000, test_slots=False, looks=None):
     wheel_parts = fit_budget(wheel_parts, share, scale, normal_weight=.012)
     count = sum(len(p["faces"]) for p in wheel_parts) * 2
     slots = getattr(car, "SPONSORS", [])
-    rest = fit_budget(rest, budget - count, scale, normal_weight=.02)
+    # Reflections show the smallest dent in the large painted panels, so shading counts most there.
+    glossy = lambda p: .06 if p["material"].startswith("BODYPAINT") and len(p["faces"]) > 4000 else .02
+    rest = fit_budget(rest, budget - count, scale, normal_weight=glossy)
     out, index = Writer(LICENCE), {}
     pics = pictures(car)
     made = {}
