@@ -156,6 +156,44 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-kaido-gx-r/door-rear` | 4:1 | door, second row, both sides |  |
 | 30 | `car-kaido-gx-r/haunch-low` | 4:1 | rear bumper side, both sides |  |
 
+## Kaido Horizon R (`car-kaido-horizon-r`)
+
+![Numbered places on the Kaido Horizon R](cars/car-kaido-horizon-r.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kaido-horizon-r/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kaido-horizon-r/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kaido-horizon-r/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kaido-horizon-r/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-kaido-horizon-r/mouth` | 4:1 | small plate in the grille |  |
+| 6 | `car-kaido-horizon-r/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 7 | `car-kaido-horizon-r/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 8 | `car-kaido-horizon-r/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 9 | `car-kaido-horizon-r/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 10 | `car-kaido-horizon-r/door-number` | 1:1 | door, start number field, both sides |  |
+| 11 | `car-kaido-horizon-r/door-large` | 4:1 | door, large field, both sides |  |
+| 12 | `car-kaido-horizon-r/door-top` | 8:1 | door, below the window, both sides |  |
+| 13 | `car-kaido-horizon-r/door-low` | 8:1 | door, lower edge, both sides |  |
+| 14 | `car-kaido-horizon-r/window` | 4:1 | rear side window, both sides |  |
+| 15 | `car-kaido-horizon-r/roof` | 4:1 | roof |  |
+| 16 | `car-kaido-horizon-r/roof-edge` | 8:1 | above the side window, both sides |  |
+| 17 | `car-kaido-horizon-r/flank` | 1:1 | before the rear wheel, both sides |  |
+| 18 | `car-kaido-horizon-r/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 19 | `car-kaido-horizon-r/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 20 | `car-kaido-horizon-r/rear-window` | 8:1 | top edge of the rear window |  |
+| 21 | `car-kaido-horizon-r/deck` | 8:1 | rear deck |  |
+| 22 | `car-kaido-horizon-r/tail` | 8:1 | tail, upper field |  |
+| 23 | `car-kaido-horizon-r/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 24 | `car-kaido-horizon-r/tail-side` | 4:1 | tail, outside, both sides |  |
+| 25 | `car-kaido-horizon-r/wing-main` | 4:1 | rear wing, upper side |  |
+| 26 | `car-kaido-horizon-r/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 27 | `car-kaido-horizon-r/mirror` | 4:1 | door mirrors, both sides |  |
+| 28 | `car-kaido-horizon-r/door-rear` | 4:1 | door, second row, both sides |  |
+| 29 | `car-kaido-horizon-r/wing-low` | 8:1 | underside of the boot wing |  |
+| 30 | `car-kaido-horizon-r/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 31 | `car-kaido-horizon-r/tail-low` | 4:1 | rear bumper beside the plate, both sides |  |
+
 ## Kestra C3 CS (`car-kestra-c3-cs`)
 
 ![Numbered places on the Kestra C3 CS](cars/car-kestra-c3-cs.jpg)

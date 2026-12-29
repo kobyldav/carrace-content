@@ -107,6 +107,21 @@
       "preview_id": "c1c8dffc73a566ca"
     },
     {
+      "key": "car-kaido-horizon-r",
+      "kind": "cars",
+      "title": "Kaido Horizon R",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a four-wheel drive coupe with a twin-turbo straight six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1971449,
+      "sha256": "097291244ed1ba5380371a68f9ae6f4ae5e5c573e6ad21d9a35582e684c71443",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-horizon-r-097291244ed1.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kaido-horizon-r.jpg",
+      "preview_id": "90831eb8e1b4d9db"
+    },
+    {
       "key": "car-kestra-c3-cs",
       "kind": "cars",
       "title": "Kestra C3 CS",
