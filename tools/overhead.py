@@ -38,7 +38,7 @@ def lattice_gantry(left, right, low, high):
         for s in (-x, x):
             out["STAND_STEEL"].append(beam([s, -2, z], [s, high, z], 0.24))
         out["STAND_STEEL"].append(beam([-x, low * 0.6, z], [x, low, z], 0.12))
-        out["STAND_CONCRETE"].append(block([-x - 0.4, -2, z - 0.5], [x + 0.4, 0.3, z + 0.5]))
+        out["STAND_CONCRETE"].append(block([-x - 0.4, -2, z - (0.8 if z < 0 else 0.15)], [x + 0.4, 0.3, z + (0.15 if z < 0 else 0.8)]))
     return out
 
 

@@ -37,7 +37,7 @@ for name,parts in sorted(S.items()):
     for t in pick:
         nn=np.cross(t[1]-t[0],t[2]-t[0]);nn/=max(np.linalg.norm(nn),1e-9);r=t.mean(0)-A;r[:,1]-=1;dist=np.linalg.norm(r,axis=1);u=r/dist[:,None]
         # in front of the driver, board turned to them, close enough to read
-        k=np.flatnonzero((dist>12)&(dist<200)&((u*ahead).sum(1)>.8)&(-(u@nn)>.2))
+        k=np.flatnonzero((dist>12)&(dist<200)&((u*ahead).sum(1)>.8)&(-(u@nn)>(.004 if nn[1]>.8 else .2)))
         for i in k[::max(1,len(k)//10)]:cs.append((i,t.mean(0),-(u[i]@nn)/dist[i]))
     seen=[(i,q) for i,p,q in cs if not hit(A[i]+[0,1.0,0],p)]
     m=max((q for _,q in seen),default=0);w=[round(st[i]) for i,q in seen if q==m][:1]

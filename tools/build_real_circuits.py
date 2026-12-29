@@ -1404,7 +1404,7 @@ class RealCircuit(dt.Details, Circuit):
             "PALM_LEAF": (sc.palm_leaf(look.get("palm", (74, 92, 48))), "MASK", 1.0, 500), "GRID_SHELL": (sc.lattice(), "MASK", 0.5, 500), "PALM_TRUNK": (sc.palm_trunk(), None, 1.0, 500), "TENT": (sc.shade(Image.new("RGB", (128, 128), look.get("tent", (206, 204, 196))), 6, 0.03), None, 0.8, 500),
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
-            "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78)), wave=look.get("waves"), teeth=look.get("teeth"), second=look.get("wall_two")), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
+            "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78)), look.get("wall_line", (214, 216, 220)), wave=look.get("waves"), teeth=look.get("teeth"), second=look.get("wall_two")), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
             **({"WALL_ELSE": (vn.wall(look["wall_else"]), None, 0.8, 300)} if "wall_else" in look else {}),
             "GLASS_DARK": (vn.dark_glass(look.get("glass", (26, 52, 48))), None, 0.22, 400),
             "KERB_LINE": (sc.shade(Image.new("RGB", (64, 64), look.get("kerb_line", (34, 66, 168))), 73, 0.06, (1, 8)), None, 0.9, 120),

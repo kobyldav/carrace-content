@@ -12,6 +12,7 @@ import build_real_circuits as base
 import overhead as over
 import places as pl
 import scenery as sc
+import roadside as ts
 import venue as vn
 from build_circuits import lines_of, sheet, smoothstep, upright
 from more_circuits import MORE
@@ -108,6 +109,7 @@ class MoreCircuit(base.RealCircuit):
         out["POOL"] = (sc.shade(Image.new("RGB", (128, 128), (44, 150, 176)), 5, 0.06), None, 0.2, 500)
         for name, colour in self.spec.get("paints", {}).items():
             out[name] = (sc.cladding(colour)(), None, 0.8, 500)
+        ts.materials(out)
         out["RAILING"] = (pl.railing(), "MASK", 0.7, 300)
         out["TOWN_ROOF"] = (sc.cladding((150, 142, 134))(), None, 0.8, 500)
         for name, draw in self.town_walls().items():
@@ -225,7 +227,12 @@ class MoreCircuit(base.RealCircuit):
             p, out, at = o["p"], o["out"], o["at"]
             land = self.land.height(p)
             road = np.where(o["bridge"], self.heights[self.tree.query(p)[1]], -1e3)
-            deck = road.max() + 6.3 if o["bridge"].any() else 0
+            deck = 0
+            if o["bridge"].any():          # every crossing has its own height
+                own = np.flatnonzero(o["bridge"])
+                groups = np.split(own, np.flatnonzero(np.diff(own) > 1) + 1)
+                tops = np.array([road[g].max() + 6.3 for g in groups])
+                deck = tops[np.array([[min(abs(k - g[0]), abs(k - g[-1])) for g in groups] for k in range(len(p))]).argmin(1)]
             low = np.maximum(self.land.height(p - out * 5), land)
             low = base.gaussian_filter1d(low, 3, mode="nearest") + 0.25
             if o["bridge"].any():
@@ -255,6 +262,11 @@ class MoreCircuit(base.RealCircuit):
             if o["bridge"].any():          # the name on both sides of the bridge
                 piece = np.flatnonzero(o["bridge"])
                 piece = np.r_[piece, piece[-1] + 1]
+                for part in np.split(piece, np.flatnonzero(np.diff(piece) > 1) + 1):
+                    away, near = self.tree.query(p[part])
+                    k = int(away.argmin())
+                    lean = np.degrees(np.arctan2(*np.roll(p[part[-1]] - p[part[0]], 1)) - np.arctan2(*np.roll(self.ahead[near[k]], 1)))
+                    print(f"  old road crosses at {near[k] * base.STEP:.0f} m, {lean % 180:.0f} degrees to the lap, from {low[part].min() - self.heights[near[k]]:.1f} to {top[part].max() - self.heights[near[k]]:.1f} m above it")
                 for a, look in ((-5.16, -1), (5.8, 1)):
                     facing = out[piece[0]] * look
                     go = p[piece[1]] - p[piece[0]]
@@ -428,11 +440,19 @@ class MoreCircuit(base.RealCircuit):
     def build_banners(self):
         """A banner bridge with "shell" hangs its pictures on a bridge that is built already, `shell` metres from its middle."""
         self.build_structures()
+        ts.build_marks(self)
+        if self.spec.get("end_blocks"):
+            ts.end_blocks(self)
+        if self.spec.get("grid_yellow"):
+            ts.grid_lines(self)
         plain = self.spec["banners"]
         portal = vn.portal
         for b in plain:
             if b["kind"] == "span":
                 over.span(self, b)
+                continue
+            if b["kind"] in ts.BUILD:
+                ts.BUILD[b["kind"]](self, b)
                 continue
             if "shell" in b:
                 b = {**b, "at": self.tree.query(self.measured.place([b["at"]], [0])[0])[1] * base.STEP}
