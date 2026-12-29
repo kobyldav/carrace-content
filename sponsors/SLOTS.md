@@ -446,6 +446,8 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | `track-cobrizo/ground_5` | 4:1 | Painted run-off at turn 6 |  |
 | `track-cobrizo/ground_6` | 4:1 | Painted run-off in the esses |  |
 | `track-cobrizo/ground_7` | 4:1 | Painted ground in the stadium |  |
+| `track-cobrizo/ground_8` | 4:1 | Painted strip beside the way out of the pits |  |
+| `track-cobrizo/ground_9` | 4:1 | Painted strip before the finish line |  |
 | `track-cobrizo/last` | 4:1 | Boards in the last corner |  |
 | `track-cobrizo/pit_wall` | 4:1 | Boards along the pit wall |  |
 | `track-cobrizo/stadium_1` | 4:1 | Boards at the entry of the stadium |  |
