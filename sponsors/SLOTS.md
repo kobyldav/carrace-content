@@ -506,17 +506,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-lagoon/bridge_1` | 8:1 | Bridge before turn 2 |  |
-| `track-lagoon/bridge_2` | 8:1 | Bridge at the end of the long straight |  |
-| `track-lagoon/bridge_3` | 8:1 | Bridge on the long straight |  |
-| `track-lagoon/bridge_4` | 8:1 | Bridge at the marina |  |
+| `track-lagoon/blocks_1` | 4:1 | Foam blocks beside the first corners |  |
+| `track-lagoon/blocks_2` | 4:1 | Foam blocks beside the last corners |  |
+| `track-lagoon/bridge_1` | 4:1 | Bridge before turn 2 |  |
+| `track-lagoon/bridge_2` | 4:1 | Bridge before the hairpin |  |
+| `track-lagoon/bridge_3` | 4:1 | Bridge at the start of the long straight |  |
+| `track-lagoon/bridge_4` | 4:1 | Bridge on the long straight |  |
+| `track-lagoon/bridge_5` | 8:1 | Bridge on the second straight |  |
+| `track-lagoon/bridge_6` | 4:1 | Bridge at the marina |  |
+| `track-lagoon/bridge_7` | 4:1 | Bridge before the last corners |  |
+| `track-lagoon/bridge_8` | 8:1 | Footbridge at the hotel |  |
+| `track-lagoon/display_1` | 4:1 | Display after turn 1 |  |
+| `track-lagoon/display_2` | 4:1 | Display after the last corner |  |
+| `track-lagoon/esses` | 4:1 | Boards in the fast bends |  |
+| `track-lagoon/ground_1` | 8:1 | Painted on the ground in turn 1 |  |
+| `track-lagoon/ground_2` | 4:1 | Painted on the ground after the fast bends |  |
+| `track-lagoon/ground_3` | 4:1 | Painted on the ground outside the hairpin |  |
+| `track-lagoon/ground_4` | 4:1 | Painted on the ground at the end of the long straight |  |
+| `track-lagoon/ground_5` | 4:1 | Painted on the ground outside the long left |  |
+| `track-lagoon/ground_6` | 4:1 | Painted on the ground at the marina |  |
+| `track-lagoon/ground_7` | 4:1 | Painted on the ground outside the last corner |  |
 | `track-lagoon/hotel` | 4:1 | Boards behind the hotel |  |
+| `track-lagoon/hotel_exit` | 4:1 | Boards after the hotel |  |
 | `track-lagoon/last_corner` | 4:1 | Boards outside the last corner |  |
 | `track-lagoon/long_straight` | 4:1 | Boards on the long straight |  |
 | `track-lagoon/marina` | 4:1 | Boards at the marina |  |
+| `track-lagoon/markers` | 4:1 | Distance boards before the corners |  |
+| `track-lagoon/pit_wall` | 4:1 | Boards along the pit wall |  |
+| `track-lagoon/second_straight` | 4:1 | Boards on the second straight |  |
+| `track-lagoon/signs` | 4:1 | Arms beside the road |  |
+| `track-lagoon/start_gantry` | 8:1 | Start gantry |  |
 | `track-lagoon/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-lagoon/straight_2` | 4:1 | Boards at the end of the main straight |  |
 | `track-lagoon/tower_1` | 1:1 | Tower at turn 1 |  |
 | `track-lagoon/tower_2` | 1:1 | Tower at turn 6 |  |
+| `track-lagoon/turn_1` | 4:1 | Boards outside turn 1 |  |
 | `track-lagoon/turn_5` | 4:1 | Boards outside the hairpin |  |
 | `track-lagoon/turn_6` | 4:1 | Boards outside turn 6 |  |
 | `track-lagoon/turn_9` | 4:1 | Boards outside the long left |  |
@@ -552,38 +576,82 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
-| `track-rimal/bridge_1` | 8:1 | Bridge over the main straight |  |
-| `track-rimal/bridge_2` | 8:1 | Bridge on the second straight |  |
-| `track-rimal/bridge_3` | 8:1 | Bridge on the back straight |  |
-| `track-rimal/bridge_4` | 8:1 | Bridge before the last corners |  |
+| `track-rimal/blocks_1` | 4:1 | Foam blocks beside the first corners |  |
+| `track-rimal/blocks_2` | 4:1 | Foam blocks beside the last corners |  |
+| `track-rimal/bridge_1` | 4:1 | Bridge on the second straight |  |
+| `track-rimal/bridge_2` | 8:1 | Bridge after turn 4 |  |
+| `track-rimal/bridge_3` | 8:1 | Bridge at the hairpin |  |
+| `track-rimal/bridge_4` | 4:1 | Bridge after turn 13 |  |
+| `track-rimal/bridge_5` | 8:1 | Bridge before turn 12 |  |
+| `track-rimal/bridge_6` | 8:1 | Bridge before the last corners |  |
+| `track-rimal/bridge_7` | 4:1 | Bridge on the way back to the main straight |  |
+| `track-rimal/bridge_8` | 4:1 | Bow over the back straight |  |
+| `track-rimal/ground_1` | 4:1 | Painted on the ground outside turn 1 |  |
+| `track-rimal/ground_2` | 4:1 | Painted on the ground outside turn 4 |  |
+| `track-rimal/ground_3` | 4:1 | Painted on the ground outside the hairpin |  |
+| `track-rimal/ground_4` | 4:1 | Painted on the ground outside turn 10 |  |
+| `track-rimal/ground_5` | 4:1 | Painted on the ground outside turn 11 |  |
+| `track-rimal/ground_6` | 4:1 | Painted on the ground outside turn 13 |  |
+| `track-rimal/ground_7` | 4:1 | Painted on the ground outside the last corner |  |
+| `track-rimal/markers` | 4:1 | Distance boards before the corners |  |
+| `track-rimal/pit_wall` | 4:1 | Boards along the pit wall |  |
+| `track-rimal/start_gantry` | 4:1 | Start gantry |  |
 | `track-rimal/straight_1` | 4:1 | Boards along the main straight |  |
+| `track-rimal/straight_2` | 4:1 | Boards inside turn 1 |  |
+| `track-rimal/straight_3` | 4:1 | Boards opposite the pits |  |
 | `track-rimal/tower_1` | 1:1 | Tower at the end of the main straight |  |
 | `track-rimal/tower_2` | 1:1 | Tower at the last corner |  |
 | `track-rimal/turn_1` | 4:1 | Boards outside turn 1 |  |
 | `track-rimal/turn_10` | 4:1 | Boards outside turn 10 |  |
+| `track-rimal/turn_10a` | 4:1 | Boards after turn 10 |  |
 | `track-rimal/turn_11` | 4:1 | Boards outside turn 11 |  |
+| `track-rimal/turn_11a` | 4:1 | Boards inside turn 11 |  |
 | `track-rimal/turn_13` | 4:1 | Boards outside turn 13 |  |
 | `track-rimal/turn_14` | 4:1 | Boards outside the last corner |  |
+| `track-rimal/turn_15` | 4:1 | Boards after the last corner |  |
 | `track-rimal/turn_4` | 4:1 | Boards outside turn 4 |  |
+| `track-rimal/turn_4a` | 4:1 | Boards inside turn 4 |  |
 | `track-rimal/turn_8` | 4:1 | Boards outside the hairpin |  |
+| `track-rimal/turn_8a` | 4:1 | Boards inside the hairpin |  |
 
 ## Steinfeld Ring, Austria (`track-steinfeld`)
 
 | Board | Shape | Place | Sold to |
 | --- | --- | --- | --- |
+| `track-steinfeld/blocks_1` | 4:1 | Foam blocks beside the first corners |  |
+| `track-steinfeld/blocks_2` | 4:1 | Foam blocks beside the last corners |  |
 | `track-steinfeld/bridge_1` | 8:1 | Gantry on the climb |  |
-| `track-steinfeld/bridge_2` | 8:1 | Gantry after turn 3 |  |
-| `track-steinfeld/bridge_3` | 8:1 | Gantry after turn 4 |  |
+| `track-steinfeld/bridge_2` | 4:1 | Gantry after turn 3 |  |
+| `track-steinfeld/bridge_3` | 4:1 | Gantry after turn 4 |  |
 | `track-steinfeld/bridge_4` | 8:1 | Gantry on the run to the last two corners |  |
+| `track-steinfeld/bridge_5` | 8:1 | Gantry before turn 3 |  |
+| `track-steinfeld/bridge_6` | 8:1 | Gantry on the second straight |  |
+| `track-steinfeld/bridge_7` | 8:1 | Gantry before turn 4 |  |
+| `track-steinfeld/bridge_8` | 4:1 | Gantry before turn 6 |  |
+| `track-steinfeld/bridge_9` | 4:1 | Gantry between the last two corners |  |
 | `track-steinfeld/climb_1` | 4:1 | Boards on the climb |  |
-| `track-steinfeld/straight_1` | 4:1 | Boards along the main straight |  |
-| `track-steinfeld/tower_1` | 1:1 | Tower at the end of the main straight |  |
+| `track-steinfeld/ground_1` | 4:1 | Painted on the ground outside turn 1 |  |
+| `track-steinfeld/ground_2` | 4:1 | Painted on the ground outside turn 3 |  |
+| `track-steinfeld/ground_3` | 4:1 | Painted on the ground in the middle part |  |
+| `track-steinfeld/ground_4` | 4:1 | Painted on the ground outside turn 6 |  |
+| `track-steinfeld/ground_5` | 4:1 | Painted on the ground outside the second last corner |  |
+| `track-steinfeld/ground_6` | 4:1 | Painted on the ground outside the last corner |  |
+| `track-steinfeld/markers` | 4:1 | Distance boards before the corners |  |
+| `track-steinfeld/pit_deck` | 4:1 | Boards on the deck above the garages |  |
+| `track-steinfeld/pit_roof` | 4:1 | Boards on the roof of the pits |  |
+| `track-steinfeld/pit_wall` | 4:1 | High boards along the pit wall |  |
+| `track-steinfeld/start_gantry` | 8:1 | Start gantry |  |
+| `track-steinfeld/straight_1` | 4:1 | High boards along the main straight |  |
+| `track-steinfeld/straight_2` | 4:1 | High boards before turn 1 |  |
 | `track-steinfeld/tower_2` | 1:1 | Tower at turn 3 |  |
 | `track-steinfeld/turn_1` | 4:1 | Boards outside turn 1 |  |
 | `track-steinfeld/turn_10` | 4:1 | Boards outside the last corner |  |
 | `track-steinfeld/turn_3` | 4:1 | Boards outside turn 3 |  |
+| `track-steinfeld/turn_3a` | 4:1 | Boards inside turn 3 |  |
 | `track-steinfeld/turn_4` | 4:1 | Boards outside turn 4 |  |
 | `track-steinfeld/turn_6` | 4:1 | Boards outside turn 6 |  |
+| `track-steinfeld/turn_7` | 4:1 | Boards outside turn 7 |  |
+| `track-steinfeld/turn_8` | 4:1 | Boards after turn 8 |  |
 | `track-steinfeld/turn_9` | 4:1 | Boards outside the second last corner |  |
 
 ## Tsubaki, Japan (`track-tsubaki`)

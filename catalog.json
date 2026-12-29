@@ -340,11 +340,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A circuit around a harbour with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 15973962,
-      "sha256": "dcaa84d9c3e241edd7efe7c48b0e4497cfce74633ae3a056061d0db7d3e8f1a1",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-dcaa84d9c3e2.zip",
+      "bytes": 21314829,
+      "sha256": "daca0683384f59fff0427254e1084fe8e71e70f91806f6b4635d22307f973e9c",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoon-daca0683384f.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoon.jpg",
-      "preview_id": "f41ce444d8dac53d"
+      "preview_id": "34589fbe5b6394bf"
     },
     {
       "key": "track-lagoverde",
@@ -370,11 +370,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A floodlit desert circuit with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 18189244,
-      "sha256": "c79ef631aae590ac7b5145b9d427f60790efe4f94c0a6ff430fe7d3f285d6320",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rimal-c79ef631aae5.zip",
+      "bytes": 20602081,
+      "sha256": "dd5bec76c8ef3025e87c51a47f16c44c2e35a7cf6ff74622d30d2ea97931ccab",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-rimal-dd5bec76c8ef.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-rimal.jpg",
-      "preview_id": "db13fea9e9a4d9e7"
+      "preview_id": "69c0e40a3dbb094b"
     },
     {
       "key": "track-steinfeld",
@@ -385,11 +385,11 @@
       "source": "https://www.openstreetmap.org/copyright",
       "changes": "Our own circuit. A fast alpine circuit with its layout, heights and surroundings made from open map data, and a present-day grand prix venue. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 16388636,
-      "sha256": "7bb2512326fe9c12e5b55c6d83d65bd021d8906783a030b1d6415d6f2c4c3b58",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-7bb2512326fe.zip",
+      "bytes": 19089127,
+      "sha256": "b952aea1255da2c6e50ae47f945e3cc482e22a460db082a7b551de006b5837a9",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-steinfeld-b952aea1255d.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-steinfeld.jpg",
-      "preview_id": "bfb639fa722a3e5f"
+      "preview_id": "d6e920764384b6cb"
     },
     {
       "key": "track-tsubaki",
