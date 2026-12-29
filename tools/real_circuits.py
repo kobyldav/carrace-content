@@ -143,7 +143,7 @@ REAL = {
         "far": 8600, "far_look": {"wood": (108, 96, 84), "open": (118, 104, 91), "wood_slope": (0.03, 0.1), "fields": 0.12},
         "look": {"wall": (196, 184, 160), "wall_two": (44, 92, 146), "scrim": ((172, 30, 44), (240, 238, 232), (214, 190, 130)), "flags": [("v", [(236, 236, 232), (196, 30, 46), (196, 30, 46)]), (196, 30, 46), (214, 190, 130)], "turf": None, "asphalt": (76, 76, 76), "streets": (84, 83, 83), "coats": {"sand": (138, 121, 106), "sky": (52, 112, 170), "turf": (34, 74, 42)}, "gravel": (150, 138, 124), "seats": [(28, 66, 148), (30, 72, 158), (206, 170, 60), (26, 60, 140)], "tent": (196, 190, 176), "house": (206, 190, 160), "house_b": (190, 168, 132), "shed": (186, 178, 160), "roof": (226, 220, 206), "paint": ((44, 104, 148), (150, 190, 196)), "runoff": (84, 82, 79), "dirt": (120, 102, 76), "palm": (84, 98, 54)},
         "landmarks": [lambda c: c.drop(oasis.round_house(), 331, 84.5), lambda c: c.drop(oasis.race_control(), -240, 25.5), lambda c: c.drop(oasis.score_tower(), 129, 29, np.pi / 2),
-                      lambda c: c.drop(oasis.dome(), -460, -70, 2.0), lambda c: c.drop(big_wheel(16), -323, -67, 0.3), lambda c: c.drop(oasis.solar_park(), 366, -160), lambda c: c.drop(oasis.theatre(), 546, 676),
+                      lambda c: c.drop(oasis.dome(), -460, -70, 2.0), lambda c: c.drop(big_wheel(16), -323, -67, 0.3), lambda c: c.drop(oasis.solar_park(), 366, -160), lambda c: c.drop(oasis.theatre(), 546, 676), lambda c: c.drop(oasis.arch_gantry(), -50.9, 198.1, np.pi / 2),
                       *[lambda c, x=x: c.drop(oasis.villa(), x, 82) for x in (-170, -120, -68, -17, 35, 88)]],
         "banners": [
             {"slot": "bridge_1", "kind": "bridge", "at": 900, "place": "Bridge on the second straight"},

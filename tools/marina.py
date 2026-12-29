@@ -5,6 +5,7 @@ Stands lie along x and look towards +z with the front edge at z = 0, like venue.
 """
 import numpy as np
 from PIL import Image, ImageDraw
+import shapely
 from shapely.geometry import Polygon, box
 
 import oasis
@@ -474,7 +475,7 @@ def big_yacht(length=48.0):
     l, b = length / 2, length * 0.092
     u = np.linspace(-1, 1, 13)
     wide = b * np.where(u < 0.1, 1.0, np.clip(1 - ((u - 0.1) / 0.9) ** 2.2, 0, 1))
-    sheer = length * (0.062 + 0.03 * np.clip(u + 0.2, 0, 1.2) ** 1.6)
+    sheer = min(length, 52) * (0.062 + 0.03 * np.clip(u + 0.2, 0, 1.2) ** 1.6)
     keel = wide * np.where(u > 0.75, 0.55, 0.86)
     for i in range(12):
         for s in (1, -1):
@@ -483,17 +484,40 @@ def big_yacht(length=48.0):
         q = [[u[i] * l, sheer[i] - 0.3, wide[i]], [u[i + 1] * l, sheer[i + 1] - 0.3, wide[i + 1]], [u[i + 1] * l, sheer[i + 1] - 0.3, -wide[i + 1]], [u[i] * l, sheer[i] - 0.3, -wide[i]]]
         face(out, "PLASTER", q, 8.0)
     face(out, "PLASTER_WHITE", [[-l, -0.6, -b], [-l, -0.6, b], [-l, sheer[0], b], [-l, sheer[0], -b]], 8.0, both=True)
-    y, high = sheer[0] - 0.2, length * 0.05
-    for k, (a, c, w) in enumerate(((-0.72, 0.42, 0.82), (-0.62, 0.24, 0.72), (-0.46, 0.06, 0.6))):
-        x0, x1, z = a * l, c * l, w * b
-        add(out, "DARK_STEEL", block([x0, y, -z], [x1, y + high, z]))
-        nose = [[x1, y, z], [x1, y, -z], [x1 - high * 0.2, y + high, -z], [x1 - high * 0.2, y + high, z]]
-        face(out, "DARK_STEEL", [[x1 + high * 1.1, y, z * 0.7], [x1 + high * 1.1, y, -z * 0.7], [x1, y + high, -z], [x1, y + high, z]], 4.0, both=True)
-        add(out, "PLASTER_WHITE", block([x0 - length * 0.05, y + high, -z - 0.35], [x1 + 0.3, y + high * 1.28, z + 0.35], bottom=True))
-        add(out, "PLASTER_WHITE", block([x0, y, -z - 0.06], [x1, y + high * 0.3, z + 0.06]))
-        y += high * 1.28
-    add(out, "PLASTER_WHITE", block([-0.3 * l, y, -b * 0.3], [-0.2 * l, y + high * 0.9, b * 0.3]))
-    add(out, "WHITE_STEEL", vn.beam([-0.25 * l, y, 0], [-0.28 * l, y + high * 2.4, 0], 0.16, sides=4))
+    # a blue line and portholes along the hull
+    for s in (1, -1):
+        for i in range(1, 11):
+            a, c = (np.array([u[k] * l, sheer[k] * 0.80, s * (keel[k] + (wide[k] - keel[k]) * 0.85 + 0.05)]) for k in (i, i + 1))
+            d, e = (np.array([u[k] * l, sheer[k] * 0.68, s * (keel[k] + (wide[k] - keel[k]) * 0.74 + 0.05)]) for k in (i, i + 1))
+            face(out, "SEATS_BLUE", [d, e, c, a], 8.0, both=True)
+    # decks: a long rounded house on every level, its sides leaning in, a slim band of dark glass that runs out to a point in front
+    high = min(length * 0.05, 2.45)
+    y = sheer[0] - 0.2
+    levels = ((-0.70, 0.50, 0.80), (-0.60, 0.34, 0.74), (-0.46, 0.12, 0.60), (-0.36, -0.06, 0.44))[: 3]
+    t = np.array([0, 0.25, 0.5, 0.68, 0.82, 0.92, 0.98, 1.0])
+    for a, c, w in levels:
+        half = w * b * np.sqrt(np.clip(1 - np.clip((t - 0.45) / 0.55, 0, 1) ** 2.4, 0, 1))
+        def side(h, grow=0.0):          # the outline of the deck at a share h of its height
+            x = a * l + 0.05 * length * h + (c * l - a * l) * t * (1 - 0.13 * h)
+            return np.c_[x + grow * t, np.full(len(t), y + high * h), half * (1 - 0.10 * h) + grow * 0.4]
+        for low, up, name in ((0.0, 0.46, "PLASTER_WHITE"), (0.46, 0.80, "DARK_STEEL"), (0.80, 1.0, "PLASTER_WHITE")):
+            p, q = side(low), side(up)
+            for s in (1, -1):
+                k = np.array([1, 1, s])
+                for i in range(len(t) - 1):
+                    face(out, name, [p[i] * k, p[i + 1] * k, q[i + 1] * k, q[i] * k], 4.0, both=True)
+            face(out, name, [p[0], p[0] * [1, 1, -1], q[0] * [1, 1, -1], q[0]], 4.0, both=True)
+        r = side(1.0, 0.7)
+        r[0, 0] -= length * 0.075          # the roof shades the deck behind
+        rim = [(v[0], v[2]) for v in r] + [(v[0], -v[2]) for v in r[-2::-1]]
+        prism(out, rim, y + high, y + high + 0.22, "PLASTER_WHITE")
+        for m in range(len(t) - 1):
+            face(out, "PLASTER_WHITE", [r[m], r[m + 1], r[m + 1] * [1, 1, -1], r[m] * [1, 1, -1]], 8.0, both=True)
+        y += high + 0.22
+    for z in (-1, 1):
+        face(out, "PLASTER_WHITE", [[-0.24 * l, y, z * b * 0.36], [-0.17 * l, y, z * b * 0.36], [-0.27 * l, y + high * 0.8, z * b * 0.3], [-0.31 * l, y + high * 0.8, z * b * 0.3]], 8.0, both=True)
+    add(out, "PLASTER_WHITE", block([-0.315 * l, y + high * 0.72, -b * 0.31], [-0.265 * l, y + high * 0.86, b * 0.31], bottom=True))
+    add(out, "WHITE_STEEL", vn.beam([-0.29 * l, y + high * 0.9, 0], [-0.32 * l, y + high * 2.2, 0], 0.16, sides=4))
     return out
 
 
@@ -599,6 +623,19 @@ def estate(c):
                     n = -n          # away from the water
                 v = [[a[0], water - 1.5, a[1]], [b[0], water - 1.5, b[1]], [b[0], level, b[1]], [a[0], level, a[1]]]
                 face(out, "PLASTER_WHITE", v, 8.0, both=True)
+        # where the land lies lower than the quay, a paved terrace behind it
+        ring = shape.buffer(60).difference(shape.buffer(9)).intersection(box(-104, 96, 340, 572)).difference(c.free.buffer(2))
+        gx, gz = (v.ravel() for v in np.meshgrid(np.arange(-101, 340, 6.0), np.arange(99, 572, 6.0)))
+        low = ((c.land.height(np.c_[gx, gz]) < level - 0.2) | shapely.contains_xy(box(150, 160, 215, 225), gx, gz)) & shapely.contains_xy(ring, gx, gz)
+        if low.any():
+            terrace = shapely.union_all(shapely.box(gx[low] - 3.05, gz[low] - 3.05, gx[low] + 3.05, gz[low] + 3.05)).intersection(ring).buffer(-1).buffer(1)
+            for p in getattr(terrace, "geoms", [terrace]):
+                if p.area > 60:
+                    part = {}
+                    whole_piece = Polygon(p.exterior)
+                    prism(part, list(whole_piece.simplify(0.5).exterior.coords)[:-1], level - 1.8, level - 0.04, "PLASTER", "PLASTER")
+                    out = vn.join(out, part)
+            print("  terrace", round(terrace.area))
         for p in getattr(quay, "geoms", [quay]):
             if p.area > 4:
                 part = {}

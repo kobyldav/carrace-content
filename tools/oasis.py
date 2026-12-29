@@ -481,6 +481,30 @@ def panels_picture():
     return image
 
 
+def arch_gantry(left=-17.8, right=17.8, low=5.3, high=9.9):
+    """A white bow over the road on splayed lattice legs, with a row of lamps under it; the road runs along z."""
+    out = {"WHITE_STEEL": [], "MEMBRANE": [], "DARK_STEEL": []}
+    x = np.linspace(-13.6, 13.6, 17)
+    top = high - 1.5 * (x / 13.6) ** 2
+    under = low + 0.5 * (1 - (x / 13.6) ** 2)
+    for z, flip in ((-1.5, False), (1.5, True)):
+        c = [[[x[i], under[i], z], [x[i + 1], under[i + 1], z], [x[i + 1], top[i + 1], z], [x[i], top[i], z]] for i in range(16)]
+        out["MEMBRANE"].append(quads(c + [q[::-1] for q in c], [[[0, 0], [.2, 0], [.2, .5], [0, .5]]] * 32))
+    for line in (under, top):
+        c = [[[x[i], line[i], -1.5], [x[i + 1], line[i + 1], -1.5], [x[i + 1], line[i + 1], 1.5], [x[i], line[i], 1.5]] for i in range(16)]
+        out["MEMBRANE"].append(quads(c + [q[::-1] for q in c], [[[0, 0], [.2, 0], [.2, .3], [0, .3]]] * 32))
+    for side, foot in ((-1, left), (1, right)):
+        for z in (-1.5, 1.5):
+            inner = [[side * 13.6, low, z], [foot - side * 1.6, -0.6, z]]
+            outer = [[side * 16.4, high - 1.2, z], [foot, -0.6, z]]
+            out["WHITE_STEEL"] += [vn.beam(*inner, 0.16, sides=5), vn.beam(*outer, 0.16, sides=5), vn.beam([side * 13.6, high - 1.5, z], outer[0], 0.14, sides=4)]
+            at = lambda line, t: [line[0][k] + (line[1][k] - line[0][k]) * t for k in range(3)]
+            for k in range(5):
+                out["WHITE_STEEL"] += [vn.beam(at(inner, k / 5), at(outer, (k + 1) / 5), 0.08, sides=3), vn.beam(at(outer, k / 5), at(inner, k / 5), 0.08, sides=3)]
+    out["DARK_STEEL"].append(block([-0.4, 4.5, -0.4], [2.6, 5.3, 0.1], bottom=True))
+    return out
+
+
 def score_tower(high=25.0):
     """The dark pillar at the pit exit that shows the order of the race."""
     face = lambda z, s: quads([[[-s * 1.35, 9.6, z], [s * 1.35, 9.6, z], [s * 1.35, high - 1.4, z], [-s * 1.35, high - 1.4, z]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]])
