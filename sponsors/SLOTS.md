@@ -221,6 +221,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 27 | `car-hayate-re-7/skirt` | 8:1 | sill, both sides |  |
 | 28 | `car-hayate-re-7/tail-low` | 4:1 | rear bumper beside the plate, both sides |  |
 
+## Javor F2 Rally (`car-javor-f2-rally`)
+
+![Numbered places on the Javor F2 Rally](cars/car-javor-f2-rally.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-javor-f2-rally/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-javor-f2-rally/mouth` | 4:1 | small plate in the grille |  |
+| 3 | `car-javor-f2-rally/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 4 | `car-javor-f2-rally/door-number` | 1:1 | door, start number field, both sides |  |
+| 5 | `car-javor-f2-rally/door-large` | 4:1 | door, large field, both sides |  |
+| 6 | `car-javor-f2-rally/door-top` | 8:1 | door, below the window, both sides |  |
+| 7 | `car-javor-f2-rally/door-low` | 8:1 | door, lower edge, both sides |  |
+| 8 | `car-javor-f2-rally/window` | 4:1 | rear side window, both sides |  |
+| 9 | `car-javor-f2-rally/roof` | 4:1 | roof |  |
+| 10 | `car-javor-f2-rally/roof-edge` | 8:1 | above the side window, both sides |  |
+| 11 | `car-javor-f2-rally/flank` | 1:1 | before the rear wheel, both sides |  |
+| 12 | `car-javor-f2-rally/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 13 | `car-javor-f2-rally/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 14 | `car-javor-f2-rally/rear-window` | 8:1 | top edge of the rear window |  |
+| 15 | `car-javor-f2-rally/tail` | 8:1 | tail, upper field |  |
+| 16 | `car-javor-f2-rally/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 17 | `car-javor-f2-rally/tail-side` | 4:1 | tail, outside, both sides |  |
+| 18 | `car-javor-f2-rally/mirror` | 4:1 | door mirrors, both sides |  |
+| 19 | `car-javor-f2-rally/lid-side` | 4:1 | bonnet beside the band, both sides |  |
+| 20 | `car-javor-f2-rally/lid-back` | 4:1 | bonnet before the glass, both sides |  |
+| 21 | `car-javor-f2-rally/cheek` | 8:1 | front bumper under the headlamp, both sides |  |
+| 22 | `car-javor-f2-rally/bumper-side` | 1:1 | front bumper before the wheel, both sides |  |
+| 23 | `car-javor-f2-rally/door-rear` | 4:1 | rear door, lower field, both sides |  |
+| 24 | `car-javor-f2-rally/window-front` | 4:1 | front door window, both sides |  |
+| 25 | `car-javor-f2-rally/pillar` | 4:1 | rear pillar behind the window, both sides |  |
+| 26 | `car-javor-f2-rally/spoiler` | 8:1 | roof wing, upper side |  |
+| 27 | `car-javor-f2-rally/endplate` | 4:1 | side plate of the roof wing, both sides |  |
+
 ## Kaido GX-R (`car-kaido-gx-r`)
 
 ![Numbered places on the Kaido GX-R](cars/car-kaido-gx-r.jpg)

@@ -120,9 +120,23 @@ def build(car, field, s):
     # Pedal box, foot rest, extinguisher, air hose, drink bottle.
     parts += c.pedals(hip[0] - .02, s["pedals"][0], s["pedals"][1])
     parts.append(block((.42, .05, .16), "STEEL", .006, 1, (hip[0], s["floor"] + .03, s["pedals"][1] - .02)))
-    parts += c.extinguisher((-hip[0], s["floor"] + .075, hip[2] - .05))
+    if s.get("codriver"):
+        # Second seat with belts and a foot plate; the extinguisher lies behind it.
+        other = (-hip[0], hip[1] - .02, hip[2] + .04)
+        seat, frame = c.seat(other, s.get("recline", 24) + 3, "CARBON_FIBER", s.get("cloth", "ALCANTARA"), s.get("cloth_edge", "ALCANTARA"), .250, .120, inserts=s.get("stitch", "STITCH"))
+        parts += seat + c.harness(other, frame, (other[1] + .46, s["hoop"] - .02), s.get("belts", "BELT"))
+        parts.append(placed(block((.34, .012, .26), "STEEL", .004, 1), (-hip[0], s["floor"] + .10, s["pedals"][1] + .10), rotation(x=38)))
+    for at, height, lean, knob in s.get("levers", ()):
+        # Upright levers beside the wheel: sequential gears and the hydraulic hand brake.
+        at = np.array(at, float)
+        top = at + [0, height * np.cos(np.radians(lean)), height * np.sin(np.radians(lean))]
+        parts.append(tube([at, (at + top) / 2 + [0, 0, .006], top], .009, "STEEL", 10, smooth=False))
+        parts.append(tube([top - (top - at) * .30, top + (top - at) * .04], .016, knob, 12, smooth=False, caps=True))
+        parts.append(block((.050, .060, .110), "TRIM", .008, 2, at))
+    parts += c.extinguisher((-hip[0], s["floor"] + .075, hip[2] + (.42 if s.get("codriver") else -.05)))
     parts.append(tube([(.15, ty + .10, qz - .05), (.16, ty + .12, qz + .12), (-.02, ty + .17, qz + .42), (hip[0] + .28, hip[1] + .25, hip[2] + .20)], .026, "RUBBER", 12))
-    parts.append(placed(block((.16, .10, .22), "TRIM", .010, 2), (-hip[0], s["floor"] + .06, hip[2] + .36)))
+    if not s.get("codriver"):
+        parts.append(placed(block((.16, .10, .22), "TRIM", .010, 2), (-hip[0], s["floor"] + .06, hip[2] + .36)))
     for k, colour in enumerate(("SWITCH_BLUE", "SWITCH_RED", "SWITCH_YELLOW")):
         parts.append(tube([(-hip[0] - .06 + k * .02, s["floor"] + .11, hip[2] + .30), (-hip[0] - .10 + k * .02, s["floor"] + .13, hip[2] + .12), (.18 + k * .015, s["floor"] + .05, hip[2] - .3), (.20 + k * .015, qy - .10, qz - .06)], .0045, colour, 6))
     # Outside: intercom box, roof hatch frame and mirror.
@@ -132,5 +146,5 @@ def build(car, field, s):
     parts.append(placed(extrude(shape_points("box", .30, .26, r=.03), .006, "TRIM_GLOSS", .002, holes=[shape_points("box", .26, .22, r=.025)]), (0, ry + .012, (hz + front_z) / 2), rotation(x=90)))
     parts += c.column(car.WHEEL_AT, car.WHEEL_TILT, .26, stalks=False, material="CARBON_FIBER")
     buttons = s.get("wheel_buttons") or [((sx_ * bx, by), "button", colours[(k + (sx_ > 0) * 3) % len(colours)]) for sx_ in (-1, 1) for k, (bx, by) in enumerate(((.092, .052), (.100, .026), (.098, -.002)))] + [((-.055, -.052), "knob", "SWITCH_BLUE"), ((0, -.056), "knob", "SWITCH_YELLOW"), ((.055, -.052), "knob", "SWITCH_RED")]
-    wheel, _ = c.steering_wheel("gt3", rim=s.get("grip", "ALCANTARA_RIM"), buttons=buttons, badge=(.012, .044) if s.get("badge", True) else None)
+    wheel, _ = c.steering_wheel(s.get("wheel", "gt3"), s.get("wheel_radius", .178), rim=s.get("grip", "ALCANTARA_RIM"), buttons=buttons, badge=(.012, .044) if s.get("badge", True) else None)
     return {"parts": parts, "wheel": wheel, "lcd": lcd, "leds": leds, "needles": [], "mirror": glass}
