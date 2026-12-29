@@ -287,6 +287,21 @@
       "preview_id": "38fdf0aa62ba821f"
     },
     {
+      "key": "track-cobrizo",
+      "kind": "tracks",
+      "title": "Valle Cobrizo, Mexico",
+      "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
+      "license": "CC-BY-4.0",
+      "source": "https://www.openstreetmap.org/copyright",
+      "changes": "Our own circuit. A flat circuit in a city park high in the mountains, with a very long straight, slow bends among full stands and a road through a stadium. Our own models, measured with its makers' permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "min_version": 1,
+      "bytes": 21690195,
+      "sha256": "be7fff4a969537aa683d0ad7b7e093a7b4bc76148bbaf360acdc34f005013f5c",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-cobrizo-be7fff4a9695.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-cobrizo.jpg",
+      "preview_id": "18b2db7c9c58c21c"
+    },
+    {
       "key": "track-helene",
       "kind": "tracks",
       "title": "Port Helene, Monaco",
@@ -338,13 +353,13 @@
       "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
       "license": "CC-BY-4.0",
       "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "changes": "Our own circuit. A short, hilly circuit in a bowl above two lakes at the edge of a huge city, run against the clock. Our own models, measured with its maker's permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 17629649,
-      "sha256": "c0deedb10e73335f5d1ef560f19ca36927ab154d03af074165e063e1bc15d11e",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-c0deedb10e73.zip",
+      "bytes": 18114763,
+      "sha256": "fafeb56c9fe33431e8021dd8013c1e3c22a77daf23aca61cef3aabf3921ace05",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-lagoverde-fafeb56c9fe3.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-lagoverde.jpg",
-      "preview_id": "d4386be85abceda9"
+      "preview_id": "cb3e21a7762d7d8c"
     },
     {
       "key": "track-rimal",
@@ -413,13 +428,13 @@
       "author": "kobyldav, RCC Design, © OpenStreetMap contributors",
       "license": "CC-BY-4.0",
       "source": "https://www.openstreetmap.org/copyright",
-      "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval, with its layout, heights and surroundings made from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
+      "changes": "Our own circuit. A very fast circuit through an old park with chicanes and the remains of a banked oval. Our own models, measured with its maker's permission from a reference map, with surroundings from open map data. Trees, props and ground textures are parts of Rowan Park by RCC Design.",
       "min_version": 1,
-      "bytes": 26526254,
-      "sha256": "017e58ebe598a5c3f2947193cb7988f3da3045c27346275cb4de4901d84818d7",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-017e58ebe598.zip",
+      "bytes": 24440207,
+      "sha256": "e1cd1471122fae7436c14f71c4324c2f7efe33247a96bfc2324df8c4ebf250da",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/track-verdano-e1cd1471122f.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/track-verdano.jpg",
-      "preview_id": "fa75f17d429c1ff8"
+      "preview_id": "54462a737e1622ce"
     }
   ]
 }
