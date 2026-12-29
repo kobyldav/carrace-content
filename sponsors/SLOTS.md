@@ -556,6 +556,39 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-rosetti-r48-gt3/light-pod` | 8:1 | front lip below the openings |  |
 | 30 | `car-rosetti-r48-gt3/bumper-rear` | 4:1 | rear bumper beside the exhaust, both sides |  |
 
+## Stratton S8.R (`car-stratton-s8-r`)
+
+![Numbered places on the Stratton S8.R](cars/car-stratton-s8-r.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-stratton-s8-r/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-stratton-s8-r/lid-top` | 4:1 | front lid, second field |  |
+| 3 | `car-stratton-s8-r/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 4 | `car-stratton-s8-r/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 5 | `car-stratton-s8-r/door-number` | 1:1 | door, start number field, both sides |  |
+| 6 | `car-stratton-s8-r/door-large` | 4:1 | door, large field, both sides |  |
+| 7 | `car-stratton-s8-r/door-low` | 8:1 | door, lower edge, both sides |  |
+| 8 | `car-stratton-s8-r/skirt` | 8:1 | side skirt, both sides |  |
+| 9 | `car-stratton-s8-r/window` | 4:1 | rear side window, both sides |  |
+| 10 | `car-stratton-s8-r/roof` | 4:1 | roof |  |
+| 11 | `car-stratton-s8-r/roof-edge` | 8:1 | above the side window, both sides |  |
+| 12 | `car-stratton-s8-r/flank` | 1:1 | before the rear wheel, both sides |  |
+| 13 | `car-stratton-s8-r/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 14 | `car-stratton-s8-r/rear-window` | 8:1 | top edge of the rear window |  |
+| 15 | `car-stratton-s8-r/deck` | 8:1 | rear deck |  |
+| 16 | `car-stratton-s8-r/wing-main` | 4:1 | rear wing, upper side |  |
+| 17 | `car-stratton-s8-r/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 18 | `car-stratton-s8-r/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 19 | `car-stratton-s8-r/mirror` | 4:1 | door mirrors, both sides |  |
+| 20 | `car-stratton-s8-r/lid-side` | 4:1 | bonnet beside the band, both sides |  |
+| 21 | `car-stratton-s8-r/chin` | 4:1 | nose above the mouth, both sides |  |
+| 22 | `car-stratton-s8-r/wedge` | 4:1 | dark wedge before the rear wheel, both sides |  |
+| 23 | `car-stratton-s8-r/bumper-side` | 1:1 | front bumper before the wheel, both sides |  |
+| 24 | `car-stratton-s8-r/door-top` | 4:1 | door under the mirror, both sides |  |
+| 25 | `car-stratton-s8-r/shoulder` | 4:1 | top of the rear wing, both sides |  |
+| 26 | `car-stratton-s8-r/tail-low` | 8:1 | rear mesh, middle |  |
+
 ## Tensho Sora 3.0 (`car-tensho-sora`)
 
 ![Numbered places on the Tensho Sora 3.0](cars/car-tensho-sora.jpg)
