@@ -4,7 +4,7 @@ Local frame of everything that spans the road: x along the lap, y up, z across i
 """
 import numpy as np
 from PIL import Image, ImageDraw
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 import scenery as sc
@@ -113,6 +113,23 @@ def shell(left, right, low, high, legs, feet, deep, leg=3.8):
     return out
 
 
+def deck(left, right, low, high, feet, deep):
+    """A footbridge: a clad beam that carries the boards, higher towards its ends, dark glass above and a solid house at each end."""
+    z = np.linspace(left, right, 15)
+    crown = high + 0.35 + 1.1 * np.abs((z - (left + right) / 2) / ((right - left) / 2)) ** 3
+    out = {}
+    rim([((a, c), (a, low)) for a, c in zip(z, crown)], deep / 2, "CLADDING", out)
+    for x in (-deep / 2 + 0.25, deep / 2 - 0.25):
+        cells = [[[x, c, a], [x, d, b], [x, high + 2.5, b], [x, high + 2.5, a]] for a, b, c, d in zip(z, z[1:], crown, crown[1:])]
+        for c in cells:
+            out.setdefault("GLASS_CURTAIN", []).append(faced([c], [[[p[2] / 6, -p[1] / 6] for p in c]], [np.sign(x), 0, 0]))
+        out.setdefault("WHITE_STEEL", []).append(vn.beam([x, high + 2.5, left], [x, high + 2.5, right], 0.16, sides=4))
+    for edge, s, foot in ((left, 1, feet[0]), (right, -1, feet[1])):
+        a, b = sorted((edge, edge + s * 4.2))
+        out["CLADDING"].append(sc.block([-deep / 2 + 0.1, foot - 1.0, a], [deep / 2 - 0.1, low + 0.2, b]))
+    return out
+
+
 def bow(left, right, low, high, feet, inner):
     """White tubes: a straight panel under a bow, on splayed lattice towers."""
     a, b = inner
@@ -182,6 +199,9 @@ class Trackside:
         if style == "shell":
             self.drop(shell(left, right, low, high, legs, feet, deep), *place)
             out = deep / 2 + 0.03
+        elif style == "deck":
+            self.drop(deck(left, right, low, high, feet, deep), *place)
+            out = deep / 2 + 0.05
         elif style == "bow":
             self.drop(bow(left, right, low, high, feet, (a, c)), *place)
             out = 0.38
@@ -233,17 +253,26 @@ class Trackside:
                 nodes.append(sc.moved(sc.quads([[[x, low + 0.03, z - turn * w], [x, low + 0.03, z + turn * w], [x, low + 0.03 + size, z + turn * w], [x, low + 0.03 + size, z - turn * w]]], [FULL]), place[0], y, place[1], yaw))
         self.slot(b["slot"], "4:1", b["place"], [merge(nodes)])
 
+    def in_sight(self, metre, across):
+        """No barrier between the road and this place."""
+        return self.free.covers(LineString([self.path[self.at(metre)], self.spot(metre, across)]))
+
     def banner_blocks(self, b):
         """Light foam blocks with a picture that face the cars. places: (metre, distance from the middle of the road)."""
-        nodes = []
+        nodes, free, taken = [], self.free.buffer(-0.3), list(getattr(self, "taken_ground", []))
         for m, d in b["places"]:
-            i, s = self.at(m), np.sign(d)
-            d = s * max(abs(d), self.rim_at(i, s) + 4.3)
-            p = self.spot(m, d)
-            along = self.unit[i] * 2.2
-            if not all(self.free.buffer(-0.3).contains(Point(p + along * t)) for t in (-1, 1)) or self.pit.distance(Point(p)) < 2.6 or any(q.distance(Point(p)) < 2.5 for q in getattr(self, "taken_ground", [])):
+            s, spot = np.sign(d), None
+            for by, more in sorted(((by, more) for by in range(-60, 61, 6) for more in (0, 1.5, 3, 5, 8)), key=lambda t: abs(t[0]) + 6 * t[1]):          # the nearest free place
+                i = self.at(m + by)
+                p = self.spot(m + by, s * (max(abs(d), self.rim_at(i, s) + 4.3) + more))
+                if (self.free.covers(LineString([self.path[i], p])) and all(free.contains(Point(p + self.unit[i] * t)) for t in (-2.2, 2.2)) and self.pit.distance(Point(p)) > 2.6
+                        and not any(q.distance(Point(p)) < 2.5 for q in taken)):
+                    spot = p
+                    break
+            if spot is None:
                 print("  no room for a foam block at", m, round(float(d), 1))
                 continue
+            taken.append(Point(p).buffer(6))
             look = np.arctan2(*(-self.ahead[i] - self.unit[i] * s * 0.12 * np.hypot(*self.ahead[i])))
             y = float(np.min(self.surface([p + self.unit[i] * t for t in (-2, 0, 2)])))
             self.drop({"FOAM": [sc.block([-2.2, -0.2, -0.55], [2.2, 1.2, 0.0])]}, *p, look, y)
@@ -308,7 +337,7 @@ class Trackside:
                     for m in np.arange(m0, m1 + 1, 6.0):
                         rim_ = self.rim_at(self.at(m), s) + gap
                         near, far = s * rim_, s * (rim_ + long / shape)
-                        if inside.contains(shape_of(m, near, far, long)):
+                        if inside.contains(shape_of(m, near, far, long)) and self.in_sight(m, near):
                             found = (m, near, far, long, "4:1" if ahead else f"{shape}:1")
                             break
                     if found:

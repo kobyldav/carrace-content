@@ -579,7 +579,7 @@ def estate(c):
         prism(part, [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], -2, h, "HOTEL_FLOORS")
         far(part, x, z, -54 if x < -600 else 59)
     # footbridges over the road
-    for line, wide in (([(-425, 324), (-395, 309), (-355, 289), (-318, 268), (-298, 258)], 6.0), ([(-138, 196), (-138, 240)], 5.0)):
+    for line, wide in (([(-425, 324), (-395, 309), (-355, 289), (-318, 268), (-298, 258)], 6.0),):          # the one by the hotel is built with the boards
         path = shapely.get_coordinates(LineString(line).segmentize(8))
         near = c.tree.query(path)[1]
         y = c.heights[near[np.argmin(np.hypot(*(c.path[near] - path).T))]] + 6.9
