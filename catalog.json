@@ -422,6 +422,21 @@
       "preview_id": "d68584ff0f4ffe50"
     },
     {
+      "key": "car-vantero-cuneo",
+      "kind": "cars",
+      "title": "Vantero Cuneo",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a flat-sided mid-engined wedge with a naturally aspirated V12 and a tall rear wing. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1889600,
+      "sha256": "adf76952fe88b460ff6f3d17f916a55d337e6bf95a1b057631cf51d10980227e",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-cuneo-adf76952fe88.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-vantero-cuneo.jpg",
+      "preview_id": "df0a3c2dce612491"
+    },
+    {
       "key": "car-vantero-v10-gt3",
       "kind": "cars",
       "title": "Vantero V10 GT3",

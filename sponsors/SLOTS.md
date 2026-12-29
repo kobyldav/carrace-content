@@ -726,6 +726,37 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-tensho-sora/door-rear` | 4:1 | door, second row, both sides |  |
 | 29 | `car-tensho-sora/lip` | 8:1 | front bumper, below the outer openings, both sides |  |
 
+## Vantero Cuneo (`car-vantero-cuneo`)
+
+![Numbered places on the Vantero Cuneo](cars/car-vantero-cuneo.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-vantero-cuneo/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-vantero-cuneo/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-vantero-cuneo/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 4 | `car-vantero-cuneo/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 5 | `car-vantero-cuneo/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 6 | `car-vantero-cuneo/door-number` | 1:1 | door, start number field, both sides |  |
+| 7 | `car-vantero-cuneo/door-large` | 4:1 | door, large field, both sides |  |
+| 8 | `car-vantero-cuneo/door-top` | 8:1 | door, below the window, both sides |  |
+| 9 | `car-vantero-cuneo/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-vantero-cuneo/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-vantero-cuneo/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-vantero-cuneo/roof` | 4:1 | roof |  |
+| 13 | `car-vantero-cuneo/flank` | 1:1 | before the rear wheel, both sides |  |
+| 14 | `car-vantero-cuneo/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-vantero-cuneo/deck` | 8:1 | rear deck |  |
+| 16 | `car-vantero-cuneo/wing-main` | 4:1 | rear wing, upper side |  |
+| 17 | `car-vantero-cuneo/mirror` | 4:1 | door mirrors, both sides |  |
+| 18 | `car-vantero-cuneo/lid-side` | 4:1 | lamp cover, both sides |  |
+| 19 | `car-vantero-cuneo/wing-lid` | 4:1 | front wing behind the lamp cover, both sides |  |
+| 20 | `car-vantero-cuneo/lip` | 8:1 | front spoiler, middle |  |
+| 21 | `car-vantero-cuneo/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 22 | `car-vantero-cuneo/strut` | 1:1 | wing struts, both sides |  |
+| 23 | `car-vantero-cuneo/deck-side` | 4:1 | rear wing behind the air box, both sides |  |
+| 24 | `car-vantero-cuneo/tail-low` | 8:1 | rear bumper, middle |  |
+
 ## Vantero V10 GT3 (`car-vantero-v10-gt3`)
 
 ![Numbered places on the Vantero V10 GT3](cars/car-vantero-v10-gt3.jpg)

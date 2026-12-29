@@ -177,16 +177,16 @@ PHYSICS = base_physics(
     brake_total=14300, brake_front=.60, asphalt_mu=1.55, curb_mu=1.08, load_sensitivity=.12, reference_load=3400, front_lat_grip=1.00, rear_lat_grip=1.075, rear_long_grip=1.12, axle_peak_slip=[.102, .098], axle_slide=[.89, .90], peak_slip_ratio=.104, front_relaxation=.23, rear_relaxation=.23,
     steering_lock_deg=31, aero_body_area=1.06, aero_front_area=1.30, aero_rear_area=2.05, aero_side_area=1.6)
 
-EMBLEMS = [("BADGE_DECAL", (0, .492, -2.12), (0, .85, -.5), .085, 0), ("SCRIPT_DECAL", (0, .690, 2.24), (0, .5, .8), .30, 0)]
+EMBLEMS = [("BADGE_DECAL", (0, .505, -2.10), (0, .85, -.5), .070, 0), ("SCRIPT_DECAL", (0, .690, 2.24), (0, .5, .8), .30, 0)]
 SPONSORS = usual_places(dict(
-    fz=FZ, rz=RZ, screen=(1.030, -.46, .82), lid=(.55, -1.86, .44), lid2=(.72, -1.30, .50), nose=(.375, -2.28, .40), nose_way=(0, .1, -1), mouth=(.215, -2.36, .001), bumper=(.70, .325, -2.14, .001), arch=(.93, .66, -1.68, .18), behind=(.95, .560, -.870, .001), behind2=(.95, .640, -.66, .20),
-    number=(.480, -.440, .27), door=(.320, -.18, .56), top=(.725, -.28, .56), low=(.215, -.20, .52), skirt=(.140, .02, .001), window=(.920, .42, .16, -10), roof=(1.19, -.18, .001), rail=(.520, 1.080, .02, .001), flank=(.46, .570, .22), flank2=(.750, .72, .22), haunch=(.92, .82, 1.35, .40), corner=(.56, 1.74, .16),
-    deck=(.86, 1.74, .001), tail=(.665, 2.05, .001), plate=(.500, 2.00, .36), wing=(1.15, 1.93, .58), flap=(1.16, 2.075, .54), endplate=(.92, 1.080, 1.97, .28), mirror=(.985, .825, -.77, .12)))
+    fz=FZ, rz=RZ, screen=(1.030, -.46, .82), lid=(.55, -1.86, .44), lid2=(.72, -1.30, .50), nose=(.375, -2.28, .40), nose_way=(0, .1, -1), mouth=(.215, -2.36, .001), bumper=(.70, .325, -2.14, .001), arch=(.88, .74, -1.35, .14), behind=(.95, .560, -.870, .001), behind2=(.95, .640, -.66, .20),
+    number=(.480, -.440, .27), door=(.320, -.18, .56), top=(.725, -.28, .56), low=(.215, -.20, .52), skirt=(.140, .02, .001), window=(.920, .42, .16, -10), roof=(1.19, -.18, .001), rail=(.520, 1.080, .02, .001), flank=(.46, .570, .22), flank2=(.750, .72, .22), haunch=(.90, .86, 1.35, .30), corner=(.56, 1.74, .16),
+    deck=(.86, 1.74, .001), tail=(.665, 2.05, .001), plate=(.500, 2.00, .36), wing=(1.15, 1.93, .58), flap=(1.16, 2.075, .001), endplate=(.92, 1.080, 1.97, .28), mirror=(.985, .825, -.77, .12)))
 SPONSORS = [q for q in SPONSORS if q[3][0][2] > .01] + [("cover-side", "beside the engine cover, both sides", "8:1", [((.66, .91, 1.20), (.2, 1, 0), .30, 90)], "both"),
     ("roof-side", "roof beside the red field, both sides", "4:1", [((.24, 1.2, .16), (0, 1, 0), .001, 0)], "both"),
     ("roof-back", "roof behind the hatch", "4:1", [((0, 1.2, .44), (0, 1, 0), .36, 0)]),
     ("lip", "splitter from above, both sides", "4:1", [((.80, .090, -2.24), (0, 1, 0), .001, 0)], "both"),
     ("blade", "dark blade behind the door, both sides", "4:1", [((1, .600, .660), (1, 0, 0), .001, 0)], "both"),
     ("wing-lamp", "front wing behind the lamp, both sides", "4:1", [((.92, .50, -1.66), (1, .3, -.2), .001, 0)], "both"),
-    ("tail-corner", "rear bumper, outer corner, both sides", "1:1", [((.88, .46, 2.1), (.3, 0, 1), .10, 0)], "both")]
+    ("tail-corner", "rear bumper, outer corner, both sides", "1:1", [((.90, .47, 2.1), (.45, 0, 1), .075, 0)], "both")]
 SPONSORS = [q for q in SPONSORS if q[3][0][2] > .01]
