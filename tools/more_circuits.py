@@ -22,11 +22,11 @@ def hairpin(raw):
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
-        "daylight": True, "uneven": 0.004, "pit_grade": 0.0053, "aside": 2.1, "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 0, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
+        "daylight": True, "paved_lane": True, "uneven": 0.004, "pit_grade": 0.0053, "aside": 2.1, "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 0, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
         "code": "monza", "origin": (9.2809913, 45.6178223), "straight": ((9.2807694, 45.616193), (9.2814093, 45.6206107)), "height_limits": (100, 1500), "near": 1600, "middle": (480, 480),
         "lap": [19842206, 179968242, 179968264, 179968220, 179968262, 179968245, 179968263, 179968229, 179968251, 179968230, 179968252, 179968228, 1443867792, 1443867793, 179968254, 179968226, 179968249, 179968239, 179968257, 179968234], "pit": [38168747],
         "name": "Parco Verdano", "seed": 141, "width": 10.0, "radius": 1350, "verge": 8, "start": 86, "line": 128, "grid": 20, "pit_straight": (-300, 135), "pit_ease": 60, "tightest": 18, "smooth": 5,
-        "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 27.5, "depth": 24, "bays": 36, "bay": 6.55, "middle": -57, "lane": 19.5, "floors": 2, "boxes": 13, "yard": 58, "tower": 0},
+        "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 27.5, "depth": 24, "bays": 36, "bay": 6.55, "middle": -57, "lane": 19.5, "wall": (-281, 162), "floors": 2, "boxes": 13, "yard": 58, "tower": 0},
         "remove": [(-55, 40), (115, 40), (-150, 40), (-20, 40), (30, 40), (90, 40)],
         "tones": {"TREES_LEAF": (66, 88, 46), "GRASS_A": (72, 88, 46), "GRASS_B": (78, 92, 50)}, "dry": 0.3, "humps": [(655, 730), (1870, 1935)], "board_share": 0.45,
         "stand_options": {(12, -32): {"make": pk.long_stand, "depth": 19}, (216, -32): {"make": pk.long_stand, "depth": 19}, (-622, 290): {"make": pk.low_stand, "depth": 15}, (247, 238): {"make": pk.small_stand, "depth": 11}, (182, 241): {"make": pk.small_stand, "depth": 11}, (840, -40): {"depth": 26}, (-305, -30): {"make": pk.low_stand, "depth": 17}},
@@ -42,7 +42,7 @@ MORE = {
         "oval": [[231256009, 34404638, 19983025, 1313098146, 1313098145], [1313097098, 19982933, 725687995, 725687994, 34404729, 34404730, 231256008]], "sights": [(lambda: pl.suite(0), 640, 1, 16, 0, 17), (lambda: pl.suite(1), 1780, -1, 16, 0, 17), (lambda: pl.suite(2), 3560, -1, 16, 0, 17), (lambda: pl.suite(3), 4760, 1, 16, 0, 17), (lambda: pl.suite(0), 2160, -1, 16, 0, 17), (lambda: pl.suite(1), 3920, 1, 16, 0, 17), (lambda: sc.church(False, 26), 2620, -1, 90, 0.4, 14)],
         "landmarks": [], "tarmac": [], "gravel": [], "halls": [(-800, 20, 420, 300)],
         "structures": [(lambda: pl.covered_footbridge(16, 15), 4164, 0, 0, True), (lambda: pl.covered_footbridge(17, 15, roof=False), 4458, 0, 0, True), (pl.lane_tower, 327, -12.0, 0, True), (pl.lane_tower, 5523, -12.0, 0, True), (lambda: pl.glass_hall(118, 27, 19.5), 53, 38.5, 0, True),
-                       (pl.round_podium, 5554, 17, 0, True), (lambda: pl.tent_roof(70, 20), 142, 33, 0, False),
+                       (pl.round_podium, 5554, 17, 0, True), (lambda: pk.exit_stand(66), 140, 19, np.pi, False),
                        (lambda: pl.underpass_walls(-13, -45), 187, 0, 0, True), (lambda: pl.underpass_walls(16, 45), 187, 0, 0, True), (lambda: pl.underpass_walls(-10, -45, 20), 4146, 0, 0, True), (lambda: pl.underpass_walls(8, 38, 20), 4144, 0, 0, True),
                        (lambda: pl.underpass_walls(-10, -45, 18), 4446, 0, 0, True), (lambda: pl.underpass_walls(8, 40, 18), 4444, 0, 0, True), (lambda: pl.underpass_walls(-13, -45), 5537, 0, 0, True)],
         "banners": [bridge("bridge_1", 5500, "Bridge at the start of the main straight"), bridge("bridge_2", 1732, "Bridge on the run to the second chicane"), bridge("bridge_3", 4164, "Footbridge after the third chicane", shell=2.3), bridge("bridge_4", 4458, "Footbridge on the back straight", shell=2.3),
@@ -78,7 +78,7 @@ MORE = {
                     tower("tower_1", (330, -60), (150, 0), "Tower at turn 1"), tower("tower_2", (560, 445), (640, 300), "Tower at the hairpin")],
     },
     # A bowl on the edge of a huge city: two lakes, steep ground, houses on every hill, run against the clock.
-    "track-lagoverde": {
+    "track-lagoverde": {"paved_lane": True, "wall_main": (3990, 330), "retain_ground": (0, 1, 2, 5, 6), "roofs": "flat",
         "daylight": True, "uneven": 0.007, "turns": [306, 412, 596, 1376, 1562, 2054, 2200, 2296, 2436, 2718, 2932, 3220, 3350, 3480, 3614], "hills": 5, "names": 1, "avenues": {"kind": "TREE_ROWAN", "gap": 15, "count": 320},
         "aside": -2.9, "code": "interlagos", "origin": (-46.6997397, -23.7045716), "straight": ((-46.7001272, -23.703224), (-46.6993709, -23.7059045)), "height_limits": (680, 900), "near": 1150, "middle": (-250, -345), "blur": (735, 2.2),
         "lap": [138567241, 131439569, 189535473, 807691487, 138566995, 138567001, 138566996, 807691486, 138567000, 138566997, 138566994, 138567002, 190164735, 138566998, 138566993, 190164734, 138566999, 138567236, 189535472, 190164736, 138567242, 190164737, 138567239, 138567234, 190164733], "pit": [33779109],
@@ -95,10 +95,10 @@ MORE = {
         "bank": (12, 48), "height_smooth": 17, "cars": 620, "parked": 0.6, "pitched_below": 130, "skyline": [(0, 360, 1450, 80, 80), (0, 360, 2100, 80, 120), (150, 330, 2900, 60, 190), (330, 510, 3200, 50, 160)],
         "trees": {"alone": 430, "known": 430, "detail": 55, "count": 4600, "space": 4.8, "canopy": 12, "loose": 0.006, "size": 0.95, "mix": {"TREE_OAK": 5, "TREE_ROWAN": 2, "TREE_BUSH": 4, "PALM": 0.8}},
         "far": 8600, "far_look": {"wood": (58, 78, 44), "open": (134, 122, 110), "wood_slope": (0.12, 0.24)},
-        "look": {"asphalt": (62, 60, 60), "wall": (30, 116, 62), "waves": ((226, 190, 44), (20, 92, 50)), "scrim": ((20, 116, 60), (244, 216, 60), (26, 62, 142)), "flags": [(24, 128, 66), (240, 206, 50), (36, 72, 150)], "seats": [(230, 180, 40), (36, 116, 66), (40, 78, 150)], "tiles": (158, 92, 62),
+        "look": {"roof": (222, 222, 218), "tecpro": ((58, 64, 62), (26, 96, 58)), "tyres": ((52, 56, 56), (24, 92, 54)), "asphalt": (62, 60, 60), "wall": (30, 116, 62), "wall_else": (206, 196, 160), "scrim": ((20, 116, 60), (244, 216, 60), (26, 62, 142)), "flags": [(24, 128, 66), (240, 206, 50), (36, 72, 150)], "seats": [(230, 180, 40), (36, 116, 66), (40, 78, 150)], "tiles": (158, 92, 62),
                  "house": (214, 196, 168), "house_b": (190, 116, 82), "dirt": (134, 84, 56), "soil": (124, 82, 54), "bands": [(0, 1.8, (34, 110, 62)), (1.8, 2.0, (204, 204, 200)), (4.4, 7.4, (34, 72, 140)), (7.8, 8.6, (216, 176, 50))], "paint": ((34, 72, 140), (214, 180, 60)), "water": (44, 62, 52)},
         "town_style": "brick", "stone": 0.6, "town": (560, 34), "infill": (38, 640, 9.0), "sights": [(lambda: pl.suite(1), 520, -1, 16, 0, 17), (lambda: pl.suite(2), 900, 1, 16, 0, 17), (lambda: pl.suite(3), 1240, 1, 16, 0, 17), (lambda: pl.suite(0), 2560, -1, 16, 0, 17), (lambda: pl.suite(2), 3080, 1, 16, 0, 17), (lambda: pl.suite(1), 3500, -1, 16, 0, 17), (lambda: sc.church(False, 24), 1650, 1, 80, 0.4, 12), (lambda: pl.crane(38), 420, 1, 11, 1.1, 6), (lambda: pl.crane(44), 1500, 1, 11, 1.1, 6), (lambda: pl.crane(38), 2260, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3260, -1, 11, 2, 6), (lambda: pl.fan_village(20), 440, -1, 14, 0, 26), (lambda: pl.fan_village(21), 1040, 1, 14, 0, 26), (lambda: pl.fan_village(22), 1260, -1, 14, 0, 26), (lambda: pl.fan_village(23), 1900, -1, 14, 0, 26), (lambda: pl.fan_village(24), 2420, -1, 14, 0, 26), (lambda: pl.fan_village(25), 2760, 1, 14, 0, 26), (lambda: pl.fan_village(26), 3380, -1, 14, 0, 26), (lambda: pl.fan_village(27), 3900, 1, 14, 0, 26)],
-        "landmarks": [], "tarmac": [], "gravel": [], "early": [],
+        "landmarks": [], "tarmac": [], "gravel": [], "early": [pk.retaining],
         "structures": [(lambda: pl.covered_footbridge(54, 36, clear=8.6, stairs=(1, -1)), 251, 0, 0, True), (lambda: pl.office_block(14, 14, 30, 7), 4285, -44, 0, True), (lambda: pl.office_block(38, 33, 27, 6, 4), 4236, -62, 0, False),
                        (lambda: pl.radio_mast(63, 7), 4067, 48, 0, False), (lambda: pl.radio_mast(42, 3), 100, 230, 0, False), (lambda: pl.radio_mast(58, 2.4), 25, 84, 0, False), (lambda: pl.radio_mast(34, 3), 272, 62, 0, False), (lambda: pl.radio_mast(34, 3), 792, 216, 0, False),
                        (lambda: pl.water_tower(48), 3661, 129, 0, False), (lambda: pl.tent_roof(44, 18), 1886, -99, 0, False), (lambda: pl.tent_roof(44, 18), 1925, -78, 0, False), (lambda: pl.tent_roof(68, 34), 1755, -108, 0, False), (lambda: pl.tent_roof(63, 9), 393, -66, 0, False)],
@@ -128,7 +128,7 @@ MORE = {
                     row("hairpin", 1270, 1345, -1, "Boards outside the hairpin"), row("turn_8", 1440, 1505, -1, "Boards before the tunnel"), row("turn_10", 2090, 2190, -1, "Boards at the harbour chicane"), row("turn_12", 2380, 2450, 1, "Boards outside turn 12"), row("pool", 2640, 2740, -1, "Boards at the pool"), row("turn_18", 2990, 3060, -1, "Boards outside the slow right")],
     },
     # A flat park in a high valley: a very long straight, slow bends among full stands, and a road right through a stadium.
-    "track-cobrizo": {
+    "track-cobrizo": {"paved_lane": True, "kerbs_by_pit": True, 
         "daylight": True, "uneven": 0.006, "turns": [1087, 1172, 1228, 1950, 2030, 2180, 2455, 2530, 2735, 2930, 3015, 3740, 3830, 3945, 4030, 4150], "hills": 4, "names": 2, "avenues": {"kind": "TREE_ROWAN", "gap": 14, "count": 300},
         "code": "mexico", "stretch": 1.0549, "origin": (-99.0936552, 19.4061212), "shift": (0.04, 3.024), "straight": ((-99.0936587, 19.4060956), (-99.0847222, 19.4048767)), "height_limits": (2200, 2500), "near": 1200, "middle": (440, 360), "blur": (2225, 6.0),
         "lap": [772755821, 1313598528, 772754605, 772754608, 1128592398, 1128592396, 772755824, 823823141, 823823140], "pit": [638504647, 772763791],

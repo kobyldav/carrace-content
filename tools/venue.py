@@ -643,7 +643,21 @@ def stand(length, depth, roof, first=2.1, pitch=0.85, rise=0.46):
         side = np.array([[x, first - 0.4, z0 + 0.3], [x, first + 1.0, z0 + 0.3], [x, top + 1.1, back], [x, top - 1.6, back]])
         for order in ([0, 1, 2, 3], [3, 2, 1, 0]):
             out["STAND_FASCIA"].append(quads([side[order]], [np.c_[side[order][:, 2] / 8, side[order][:, 1] / 8]]))
-    if roof:
+    if roof == "flat":          # a level white sheet on two rows of posts, open on all sides
+        low, z0_, z1_ = top + 3.6, back - 1.2, min(-0.6, back + 24)
+        e = half + 0.2
+        out["STAND_ROOF"].append(block([-e, low, z0_], [e, low + 0.28, z1_], bottom=True))
+        out["STAND_FASCIA"].append(block([-e, low - 0.35, z1_], [e, low + 0.45, z1_ + 0.14], bottom=True))
+        for x in np.linspace(-half + 0.4, half - 0.4, max(1, round(length / 9)) + 1):
+            for t in (0.03, 0.62):
+                z = back + (z1_ - back) * t
+                foot = top - (z - back) / pitch * rise
+                out["DARK_STEEL"].append(block([x - 0.16, max(foot, first) - 0.6, z - 0.16], [x + 0.16, low, z + 0.16]))
+            out["TRUSS"].append(truss([x, low - 0.45, z0_ + 0.2], [x, low - 0.45, z1_ - 0.2], 0.8))
+        for t in (0.03, 0.35, 0.68, 0.98):
+            z = back + (z1_ - back) * t
+            out["TRUSS"].append(truss([-half, low - 0.4, z], [half, low - 0.4, z], 0.7))
+    elif roof:
         # A thin curved wing hung from masts behind the last row.
         reach, low = min(depth * 0.98, 27), top + 5.0
         t = np.linspace(0, 1, 7)

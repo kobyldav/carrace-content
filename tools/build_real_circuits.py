@@ -66,6 +66,22 @@ class RealLand:
         return out
 
     @property
+    def retained(self):
+        if not hasattr(self, "held"):
+            c, self.held = self.c, []
+            rows = c.measured.data.get("retaining", []) if c.measured else []
+            for n in c.spec.get("retain_ground", ()):
+                r = np.array(rows[n], float)
+                base = c.heights[c.tree.query(c.measured.place([0], [0]))[1][0]]
+                q, foot, crest = r[:, :2], r[:, 2] + base, r[:, 3] + base
+                k = len(q) // 2
+                level = np.flatnonzero(np.abs(c.heights - foot[k]) < 5)          # the road at the foot, not one that passes above
+                to = c.path[level[np.hypot(*(c.path[level] - q[k]).T).argmin()]] - q[k]
+                d = q[min(k + 1, len(q) - 1)] - q[k - 1]
+                self.held.append((LineString(q), (np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))], q, foot), crest, np.sign(d[0] * to[1] - d[1] * to[0])))
+        return self.held
+
+    @property
     def hillsides(self):
         if not hasattr(self, "legs"):
             c, self.legs = self.c, []
@@ -104,6 +120,22 @@ class RealLand:
             x0, x1 = c.wall_ends
             along = np.clip(np.minimum(p[:, 0] - x0 + 6, x1 + 6 - p[:, 0]) / 6, 0, 1) * (p[:, 1] * c.side > 5)
             out = out + (c.road_y(p[:, 0], c.side * c.half) - out) * along * smoothstep(c.wall_z + 0.75, c.wall_z + 0.3, p[:, 1] * c.side)
+        for wall, foot, crest, front in self.retained:          # level ground up to the foot of a stone wall, and behind it as high as its crest
+            here = shapely.points(p)
+            far = shapely.distance(wall, here)
+            near = np.flatnonzero(far < 34)
+            if not len(near):
+                continue
+            at = shapely.line_locate_point(wall, here[near])
+            k = np.clip(np.searchsorted(foot[0], at) - 1, 0, len(foot[0]) - 2)
+            a, b = foot[1][k], foot[1][k + 1]
+            side = ((b - a)[:, 0] * (p[near] - a)[:, 1] - (b - a)[:, 1] * (p[near] - a)[:, 0]) * front
+            beside = (at > 0.5) & (at < wall.length - 0.5)
+            low, high = np.interp(at, foot[0], foot[2]), np.interp(at, foot[0], crest)
+            clear = smoothstep(0.5, 4, distance[near, 0] - c.half)
+            before = np.minimum(out[near], np.maximum(low, road[near] * (1 - clear) + low * clear) + 0.12 * np.maximum(far[near] - 12, 0))
+            behind = np.maximum(out[near], high - 0.15 - 0.6 * far[near])
+            out[near] = np.where(beside & (side > 0), before, np.where(beside & (far[near] < 14), behind, out[near]))
         for pond, level in c.ponds:
             wet = shapely.distance(pond, shapely.points(p))
             out = np.where(wet < 12, np.minimum(out, level - 1.2 + 1.4 * smoothstep(0, 12, wet)) * smoothstep(12, 6, wet) + out * (1 - smoothstep(12, 6, wet)), out)
@@ -618,7 +650,7 @@ class RealCircuit(dt.Details, Circuit):
         for m0, m1, where in spec.get("kerbs_extra", []):
             self.kerbs[where][self.span(m0, m1)] = True
         for i in range(n):
-            if self.pit.distance(Point(self.out(i, side * (half + 0.8)))) < 0.6:
+            if self.pit.distance(Point(self.out(i, side * (half + 0.8)))) < 0.6 and not spec.get("kerbs_by_pit"):
                 self.kerbs[side][i] = False
         if self.deck.any():
             for s in (-1, 1):
@@ -724,6 +756,8 @@ class RealCircuit(dt.Details, Circuit):
         if self.loops:
             tarmac = tarmac.union(self.mouths(self.spec["verge"] + 1.0))
         self.gravel = whole(gravel.difference(painted).difference(self.road.buffer(0.6)).difference(self.pit.buffer(1.5)).buffer(-0.4).buffer(0.4))
+        if self.spec.get("paved_lane"):          # asphalt right up to the pit lane, no strip of grass beside it
+            keep = self.road.union(self.pit.buffer(0.05)).union(self.garages.buffer(2))
         self.tarmac = whole(tarmac.difference(keep).difference(self.gravel).buffer(-0.3).buffer(0.3).difference(keep))
         self.banded, self.paint = whole(lanes.difference(keep)), Polygon()
         self.coats = {k: whole(g.difference(keep)) for k, g in coats.items() if not g.is_empty}
@@ -861,7 +895,7 @@ class RealCircuit(dt.Details, Circuit):
                         real[:, 1] += np.maximum(d, 0) * lean + (0.004 if k == 0 else exact[:, k] * np.maximum(ease, 0.3))
                         rows[known, k] = real[known]
                 if self.measured:          # beside a tilted road the ground can rise above the kerb
-                    for k, up in ((1, 0.012), (2, 0.018), (3, 0.004)) if known.any() else ((1, 0.02), (2, 0.035), (3, -0.02)):
+                    for k, up in ((1, 0.03), (2, 0.042), (3, 0.015)) if known.any() else ((1, 0.02), (2, 0.035), (3, -0.02)):
                         lay = [self.surface(q[:, [0, 2]]) for q in (rows[:, k], (rows[:, k] + rows[:, k - 1]) / 2, rows[:, k] * 0.75 + rows[:, k - 1] * 0.25)]
                         rows[:, k, 1] = np.maximum(rows[:, k, 1], np.maximum(self.land.height(rows[:, k][:, [0, 2]]), np.max(lay, 0)) + up * ease * low)
                 uv = np.stack(np.broadcast_arrays((np.arange(len(run)) * STEP / 4)[:, None], np.array([0.0, 0.2, 0.7, 1.0])[None]), -1)
@@ -1091,6 +1125,7 @@ class RealCircuit(dt.Details, Circuit):
         rims = [self.outline.boundary, self.road.boundary] + [s.boundary for k, s in shapes.items() if k != "road" and not s.is_empty]
         if self.own_level():          # corners along both faces of the pit wall
             rims += [box(self.wall_ends[0], min(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78)), self.wall_ends[1], max(self.side * t for t in (self.wall_z + 0.28, self.wall_z + 0.78))).segmentize(6).boundary]
+        rims += [wall.buffer(0.3, cap_style="flat").boundary for wall, *_ in self.land.retained]
         rims += [s.simplify(4).segmentize(30).boundary for s in (self.fields, self.woods) if not s.is_empty] + [p.boundary for p, _ in self.ponds]
         web = shapely.union_all([shapely.set_precision(r, 0.02) for r in rims], grid_size=0.02)
         seen, segments = {}, []
@@ -1362,6 +1397,7 @@ class RealCircuit(dt.Details, Circuit):
             "WHEEL_CABIN": (sc.shade(Image.new("RGB", (64, 64), look.get("cabin", (176, 40, 44))), 7, 0.03), None, 0.5, 500),
             **{name: (draw(), None, 1.0, 400) for name, draw in s.get("ground_images", {}).items()},
             "WALL_PAINT": (vn.wall(look.get("wall", (24, 38, 78)), wave=look.get("waves"), teeth=look.get("teeth"), second=look.get("wall_two")), None, 0.8, 300), "TECPRO": (vn.tecpro(*look.get("tecpro", ((206, 208, 212), (178, 28, 34)))), None, 0.8, 300),
+            **({"WALL_ELSE": (vn.wall(look["wall_else"]), None, 0.8, 300)} if "wall_else" in look else {}),
             "GLASS_DARK": (vn.dark_glass(look.get("glass", (26, 52, 48))), None, 0.22, 400),
             "KERB_LINE": (sc.shade(Image.new("RGB", (64, 64), look.get("kerb_line", (34, 66, 168))), 73, 0.06, (1, 8)), None, 0.9, 120),
             "TYRE_STACK": (vn.tyre_wall(*look.get("tyres", ((178, 28, 34), (206, 206, 202)))), None, 0.9, 300),
@@ -1531,7 +1567,16 @@ class RealCircuit(dt.Details, Circuit):
                 run = strips(run)
                 at = np.arange(len(run)) * 4 / 8
                 rows = np.stack([np.c_[points[run, 0] + inward[run, 0] * d, ground[run] + y, points[run, 1] + inward[run, 1] * d] for y, d in ((-0.3, 0.0), (0.0, 0.0), (1.1, -0.04), (1.1, np.where(thin[run], -0.1, -0.4)), (-0.3, np.where(thin[run], -0.1, -0.45)))], 1)
-                self.add("WALL_PAINT", sheet(rows, np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)))
+                coat = np.stack(np.broadcast_arrays(at[:, None], np.array([1.0, 1.0, 0.03, 0.0, 0.7])[None]), -1)
+                if main := self.spec.get("wall_main"):          # the walls beside the main straight have their own colour
+                    where = metre[run[:-1]]
+                    here = (where >= main[0]) | (where <= main[1]) if main[0] > main[1] else (where >= main[0]) & (where <= main[1])
+                    for mask, name in ((here, "WALL_PAINT"), (~here, "WALL_ELSE")):
+                        for piece in pieces_of(mask):
+                            piece = np.r_[piece, piece[-1] + 1]
+                            self.add(name, sheet(rows[piece], coat[piece]))
+                else:
+                    self.add("WALL_PAINT", sheet(rows, coat))
             fenced = tidy(((wall | self.steel) & (watched | boards | self.spec.get("fence_walls", False))) | (foam & watched) | (foam & self.spec.get("fence_foam", True)), 3) & ~hidden
             for m0, m1, where in self.spec.get("fences", []):
                 fenced |= (metre >= m0) & (metre <= m1) & (side == where) & ~hidden
@@ -1754,7 +1799,7 @@ class RealCircuit(dt.Details, Circuit):
                 lower = s["depth"] - s["upper"]
                 reach = self.spec.get("lounge", (0, 0)) if s["roof"] is True and abs(a[1] + b[1]) < 160 else (0, 0)
                 hall = reach[0] < (a[0] + b[0]) / 2 < reach[1]
-                parts, place = vn.stand(length - 0.4, lower, s["roof"] is True and not s["upper"] and not hall), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
+                parts, place = vn.stand(length - 0.4, lower, s["roof"] is True and not s["upper"] and not hall and self.spec.get("roofs", True)), (*((a + b) / 2), yaw, (ha + hb) / 2 if ground is None else ground, grade)
                 self.drop(parts, *place)
                 if hall:
                     self.drop(vn.lounge(length, lower, 2.1 + (lower - 3.0) / 0.85 * 0.46 + 3.0), *place)

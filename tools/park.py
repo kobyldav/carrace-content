@@ -93,6 +93,28 @@ def low_stand(length):
     return bays(length, 15.0, lambda wide, k, ends: section(wide, 0, 11, 2.5, 13.4, 12.4, k + 1, ends))
 
 
+def exit_stand(length):
+    """A low building at the way out of the pits with seats on its roof under bare steel frames."""
+    out = {k: [] for k in ("STAND_CROWD", "STAND_CONCRETE", "STAND_STEEL", "STAND_FASCIA", "DARK_STEEL", "TRUSS", "STAIR_YELLOW")}
+    a = length / 2
+    out["STAND_FASCIA"].append(block([-a, -1.0, -11.5], [a, 3.0, 0.0]))
+    for x in np.arange(-a + 2.5, a - 2, 5.0):
+        out["DARK_STEEL"].append(block([x - 1.7, 1.2, -0.02], [x + 1.7, 2.3, 0.05]))
+    vl.terrace(out, -a, a, -0.8, 3.4, 7, 0.95, 0.4)
+    for x in np.arange(-a + 11, a, 11.0):
+        stairs(out, x, -0.8, 3.4, 7, 0.95, 0.4)
+    vl.rail(out, -a, a, 3.0, -0.2)
+    vl.rail(out, -a, a, 6.0, -7.8)
+    n = max(2, round(length / 9))
+    for k, x in enumerate(np.linspace(-a, a, n + 1)):
+        out["STAND_STEEL"] += [beam([x, -1, 0.6], [x, 7.2, 0.6], 0.2, sides=6), beam([x, -1, -11.9], [x, 8.6, -11.9], 0.2, sides=6)]
+        out["TRUSS"].append(vn.truss([x, 7.2, 0.6], [x, 8.6, -11.9], 0.7))
+        if k < n:
+            for y, z in ((7.2, 0.6), (8.0, -5.8), (8.6, -11.9)):
+                out["STAND_STEEL"].append(beam([x, y, z], [x + length / n, y, z], 0.14, sides=4))
+    return out
+
+
 def small_stand(length):
     """The covered stands behind the back straight: one block of eight rows, a roof 10 m high."""
     return bays(length, 11.0, lambda wide, k, ends: section(wide, 0, 8, 2.2, 10.2, 9.4, k + 1, ends))
@@ -115,7 +137,8 @@ def build(c):
             a, b = q[k], q[k + 1]
             box = [[a[0], y[k] - 0.6, a[1]], [b[0], y[k + 1] - 0.6, b[1]], [b[0], y[k + 1] + high, b[1]], [a[0], y[k] + high, a[1]]]
             t = [[at[k] / 3, high / 3], [at[k + 1] / 3, high / 3], [at[k + 1] / 3, 0], [at[k] / 3, 0]]
-            faces += [box, box[::-1]]
+            d = (b - a) / max(np.hypot(*(b - a)), 1e-6) * 0.05          # two faces in one plane would flicker
+            faces += [[[x - d[1], h, z + d[0]] for x, h, z in box], [[x + d[1], h, z - d[0]] for x, h, z in box][::-1]]
             uv += [t, t[::-1]]
         for a, h in zip(q, y):
             posts.append(block([a[0] - 0.12, h - 0.6, a[1] - 0.12], [a[0] + 0.12, h + high + 0.12, a[1] + 0.12]))
@@ -125,3 +148,31 @@ def build(c):
         c.built.append(way.buffer(2.0))
         count += way.length
     print(f"  {count:.0f} m of sound walls")
+
+
+def retaining(c):
+    """Walls of cut stone that hold a slope: [x, z, foot, crest], heights above the first metre of the lap."""
+    fronts = dict(zip(c.spec.get("retain_ground", ()), [w[3] for w in c.land.retained]))
+    for n, row in enumerate(c.measured.data.get("retaining", [])):
+        r = np.array(row, float)
+        q, road = r[:, :2], c.heights[c.tree.query(c.measured.place([0], [0]))[1][0]]
+        if n in fronts:          # just in front of the step in the ground
+            d = np.gradient(q, axis=0)
+            q = q + np.c_[-d[:, 1], d[:, 0]] / np.maximum(np.hypot(*d.T), 1e-6)[:, None] * fronts[n] * 0.36
+        foot, crest = np.minimum(road + r[:, 2], c.land.height(q)) - 0.8, road + r[:, 3]
+        at = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
+        faces, uv, caps = [], [], []
+        for k in range(len(q) - 1):
+            a, b = q[k], q[k + 1]
+            box = [[a[0], foot[k], a[1]], [b[0], foot[k + 1], b[1]], [b[0], crest[k + 1], b[1]], [a[0], crest[k], a[1]]]
+            t = [[at[k] / 4, -foot[k] / 4], [at[k + 1] / 4, -foot[k + 1] / 4], [at[k + 1] / 4, -crest[k + 1] / 4], [at[k] / 4, -crest[k] / 4]]
+            d = (b - a) / max(np.hypot(*(b - a)), 1e-6) * 0.06          # the two faces stand a little apart, or they flicker
+            back = [[x + d[1], y, z - d[0]] for x, y, z in box]
+            box = [[x - d[1], y, z + d[0]] for x, y, z in box]
+            faces += [box, back[::-1]]
+            uv += [t, t[::-1]]
+            caps.append(beam([a[0], crest[k], a[1]], [b[0], crest[k + 1], b[1]], 0.45, sides=4))
+        c.add("STONE_WALL", quads(faces, uv))
+        for part in caps:
+            c.add("STAND_CONCRETE", part)
+        c.built.append(LineString(q).buffer(1.5))
