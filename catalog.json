@@ -227,6 +227,21 @@
       "preview_id": "c7169f20aa7224d9"
     },
     {
+      "key": "car-rikuto-zephyr",
+      "kind": "cars",
+      "title": "Rikuto Zephyr",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a four-wheel drive rally saloon with a turbocharged flat four. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 2006803,
+      "sha256": "b5bea0ac183b0ba6bc2e2da2c5582b17624e38b19a6e40735b5f391c1558277f",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rikuto-zephyr-b5bea0ac183b.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-rikuto-zephyr.jpg",
+      "preview_id": "b75b22d1a855c49a"
+    },
+    {
       "key": "car-rosetti-r40",
       "kind": "cars",
       "title": "Rosetti R40",

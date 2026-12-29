@@ -339,6 +339,43 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides |  |
 | 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
 
+## Rikuto Zephyr (`car-rikuto-zephyr`)
+
+![Numbered places on the Rikuto Zephyr](cars/car-rikuto-zephyr.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-rikuto-zephyr/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-rikuto-zephyr/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-rikuto-zephyr/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-rikuto-zephyr/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-rikuto-zephyr/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 6 | `car-rikuto-zephyr/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 7 | `car-rikuto-zephyr/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 8 | `car-rikuto-zephyr/door-number` | 1:1 | door, start number field, both sides |  |
+| 9 | `car-rikuto-zephyr/door-large` | 4:1 | door, large field, both sides |  |
+| 10 | `car-rikuto-zephyr/door-top` | 8:1 | door, below the window, both sides |  |
+| 11 | `car-rikuto-zephyr/door-low` | 8:1 | door, lower edge, both sides |  |
+| 12 | `car-rikuto-zephyr/window` | 4:1 | rear side window, both sides |  |
+| 13 | `car-rikuto-zephyr/roof` | 4:1 | roof |  |
+| 14 | `car-rikuto-zephyr/roof-edge` | 8:1 | above the side window, both sides |  |
+| 15 | `car-rikuto-zephyr/flank` | 1:1 | before the rear wheel, both sides |  |
+| 16 | `car-rikuto-zephyr/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 17 | `car-rikuto-zephyr/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 18 | `car-rikuto-zephyr/rear-window` | 8:1 | top edge of the rear window |  |
+| 19 | `car-rikuto-zephyr/deck` | 8:1 | rear deck |  |
+| 20 | `car-rikuto-zephyr/tail` | 8:1 | tail, upper field |  |
+| 21 | `car-rikuto-zephyr/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 22 | `car-rikuto-zephyr/tail-side` | 4:1 | tail, outside, both sides |  |
+| 23 | `car-rikuto-zephyr/wing-main` | 4:1 | rear wing, upper side |  |
+| 24 | `car-rikuto-zephyr/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 25 | `car-rikuto-zephyr/mirror` | 4:1 | door mirrors, both sides |  |
+| 26 | `car-rikuto-zephyr/door-rear` | 4:1 | front door, second row, both sides |  |
+| 27 | `car-rikuto-zephyr/rear-door-low` | 4:1 | rear door, second row, both sides |  |
+| 28 | `car-rikuto-zephyr/lip` | 8:1 | front lip below the mouth |  |
+| 29 | `car-rikuto-zephyr/lid-side` | 4:1 | bonnet beside the scoop, both sides |  |
+| 30 | `car-rikuto-zephyr/wing-inner` | 1:1 | inner side of the wing uprights, both sides |  |
+
 ## Rosetti R40 (`car-rosetti-r40`)
 
 ![Numbered places on the Rosetti R40](cars/car-rosetti-r40.jpg)
