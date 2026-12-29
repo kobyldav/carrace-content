@@ -197,6 +197,21 @@
       "preview_id": "c7169f20aa7224d9"
     },
     {
+      "key": "car-rosetti-r40",
+      "kind": "cars",
+      "title": "Rosetti R40",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a wedge-shaped mid-engined coupe with a twin-turbo V8 and a fixed rear wing. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1887427,
+      "sha256": "ac730b93debcc8fb177b82dad156900284cd106c00ffeeaf086738b8f1a664af",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r40-ac730b93debc.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-rosetti-r40.jpg",
+      "preview_id": "1bd27d9abb48acaa"
+    },
+    {
       "key": "car-rosetti-r48-gt3",
       "kind": "cars",
       "title": "Rosetti R48 GT3",

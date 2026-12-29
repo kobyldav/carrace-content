@@ -54,10 +54,11 @@ def build(car, field, s):
         parts.append(placed(plate((0, 0, .0004), w, h, (0, 0, 1), picture), at(dx, dy), lean))
     parts += c.column(car.WHEEL_AT, car.WHEEL_TILT, .24)
     # Middle of the dashboard: screen, vents, keys.
-    mx, my, mz, mw, mh, mturn, mlean = s["screen"]
-    way = rotation(y=mturn) @ rotation(x=-mlean)
-    parts.append(placed(block((mw + .020, mh + .018, .014), "TRIM_GLOSS", .006, 2), (mx, my, mz), way))
-    parts.append(placed(plate((0, 0, .0076), mw, mh, (0, 0, 1), "SCREEN_MAP"), (mx, my, mz), way))
+    if "screen" in s:                                       # older cars have none
+        mx, my, mz, mw, mh, mturn, mlean = s["screen"]
+        way = rotation(y=mturn) @ rotation(x=-mlean)
+        parts.append(placed(block((mw + .020, mh + .018, .014), "TRIM_GLOSS", .006, 2), (mx, my, mz), way))
+        parts.append(placed(plate((0, 0, .0076), mw, mh, (0, 0, 1), "SCREEN_MAP"), (mx, my, mz), way))
     for vx, vy, vz, w, h in s["vents"]:
         turn = rotation(y=0, x=-8)
         parts += c.round_vent((vx, vy, vz), w / 2, turn, get("vent_ring", "CHROME")) if h == 0 else c.vent((vx, vy, vz), (w, h), turn, max(2, int(h / .013)), get("vent_ring", "TRIM_GLOSS"), upright=max(1, int(w / .05)))
@@ -87,11 +88,12 @@ def build(car, field, s):
         turn = rotation(x=-90 - slope(q))
         p = (dx, height(q) + .002, q)
         parts += c.knob(p, .017, .014, turn, "KNOB") if kind == "knob" else c.toggle(p, turn) if kind == "toggle" else c.button(p, (.026, .018), turn, "SWITCH_RED" if kind == "red" else "SWITCH", height=.005)
-    cup = s["cups"]
-    for dx in (-.036, .036):
+    cup = get("cups")
+    for dx in (-.036, .036) if cup is not None else ():
         parts.append(c.lathe_y([(-.050, 0), (-.050, .029), (.003, .032), (.005, .036), (.001, .038)], "TRIM_GLOSS", (dx, height(cup), cup)))
-    az, al = s["armrest"]
-    parts.append(block((hw * 1.7, .045, al), "LEATHER", .016, 3, (0, height(az) + .018, az)))
+    if "armrest" in s:
+        az, al = s["armrest"]
+        parts.append(block((hw * 1.7, .045, al), "LEATHER", .016, 3, (0, height(az) + .018, az)))
     if get("brake_lever"):
         q = s["brake_lever"]
         parts.append(tube([(-.045, height(q + .1) + .01, q + .10), (-.045, height(q) + .035, q), (-.045, height(q) + .060, q - .10)], [.010] * 9 + [.014] * 8, "LEATHER", 10, bend=8, caps=True))

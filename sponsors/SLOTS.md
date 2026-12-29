@@ -266,6 +266,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-norden-rs/endplate` | 4:1 | end plates of the rear wing, both sides |  |
 | 30 | `car-norden-rs/mirror` | 4:1 | door mirrors, both sides |  |
 
+## Rosetti R40 (`car-rosetti-r40`)
+
+![Numbered places on the Rosetti R40](cars/car-rosetti-r40.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-rosetti-r40/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-rosetti-r40/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-rosetti-r40/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-rosetti-r40/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-rosetti-r40/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 6 | `car-rosetti-r40/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 7 | `car-rosetti-r40/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-rosetti-r40/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-rosetti-r40/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-rosetti-r40/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-rosetti-r40/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-rosetti-r40/roof` | 4:1 | roof |  |
+| 13 | `car-rosetti-r40/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-rosetti-r40/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-rosetti-r40/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 16 | `car-rosetti-r40/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 17 | `car-rosetti-r40/rear-window` | 8:1 | top edge of the rear window |  |
+| 18 | `car-rosetti-r40/deck` | 8:1 | rear deck |  |
+| 19 | `car-rosetti-r40/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 20 | `car-rosetti-r40/wing-main` | 4:1 | rear wing, upper side |  |
+| 21 | `car-rosetti-r40/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 22 | `car-rosetti-r40/mirror` | 4:1 | door mirrors, both sides |  |
+| 23 | `car-rosetti-r40/chin` | 8:1 | front bumper below the mouth |  |
+| 24 | `car-rosetti-r40/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 25 | `car-rosetti-r40/lid-side` | 4:1 | bonnet beside the ducts, both sides |  |
+| 26 | `car-rosetti-r40/door-rear` | 4:1 | sill panel before the rear wheel, both sides |  |
+| 27 | `car-rosetti-r40/tail-low` | 4:1 | rear bumper beside the pipes, both sides |  |
+| 28 | `car-rosetti-r40/fin-inner` | 4:1 | inner side of the wing uprights, both sides |  |
+
 ## Rosetti R48 GT3 (`car-rosetti-r48-gt3`)
 
 ![Numbered places on the Rosetti R48 GT3](cars/car-rosetti-r48-gt3.jpg)

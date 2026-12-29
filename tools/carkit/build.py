@@ -234,6 +234,11 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     elif style == "turbine":         # many short arms with dark pockets (city car)
         out += around(spoke([(.055, .030, f + d, f + d + .05, .006, 0), (.115, .022, f + d - .010, f + d + .035, .006, .006), (q - .005, .034, f, f + .034, .006, .030)], group, material), 5)
         out += around(spoke([(.060, .012, f + d + .004, f + d + .05, .003, .010), (q - .006, .012, f + .006, f + .034, .003, .072)], group, second), 5)
+    elif style == "wedge5":          # five flat wedges in a bolted three-piece rim
+        from .wheel import bolts
+        out += around(spoke([(.045, .034, f + d, f + d + .05, .005, 0), (.088, .062, f + d, f + d + .045, .005, 0), (q * .60, .048, f + d, f + d + .040, .005, 0), (q * .82, .046, f + d, f + d + .036, .005, 0)], group, material), 5)
+        out.append(ring_facing([(f + d + .040, q * .77), (f + d + .002, q * .775), (f + d - .001, q * .79), (f + d - .001, q * .92), (f + d - .012, q * .955), (f + d + .02, q - .004)], material, group))
+        out += bolts(f + d + .012, q * .865, 30, group, "STEEL", .0042)
     elif style == "star10":          # ten straight spokes in pairs, road car
         for s in (-1, 1):
             out += around(spoke([(.050, .014, f + d, f + d + .05, .005, s * .016), (q * .55, .012, f + d * .55, f + d * .55 + .038, .005, s * .030), (q - .005, .015, f, f + .036, .005, s * .036)], group, material), 5)
