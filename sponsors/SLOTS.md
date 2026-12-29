@@ -45,6 +45,33 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-albrecht-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
 | 30 | `car-albrecht-gt3/mirror` | 4:1 | door mirrors, both sides |  |
 
+## CR-F1, built into the game (`car-cr-f1`)
+
+![Numbered places on the CR-F1, built into the game](cars/car-cr-f1.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-cr-f1/nose` | 4:1 | top of the nose, along the car |  |
+| 2 | `car-cr-f1/nose-side` | 4:1 | side of the nose, both sides |  |
+| 3 | `car-cr-f1/front-wing` | 4:1 | front wing, main plane, both sides |  |
+| 4 | `car-cr-f1/front-wing-end` | 4:1 | front wing, end plate, both sides |  |
+| 5 | `car-cr-f1/front-wing-flap` | 8:1 | front wing, upper flap, both sides |  |
+| 6 | `car-cr-f1/chassis` | 4:1 | side of the chassis behind the front wheel, both sides |  |
+| 7 | `car-cr-f1/sidepod-front` | 1:1 | sidepod, front, both sides |  |
+| 8 | `car-cr-f1/sidepod` | 4:1 | sidepod, large field, both sides |  |
+| 9 | `car-cr-f1/sidepod-low` | 8:1 | sidepod, below the large field, both sides |  |
+| 10 | `car-cr-f1/flank` | 4:1 | bodywork in front of the rear wheel, both sides |  |
+| 11 | `car-cr-f1/deck` | 4:1 | top of the sidepod, both sides |  |
+| 12 | `car-cr-f1/engine-cover` | 4:1 | engine cover, large field, both sides |  |
+| 13 | `car-cr-f1/airbox` | 4:1 | beside the air intake, both sides |  |
+| 14 | `car-cr-f1/rear-wing` | 8:1 | rear wing, main plane |  |
+| 15 | `car-cr-f1/rear-flap` | 8:1 | rear wing, seen from behind |  |
+| 16 | `car-cr-f1/rear-wing-end` | 4:1 | rear wing, end plate, both sides |  |
+| 17 | `car-cr-f1/rear-wing-inside` | 4:1 | rear wing, inner side of the end plate, both sides |  |
+| 18 | `car-cr-f1/floor` | 8:1 | floor beside the sidepod, both sides |  |
+| 19 | `car-cr-f1/floor-front` | 4:1 | floor in front of the sidepods, both sides |  |
+| 20 | `car-cr-f1/floor-rear` | 4:1 | floor in front of the rear wheels, both sides |  |
+
 ## Falke G8 Sport (`car-falke-g8-sport`)
 
 ![Numbered places on the Falke G8 Sport](cars/car-falke-g8-sport.jpg)

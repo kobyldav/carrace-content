@@ -123,5 +123,110 @@
         "slot": "tower_12"
       }
     ]
+  },
+  "car-cr-f1": {
+    "title": "CR-F1, built into the game",
+    "boards": [
+      {
+        "place": "top of the nose, along the car",
+        "shape": "4:1",
+        "slot": "nose"
+      },
+      {
+        "place": "side of the nose, both sides",
+        "shape": "4:1",
+        "slot": "nose-side"
+      },
+      {
+        "place": "front wing, main plane, both sides",
+        "shape": "4:1",
+        "slot": "front-wing"
+      },
+      {
+        "place": "front wing, end plate, both sides",
+        "shape": "4:1",
+        "slot": "front-wing-end"
+      },
+      {
+        "place": "front wing, upper flap, both sides",
+        "shape": "8:1",
+        "slot": "front-wing-flap"
+      },
+      {
+        "place": "side of the chassis behind the front wheel, both sides",
+        "shape": "4:1",
+        "slot": "chassis"
+      },
+      {
+        "place": "sidepod, front, both sides",
+        "shape": "1:1",
+        "slot": "sidepod-front"
+      },
+      {
+        "place": "sidepod, large field, both sides",
+        "shape": "4:1",
+        "slot": "sidepod"
+      },
+      {
+        "place": "sidepod, below the large field, both sides",
+        "shape": "8:1",
+        "slot": "sidepod-low"
+      },
+      {
+        "place": "bodywork in front of the rear wheel, both sides",
+        "shape": "4:1",
+        "slot": "flank"
+      },
+      {
+        "place": "top of the sidepod, both sides",
+        "shape": "4:1",
+        "slot": "deck"
+      },
+      {
+        "place": "engine cover, large field, both sides",
+        "shape": "4:1",
+        "slot": "engine-cover"
+      },
+      {
+        "place": "beside the air intake, both sides",
+        "shape": "4:1",
+        "slot": "airbox"
+      },
+      {
+        "place": "rear wing, main plane",
+        "shape": "8:1",
+        "slot": "rear-wing"
+      },
+      {
+        "place": "rear wing, seen from behind",
+        "shape": "8:1",
+        "slot": "rear-flap"
+      },
+      {
+        "place": "rear wing, end plate, both sides",
+        "shape": "4:1",
+        "slot": "rear-wing-end"
+      },
+      {
+        "place": "rear wing, inner side of the end plate, both sides",
+        "shape": "4:1",
+        "slot": "rear-wing-inside"
+      },
+      {
+        "place": "floor beside the sidepod, both sides",
+        "shape": "8:1",
+        "slot": "floor"
+      },
+      {
+        "place": "floor in front of the sidepods, both sides",
+        "shape": "4:1",
+        "slot": "floor-front"
+      },
+      {
+        "place": "floor in front of the rear wheels, both sides",
+        "shape": "4:1",
+        "slot": "floor-rear"
+      }
+    ]
   }
 }

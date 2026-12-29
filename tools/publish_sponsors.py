@@ -28,6 +28,15 @@ SLOT = re.compile(r"[a-z0-9_-]+")
 Image.MAX_IMAGE_PIXELS = 64_000_000
 
 
+def read_builtin(cars):
+    """Circuits or cars inside the game. They have no package here, their places are listed by hand."""
+    found = {}
+    for key, item in json.loads((FOLDER / "builtin.json").read_text("utf-8")).items():
+        if key.startswith("car-") == cars:
+            found[key] = {"title": item["title"], "boards": {b["slot"]: {**b, "number": n} for n, b in enumerate(item["boards"], 1)}, "ready": True}
+    return found
+
+
 def read_circuits():
     """Every circuit in the catalogue with the boards its package declares."""
     circuits = {}
@@ -38,9 +47,7 @@ def read_circuits():
             meta = json.loads(package.read("track.json"))
         boards = {b["slot"]: b for b in meta.get("banners", []) if SLOT.fullmatch(b["slot"]) and b["shape"] in SHAPES}
         circuits[item["key"]] = {"title": item["title"], "boards": boards, "ready": meta.get("key") == item["key"]}
-    # Circuits inside the game have no package here, their boards are listed by hand.
-    for key, circuit in json.loads((FOLDER / "builtin.json").read_text("utf-8")).items():
-        circuits[key] = {"title": circuit["title"], "boards": {b["slot"]: b for b in circuit["boards"]}, "ready": True}
+    circuits.update(read_builtin(False))
     return circuits
 
 
@@ -57,6 +64,7 @@ def read_cars():
         boards = {b["slot"]: {**b, "number": n} for n, b in enumerate(rows, 1) if SLOT.fullmatch(b["slot"]) and b["shape"] in SHAPES}
         if boards:
             cars[item["key"]] = {"title": item["title"], "boards": boards, "ready": "car-" + str(meta.get("key", "")).removeprefix("car-") == item["key"]}
+    cars.update(read_builtin(True))
     return cars
 
 
