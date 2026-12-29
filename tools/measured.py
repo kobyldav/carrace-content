@@ -22,6 +22,8 @@ free      [ring, hole, ...]                             the ground between the b
 fence     [[kind, [[x, z], ...]], ...]                  points along the barriers, with free
 patches   [[m0, m1, left, right, strength], ...]        newer asphalt on the road, 0 weak to 3 strong; left and right as in edges, null for the whole width
 posts     [[x, z], ...]                                 marshal posts
+water     [[ring, hole, ...], ...]                      a harbour, in place of the water of the map there
+piers     [ring, ...]   boats [[x, z, degrees, length], ...]
 woods     {"reach": metres, "shapes": [rings, ...]}     tree cover within reach of the lap, in place of the woods on the map
 """
 import json

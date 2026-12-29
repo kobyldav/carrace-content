@@ -503,10 +503,14 @@ class RealCircuit(dt.Details, Circuit):
                 self.level_zone = max(lines_of(self.level_zone.difference(shapely.MultiPoint(passing).buffer(26))), key=lambda g: g.area)
         self.views = unary_union([unary_union([Point(*target).buffer(size), LineString(self.path[self.span(m0, m1)])]).convex_hull for m0, m1, target, size in spec.get("views", [])] or [Polygon()])          # open ground in front of a sight
         self.ponds = []
+        surveyed = [Polygon(r[0], r[1:]).buffer(0) for r in self.measured.data["water"]] if self.measured and "water" in self.measured else []
+        self.ponds += [(g, spec["sea"] - self.base) for s in surveyed for g in lines_of(s.difference(Polygon(self.measured.data["free"][0]).buffer(2.5) if "free" in self.measured else self.road.buffer(half + 6))) if g.area > 100]
         for kind, ring in self.map["water"]:
             shape = Polygon(ring[0]).buffer(0)
+            if surveyed:
+                shape = shape.difference(box(*unary_union(surveyed).buffer(12).bounds))
             if kind == "ocean" and spec["sea"] is not None:
-                self.ponds += [(g, spec["sea"] - self.base) for g in lines_of(shape.difference(self.road.buffer(half + 6))) if g.area > 100]
+                self.ponds += [(g, spec["sea"] - self.base) for g in lines_of(shape.difference(self.road.buffer(half + 6))) if g.area > 100 and g.geom_type == "Polygon"]
             if kind in ("water", "pond", "lake", "reservoir", "basin") and shape.area > 150 and self.road.distance(shape) > 6 and not any(shape.distance(Point(p)) < 5 for p in spec.get("dry_ponds", [])):
                 self.ponds.append((shape, float(np.percentile(self.land.natural(np.array(shape.exterior.coords)), 20))))
 
@@ -648,8 +652,9 @@ class RealCircuit(dt.Details, Circuit):
         """Stands from the map: a rectangle each, turned towards the nearest part of the lap."""
         self.stands, listed = [], []
         exact = self.measured and "stands" in self.measured
-        for corners, kind, high, *_ in (self.measured.data["stands"] if exact else []):
-            listed.append((Polygon(corners).buffer(0), {"roof": {"open": False, "roof": True}.get(kind, kind)}))
+        for corners, kind, high, *face in (self.measured.data["stands"] if exact else []):
+            own = self.spec.get("stand_kinds", {}).get(kind)
+            listed.append((Polygon(corners).buffer(0), {**own, **({"face": face[0]} if face else {})} if own else {"roof": {"open": False, "roof": True}.get(kind, kind)}))
         for i, (kind, high, floors, ring) in enumerate(self.map["buildings"]):
             if kind == "grandstand" and not exact:
                 listed.append((Polygon(ring[0]).buffer(0), {}))
@@ -1510,6 +1515,9 @@ class RealCircuit(dt.Details, Circuit):
         edge = self.half * self.wide[self.tree.query([self.pit_x, 0])[1]]
         z = side * (edge + (self.lane_z - 3.2 - edge) * 0.5)
         x = np.arange(self.pit_x - width / 2 - 14, self.pit_x + width / 2 + 14.1, 4.0)
+        gap = np.array([self.road.distance(Point(v, z)) for v in x])          # it ends where the road bends towards it
+        good = np.flatnonzero(gap > min(0.6 * np.median(gap), 1.2))
+        x = x[good[0]: good[-1] + 1]
         wall = np.array([[[a, y(a) + b, z + c] for b, c in ((-0.5, 0.25), (1.05, 0.25), (1.05, -0.25), (-0.5, -0.25))] for a in x])
         uv = np.stack(np.broadcast_arrays((x / 8)[:, None], np.array([1.0, 0.03, 0.0, 0.7])[None]), -1)
         self.add("WALL_PAINT", sheet(wall, uv))
@@ -1618,9 +1626,12 @@ class RealCircuit(dt.Details, Circuit):
     def build_houses(self):
         off = unary_union([self.free.buffer(2.5), self.tower, self.bridge.buffer(4), self.garages.buffer(3)] + [s["shape"].buffer(2) for s in self.stands])
         count = 0
-        self.built = []
+        self.built = self.spec["estate"](self) if "estate" in self.spec else []
+        cleared = box(*self.spec["cleared"]) if "cleared" in self.spec else Polygon()          # here every house is one of our own
         for kind, high, floors, ring in self.map["buildings"]:
             shape = Polygon(ring[0]).buffer(0)
+            if cleared.intersects(shape):
+                continue
             if kind in ("grandstand", "roof") or shape.area < 14 or shape.geom_type != "Polygon" or shape.intersects(off):
                 continue
             if any(shape.contains(Point(p)) or shape.distance(Point(p)) < 3 for p in self.spec.get("remove", [])):
@@ -2206,7 +2217,8 @@ class RealCircuit(dt.Details, Circuit):
             spots.append(p)
         distance = self.near_tree.query(spots)[0]
         spots = np.array(spots)[np.argsort(distance)[: wood["count"]]]
-        known = self.known_trees(off) if self.measured and "trees" in self.measured else None
+        near_off = unary_union([self.free.buffer(1.2), self.bridge.buffer(3), self.garages.buffer(2)] + [s["shape"].buffer(1.5) for s in self.stands] + [b.buffer(-4) for b in self.built] + [p for p, _ in self.ponds])
+        known = self.known_trees(near_off) if self.measured and "trees" in self.measured else None
         if known is not None:          # drawn trees only fill what lies beyond the surveyed ones
             apart = cKDTree(known).query(spots)[0]
             spots = spots[(apart > 14) & (self.near_tree.query(spots)[0] > wood.get("known", 150))]

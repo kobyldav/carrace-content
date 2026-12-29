@@ -1401,7 +1401,7 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
     # The roof: a surface over the whole length, in the style of the place.
     e = half + 1.6
     t = np.linspace(0, 1, 7)
-    fine = {"wing": 2, "flat": 2, "wave": 2 * bays, "fold": bays + 1, "tents": 3 * bays}[style]
+    fine = {"wing": 2, "flat": 2, "wave": 2 * bays, "fold": bays + 1, "tents": max(3 * bays, round(2 * e / 13.65) * 6) + 1}[style]
     x, z = np.linspace(-e, e, fine), -roof_reach + (depth + roof_reach + 1.2) * t
     r = y + 0.3 + 1.9 * np.sin((1 - t) * np.pi * 0.55)
     top = np.tile(r, (len(x), 1))
@@ -1413,9 +1413,10 @@ def pit_building(bays, bay, depth, floors, roof_reach=6.5, style="wing", lean=1.
     elif style == "fold":
         top = top + 1.3 * np.where(np.arange(len(x)) % 2, 1.0, -0.2)[:, None] * (1 - 0.5 * t)[None]
     elif style == "tents":
-        away = np.hypot((x[:, None] + e) % 22 - 11, z[None] - depth * 0.35)
+        gap = 2 * e / round(2 * e / 13.65)
+        away = np.hypot((x[:, None] + e) % gap - gap / 2, z[None] - depth * 0.35)
         r = np.full(7, y + 0.6)
-        top = y + 0.6 + 6.0 * np.exp(-away / 4.5) - 0.5 * np.cos(x / 22 * 2 * np.pi)[:, None]
+        top = y + 0.6 + 6.8 * np.exp(-away / 4.0) + 0.5 * np.cos((x + e) / gap * 2 * np.pi)[:, None]
     skin = "TENT" if style == "tents" else "STAND_ROOF"
     thick = 0.12 if style == "tents" else 0.45
     out.setdefault(skin, [])
