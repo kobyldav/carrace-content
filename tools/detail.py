@@ -227,6 +227,7 @@ class Details:
                 u = np.linspace(0, 1, len(index))
                 u = u[::-1] if side > 0 else u          # read from the road
                 self.laid.append(("GROUND_NAME", rows, np.stack(np.broadcast_arrays(u[:, None], np.array([1.0, 0.0])[None]), -1), 0.028 if inside is hard else 0.05, (2, 3)))
+                self.taken_ground = getattr(self, "taken_ground", []) + [shape.buffer(1.0)]
                 done.append(metre)
                 break
         print("  names on the ground at", [int(m) for m in done])

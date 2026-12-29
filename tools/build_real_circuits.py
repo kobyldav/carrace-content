@@ -28,6 +28,7 @@ from shapely.ops import unary_union
 import detail as dt
 import scenery as sc
 import props
+import trackside as ts
 import venue as vn
 from build_circuits import KIT, LOOK, STEP, Circuit, centred, leafy, levelled, lines_of, load_kit, one_sided, runs, sheet, smoothstep, upright, variants
 from build_rowan_park import RIDE, merge
@@ -154,7 +155,7 @@ def sideways(part, aside):
     return part
 
 
-class RealCircuit(dt.Details, Circuit):
+class RealCircuit(ts.Trackside, dt.Details, Circuit):
     CELL = 1.7          # few triangles, so fewer and larger pieces
 
     def __init__(self, key, spec):
@@ -1416,6 +1417,7 @@ class RealCircuit(dt.Details, Circuit):
             "ASPHALT_PATCH": (vn.patches(), "BLEND", 1.0, 200),
             "TYRE_MARKS": (vn.tyre_marks(), "BLEND", 0.8, 160),
             "KERB_FLAT": (sc.shade(Image.new("RGB", (128, 128), look.get("kerb_flat", (52, 128, 104))), 64, 0.07, (0.8, 5)), None, 0.95, 250),
+            **ts.images(),
             **{f"KERB_{k.upper()}": (vn.kerb(blocks=c), None, 0.9, 250) for k, c in KERBS.items()},
             **{f"COAT_{k.upper()}": (sc.shade(Image.new("RGB", (256, 256), look.get("coats", {}).get(k, c)), 65 + i, 0.07, (0.8, 4, 25)), None, 0.95, 300) for i, (k, c) in enumerate(PAINT.items())},
             "KERB_BLOCKS": (vn.kerb(*look.get("kerb", ((176, 22, 26), (214, 214, 210)))), None, 0.9, 250),
@@ -1740,10 +1742,11 @@ class RealCircuit(dt.Details, Circuit):
         # Start gantry.
         start, y = self.start_line + 12, lambda x, z=0.0: float(self.road_y(x, z))
         lights, lamps = vn.start_lights()
-        self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start, 0))
-        self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start, 0)))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
-        self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start, 0) + 4.75)
+        if not any(b.get("start") for b in self.spec["banners"]):          # else the measured one is built with the banners
+            self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start, 0))
+            self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start, 0)))
+            self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start, 0) + 4.75)
         # Light at the end of the pit lane, on the far side from the road.
         i = np.argmin(np.abs(self.lane[:, 0] - (self.pit_x + width / 2 + 22)) + (np.sign(self.lane[:, 1]) != side) * 1e6)
         go = self.lane[min(i + 3, len(self.lane) - 1)] - self.lane[max(i - 3, 0)]
@@ -2003,6 +2006,7 @@ class RealCircuit(dt.Details, Circuit):
             self.drop(vn.flag_panel(), *p, np.arctan2(*look), y)
             at = p + look * 0.1
             self.signals.append([round(float(v), 3) for v in (m, at[0], y + 3.1, at[1], look[0], 0.0, look[1])])
+        self.build_drs()
         for m, side in self.spec.get("brake_boards", []):
             for k, back in enumerate((50, 100, 150)):
                 i = self.at(m - back)
@@ -2549,7 +2553,9 @@ class RealCircuit(dt.Details, Circuit):
     def build_banners(self):
         for b in self.spec["banners"]:
             kind = b["kind"]
-            if kind == "bridge":
+            if hasattr(self, "banner_" + kind):
+                getattr(self, "banner_" + kind)(b)
+            elif kind == "bridge":
                 i = self.at(b["at"])
                 yaw = np.arctan2(-self.ahead[i, 1], self.ahead[i, 0])
                 left, right = (self.edge_of_track(b["at"], s)[1] for s in (-1, 1))
@@ -2565,17 +2571,21 @@ class RealCircuit(dt.Details, Circuit):
                     nodes.append(sc.moved(sc.quads([p], [[[0, 1], [1, 1], [1, 0], [0, 0]]]), *[centre[0], y, centre[1]], yaw))
                 self.slot(b["slot"], "8:1", b["place"], nodes)
             elif kind == "row":
-                boards = []
+                boards, tall = [], b.get("high", 1.0)
                 a, z = b["from"] % self.length, b["to"] % self.length
                 for e in self.edges:
                     fits = (e["metre"] >= a) & (e["metre"] <= z) if a <= z else (e["metre"] >= a) | (e["metre"] <= z)
-                    for i in np.flatnonzero(fits & (e["side"] == b["side"]) & ~e["used"]):
-                        e["used"][i] = True
-                        ends = e["points"][[i, i + 1]] + e["inward"][[i, i + 1]] * (e["front"][i] + 0.03)
+                    fits = fits & (e["side"] == b["side"])
+                    last, reach = len(fits) - 1, 2 if tall > 1.4 else 1          # a tall board is twice as long
+                    for i in np.flatnonzero(fits & ~e["used"]):
+                        if e["used"][i] or reach > 1 and (i == last or not fits[i + 1] or e["used"][i + 1]):
+                            continue
+                        e["used"][i: i + reach] = True
+                        ends = e["points"][[i, i + reach]] + e["inward"][[i, i + reach]] * (e["front"][i: i + reach].max() + 0.03 + 0.02 * (reach - 1))
                         face = e["inward"][i]
                         order = [0, 1] if (ends[1] - ends[0]) @ [face[1], -face[0]] > 0 else [1, 0]
-                        (p, q), (g, h) = ends[order], e["ground"][[i, i + 1]][order]
-                        front = [[p[0], g + 0.07, p[1]], [q[0], h + 0.07, q[1]], [q[0], h + 1.07, q[1]], [p[0], g + 1.07, p[1]]]
+                        (p, q), (g, h) = ends[order], e["ground"][[i, i + reach]][order]
+                        front = [[p[0], g + 0.07, p[1]], [q[0], h + 0.07, q[1]], [q[0], h + 0.07 + tall, q[1]], [p[0], g + 0.07 + tall, p[1]]]
                         boards.append(sc.quads([front], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
                 if not boards:
                     print("  no boards for", b["slot"])
