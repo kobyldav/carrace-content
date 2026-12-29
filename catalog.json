@@ -100,11 +100,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a all-wheel drive coupe with a twin-turbo V6. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1993249,
-      "sha256": "288a6413a31e98c783c2bd021fd5da2aad3c92e72d9bebf2db9d73572311931d",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-288a6413a31e.zip",
+      "bytes": 1976134,
+      "sha256": "86025164915915854e50892569cae0833aa8897df740b04c5530e104c5402c7a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-860251649159.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kaido-gx-r.jpg",
-      "preview_id": "e83171fd438f17ce"
+      "preview_id": "2e4749c475513537"
     },
     {
       "key": "car-kestra-c3-cs",
