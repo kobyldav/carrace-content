@@ -1545,21 +1545,20 @@ class RealCircuit(dt.Details, Circuit):
                 foam = tidy(np.isin(real, ("tyres", "tecpro")), 2) & ~hidden
             rows = np.zeros(count, bool)
             for b in self.spec["banners"]:
-                if b["kind"] == "row":
-                    a, z = b["from"] % self.length, b["to"] % self.length
-                    rows |= ((metre >= a) & (metre <= z) if a <= z else (metre >= a) | (metre <= z)) & (side == b["side"])
+                for a, z, where in self.stretches(b):
+                    rows |= ((metre >= a) & (metre <= z) if a <= z else (metre >= a) | (metre <= z)) & (side == where)
             boards = rows.copy()
             watched = shapely.contains(stands, shapely.points(middle))
             close = np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("wall_within", 7.5)
             wall = (watched | rows | close) & ~foam & ~hidden
             wall = tidy(wall, 4) & ~foam & ~hidden
             if real is not None:
-                wall = (tidy(real == "wall", 3) & (not self.steel) | rows) & ~foam & ~hidden
+                wall = (tidy(real == "wall", 3) & (not self.steel) | rows & (not self.spec.get("rows_on_rail"))) & ~foam & ~hidden
             self.rail(points, inward, ground, np.flatnonzero(~hidden & ~wall & ~foam))
             self.rail_boards(points, inward, ground, ~hidden & ~wall & ~foam & (np.hypot(*(middle - self.path[near]).T) < self.half + self.spec.get("rail_boards", 17)))
             self.rail_boards(points, inward, ground, wall & ~boards, 0.06, (0.3, 1.04), self.spec.get("wall_boards", 9))
             thick = np.clip(shapely.distance(self.road, shapely.points(points)) - 0.75, 0.3, 1.1)          # thinner where the road passes close by
-            self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, thick[:-1], 0.0), "used": hidden})
+            self.edges.append({"points": points, "inward": inward, "ground": ground, "metre": metre, "side": side, "front": np.where(foam, thick[:-1], np.where(wall, 0.0, 0.12)), "used": hidden})
             strips = lambda run: np.r_[run, run[-1] + 1]
             thin = shapely.contains(self.free, shapely.points(points - inward * 0.6))          # a wall seen from both sides: each face keeps to its own half
             away = thin[:-1] & (((self.path[near] - middle) * inward[:-1]).sum(1) < 0)          # the side that the road does not see
@@ -1595,9 +1594,14 @@ class RealCircuit(dt.Details, Circuit):
             fenced = tidy(fenced, 5) & ~hidden & ~away
             for run in pieces_of(fenced):
                 run = strips(run)
-                for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run], straight=self.steel).items():
+                for name, parts in vn.catch_fence(points[run] - inward[run] * 0.22, ground[run], inward[run], straight=self.steel or self.spec.get("fence_straight", False)).items():
                     for part in parts:
-                        self.add(name, part)
+                        self.add("STAND_STEEL" if name == "DARK_STEEL" and self.spec.get("fence_light") else name, part)
+
+    def stretches(self, b):
+        """Where the boards of a slot stand: (from, to, side), one or several."""
+        parts = b.get("parts") or [(b["from"], b["to"], b["side"])] if b["kind"] == "row" else []
+        return [(a % self.length, z % self.length, side) for a, z, side in parts]
 
     def rail_boards(self, points, inward, ground, where, out=0.11, high=(0.22, 1.14), rest=15):
         """Printed boards in front of the guardrail, in stretches, wherever it stands near the road."""
@@ -1740,10 +1744,16 @@ class RealCircuit(dt.Details, Circuit):
         # Start gantry.
         start, y = self.start_line + 12, lambda x, z=0.0: float(self.road_y(x, z))
         lights, lamps = vn.start_lights()
-        self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start, 0))
-        self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start, 0)))
+        above, aside = 4.75, 0.0
+        if over := self.spec.get("start_over"):          # what really stands there: parts, foot of the lamps, metres to the right
+            make, above, aside, ahead = over
+            start = self.start_line + ahead
+            self.drop(make(), start, 0, 0, y(start, 0))
+        else:
+            self.drop(self.portal(2 * edge + 5, 6.4, 1.6, 1.4), start, 0, 0, y(start, 0))
+            self.name_beam(edge + 2.5, 6.5, 1.4, 0.77, (start, 0, 0, y(start, 0)))
         self.lamps = {"red": [], "green": [], "yellow": [], "pit_exit": []}
-        self.signal(lights, lamps, start - 1.05, 0, -np.pi / 2, y(start, 0) + 4.75)
+        self.signal(lights, lamps, start - (0.35 if over else 1.05), aside, -np.pi / 2, y(start, 0) + above)
         # Light at the end of the pit lane, on the far side from the road.
         i = np.argmin(np.abs(self.lane[:, 0] - (self.pit_x + width / 2 + 22)) + (np.sign(self.lane[:, 1]) != side) * 1e6)
         go = self.lane[min(i + 3, len(self.lane) - 1)] - self.lane[max(i - 3, 0)]
@@ -2566,10 +2576,9 @@ class RealCircuit(dt.Details, Circuit):
                 self.slot(b["slot"], "8:1", b["place"], nodes)
             elif kind == "row":
                 boards = []
-                a, z = b["from"] % self.length, b["to"] % self.length
-                for e in self.edges:
+                for e, (a, z, where) in [(e, s) for s in self.stretches(b) for e in self.edges]:
                     fits = (e["metre"] >= a) & (e["metre"] <= z) if a <= z else (e["metre"] >= a) | (e["metre"] <= z)
-                    for i in np.flatnonzero(fits & (e["side"] == b["side"]) & ~e["used"]):
+                    for i in np.flatnonzero(fits & (e["side"] == where) & ~e["used"]):
                         e["used"][i] = True
                         ends = e["points"][[i, i + 1]] + e["inward"][[i, i + 1]] * (e["front"][i] + 0.03)
                         face = e["inward"][i]
@@ -2582,6 +2591,7 @@ class RealCircuit(dt.Details, Circuit):
                 nodes = [merge(boards[i:i + 14]) for i in range(0, len(boards), 14)]
                 if nodes:
                     self.slot(b["slot"], "4:1", b["place"], nodes)
+                    self.slots[b["slot"]]["tone"] = b.get("tone")
             elif kind == "band":          # boards in a row along the pits: on the wall, or on an edge of the building
                 a, z = b.get("from", self.pit_wall[0]), b.get("to", self.pit_wall[1])
                 size, across = b.get("size", 1.0), b.get("z", self.pit_wall[2])
@@ -2595,6 +2605,7 @@ class RealCircuit(dt.Details, Circuit):
                         front = [front[i] for i in (1, 0, 3, 2)]
                     boards.append(sc.quads([front], [[[0, 1], [1, 1], [1, 0], [0, 0]]]))
                 self.slot(b["slot"], "4:1", b["place"], [merge(boards[i:i + 14]) for i in range(0, count, 14)])
+                self.slots[b["slot"]]["tone"] = b.get("tone")
             elif kind == "tower":
                 p = np.array(b["position"], float)
                 i = self.tree.query(p)[1]
@@ -2611,10 +2622,11 @@ class RealCircuit(dt.Details, Circuit):
     def extra(self, writer):
         total, pictures = 0, {}
         for name, s in self.slots.items():
-            if s["shape"] not in pictures:
-                pictures[s["shape"]] = writer.texture(sc.neutral_banner(*SHAPES[s["shape"]]), 90)
+            look = (s["shape"], s.get("tone"))
+            if look not in pictures:
+                pictures[look] = writer.texture(sc.neutral_banner(*SHAPES[s["shape"]], tone=s.get("tone")), 90)
             writer.doc["materials"].append({"name": f"CarraceBanner_{name}", "doubleSided": False, "pbrMetallicRoughness": {
-                "baseColorTexture": pictures[s["shape"]], "metallicFactor": 0.0, "roughnessFactor": 0.7}})
+                "baseColorTexture": pictures[look], "metallicFactor": 0.0, "roughnessFactor": 0.7}})
             for i, part in enumerate(s["nodes"]):
                 writer.mesh(f"CarraceBanner_{name}_{i}", part, len(writer.doc["materials"]) - 1)
                 total += len(part["faces"])

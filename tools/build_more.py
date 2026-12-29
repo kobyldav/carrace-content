@@ -9,6 +9,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import build_real_circuits as base
+import overhead as over
 import places as pl
 import scenery as sc
 import venue as vn
@@ -430,6 +431,9 @@ class MoreCircuit(base.RealCircuit):
         plain = self.spec["banners"]
         portal = vn.portal
         for b in plain:
+            if b["kind"] == "span":
+                over.span(self, b)
+                continue
             if "shell" in b:
                 b = {**b, "at": self.tree.query(self.measured.place([b["at"]], [0])[0])[1] * base.STEP}
             self.spec["banners"] = [b]

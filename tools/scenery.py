@@ -232,17 +232,18 @@ def canopy(colour=(46, 66, 36), seed=21):
     return draw
 
 
-def neutral_banner(wide, high, title="APEX VERITY"):
-    """What a slot shows while nobody has bought it."""
-    image = Image.new("RGB", (wide, high), (238, 239, 241))
+def neutral_banner(wide, high, title="APEX VERITY", tone=None):
+    """What a slot shows while nobody has bought it; tone: its own colour instead of white."""
+    image = Image.new("RGB", (wide, high), tone or (238, 239, 241))
     pen = ImageDraw.Draw(image)
     band = high // 3 if wide > high else wide // 4
     for i in range(3):
         x = int(wide * 0.05) + i * band // 2
-        pen.polygon([(x, high), (x + band // 4, high), (x + band // 4 + high // 3, 0), (x + high // 3, 0)], fill=[(24, 66, 120), (70, 120, 176), (160, 186, 212)][i])
+        pen.polygon([(x, high), (x + band // 4, high), (x + band // 4 + high // 3, 0), (x + high // 3, 0)], fill=[(24, 66, 120), (70, 120, 176), (160, 186, 212)][i] if not tone else tuple(int(c + (255 - c) * (0.75, 0.45, 0.2)[i]) for c in tone))
     font = ImageFont.load_default(int(min(high * 0.46, wide / 8.5)))
-    pen.text((wide * (0.56 if wide > high else 0.5), high / 2), title, fill=(28, 40, 58), font=font, anchor="mm")
-    pen.rectangle([0, 0, wide - 1, high - 1], outline=(180, 184, 190), width=max(2, high // 40))
+    pen.text((wide * (0.56 if wide > high else 0.5), high / 2), title, fill=(246, 246, 244) if tone else (28, 40, 58), font=font, anchor="mm")
+    if not tone:
+        pen.rectangle([0, 0, wide - 1, high - 1], outline=(180, 184, 190), width=max(2, high // 40))
     return image
 
 
