@@ -486,7 +486,7 @@ class RealCircuit(dt.Details, Circuit):
         width = garage["bays"] * garage["bay"]
         self.pit_x = garage["middle"]
         self.garages = box(self.pit_x - width / 2, min(side * self.front, side * (self.front + garage["depth"])), self.pit_x + width / 2, max(side * self.front, side * (self.front + garage["depth"])))
-        self.lane_z, self.box_z = garage["lane"], self.front - 3.4
+        self.lane_z, self.box_z = garage["lane"], garage.get("box", self.front - 3.4)
         self.margin = min(8, garage.get("flat", 8)) if self.own_level() else 8          # how far the concrete goes on past the building, never off the level ground
         # The pit lane follows the map and runs straight past the garages.
         lane = np.array(self.map["pit"])
@@ -652,10 +652,13 @@ class RealCircuit(dt.Details, Circuit):
         wall = spec.get("pit_wall_side", half + 3.0)
         free = free.difference(self.garages.buffer(0.2)).buffer(2.5).buffer(-5).buffer(2.5)
         if self.measured and "lines" in self.measured:
-            free = free.difference(self.measured.cuts().buffer(0.05)).union(self.road.buffer(1.2))
+            cuts = self.measured.cuts().buffer(0.05)
+            if "free" in self.measured:          # walls that stand free inside, such as the one beside the way out of the pits
+                cuts = unary_union([g.buffer(0.15) for g in lines_of(self.measured.cuts().difference(self.pit.buffer(0.6)).difference(self.road.buffer(1.3))) if g.length > 12])
+            free = free.difference(cuts).union(self.road.buffer(1.2))
         self.free = max(lines_of(free), key=lambda g: g.area).union(self.pit).difference(self.garages)
         self.free = max(lines_of(self.free), key=lambda g: g.area)
-        self.free = Polygon(self.free.exterior, [r for r in self.free.interiors if Polygon(r).area > 900]).simplify(0.08)
+        self.free = Polygon(self.free.exterior, [r for r in self.free.interiors if Polygon(r).area > 900 or "free" in (self.measured or {}) and Polygon(r).area < r.length * 0.3 and r.length > 24]).simplify(0.08)
         if self.measured and "barriers" in self.measured:
             self.gravel, self.tarmac, self.banded = (whole(g.intersection(self.free)) for g in (self.gravel, self.tarmac, self.banded))
             self.coats = {k: whole(g.intersection(self.free)) for k, g in self.coats.items()}

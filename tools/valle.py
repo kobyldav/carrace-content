@@ -320,20 +320,20 @@ def balconies(out, half, bay, bays, depth):
     # drawn like the others in venue.pit_building: front at z = 0, looking towards -z, so everything is turned round
     mine = {k: [] for k in ("STAND_CONCRETE", "STAND_CROWD", "STAND_FASCIA", "STAND_STEEL", "STAND_ROOF", "STAND_BACK", "GLASS_CURTAIN", "DARK_STEEL", "ROOF_RED", "SIGNAL_YELLOW", "SHED_WALL")}
     a = half
-    for y, z in ((3.9, 2.4), (8.4, -1.4)):          # height of the gallery, its front edge
+    for y, z in ((3.9, 3.9), (8.4, 0.1)):          # height of the gallery, its front edge
         mine["STAND_FASCIA"].append(block([-a, y - .35, -14], [a, y + .15, z], bottom=True))
         mine["SIGNAL_YELLOW"].append(block([-a, y + .1, z - .2], [a, y + 1.05, z], bottom=True))
         rail(mine, -a, a, y + .7, z - .25)
         terrace(mine, -a, a, z - 1.0, y + .6, 4, .95, .5, y)
         for x in np.arange(-a, a + .1, bay * 2):
             mine["STAND_FASCIA"].append(block([x - .2, y - 4.6, z - .8], [x + .2, y - .3, z - .4]))
-    glass(mine, -a, a, 5.6, 8.05, -2.4, "GLASS_CURTAIN")
-    glass(mine, -a, a, 10.4, 13.6, -6.2, "GLASS_CURTAIN")
-    mine["STAND_FASCIA"] += [block([-a, 13.6, -depth], [a, 14.9, -5.2], bottom=True)]
+    glass(mine, -a, a, 5.6, 8.05, -.9, "GLASS_CURTAIN")
+    glass(mine, -a, a, 10.4, 13.6, -4.7, "GLASS_CURTAIN")
+    mine["STAND_FASCIA"] += [block([-a, 13.6, -depth], [a, 14.9, -3.7], bottom=True)]
     for x in np.arange(-a, a + .1, bay * 4):
-        mine["SHED_WALL"].append(block([x - 1.6, 8.4, -7.0], [x + 1.6, 13.7, -5.9]))
+        mine["SHED_WALL"].append(block([x - 1.6, 8.4, -5.5], [x + 1.6, 13.7, -4.4]))
     for x, s in ((-a, 1), (a, -1)):
-        q = [[x, -1, -depth], [x, -1, 0], [x, 13.7, -5.4], [x, 13.7, -depth]]
+        q = [[x, -1, -depth], [x, -1, 0], [x, 13.7, -3.9], [x, 13.7, -depth]]
         mine["STAND_BACK"].append(both([q], [np.array(q)[:, [2, 1]] / 8]))
     mine["STAND_BACK"].append(quads([[[a, -1, -depth], [-a, -1, -depth], [-a, 13.7, -depth], [a, 13.7, -depth]]], [[[0, 1.8], [a / 4, 1.8], [a / 4, 0], [0, 0]]]))
     mine["ROOF_RED"].append(quads([[[-a, 14.95, -4.0], [a, 14.95, -4.0], [a, 14.95, -depth], [-a, 14.95, -depth]]], [[[0, depth / 4], [a / 2, depth / 4], [a / 2, 0], [0, 0]]]))

@@ -132,7 +132,7 @@ MORE = {
         "code": "mexico", "stretch": 1.0549, "origin": (-99.0936552, 19.4061212), "shift": (0.04, 3.024), "straight": ((-99.0936587, 19.4060956), (-99.0847222, 19.4048767)), "height_limits": (2200, 2500), "near": 1200, "middle": (440, 360), "blur": (2225, 6.0),
         "lap": [772755821, 1313598528, 772754605, 772754608, 1128592398, 1128592396, 772755824, 823823141, 823823140], "pit": [638504647, 772763791],
         "name": "Valle Cobrizo", "nation": "eagle", "seed": 187, "width": 12.0, "radius": 1000, "verge": 7, "start": 60, "line": 106, "pole": -1, "grid": 20, "pit_straight": (-190, 205), "pit_ease": 60, "pit_window": (4095, 300), "tightest": 14, "smooth": 5,
-        "garages": {"style": "balconies", "front": 33.0, "depth": 44, "bays": 46, "bay": 7.0, "middle": 20, "lane": 14.9, "floors": 3, "boxes": 13, "yard": 34, "tower": 0, "flat": 3},
+        "garages": {"style": "balconies", "front": 37.4, "box": 28.6, "depth": 40, "bays": 46, "bay": 7.0, "middle": 24, "lane": 17.25, "floors": 3, "boxes": 13, "yard": 34, "tower": 0, "flat": 3},
         "tones": {"TREES_LEAF": (66, 88, 46), "GRASS_A": (84, 98, 50), "GRASS_B": (96, 100, 58)}, "dry": 0.6,
         "bank": (12, 50), "height_smooth": 40, "cars": 700, "parked": 0.6, "pitched_below": 0,
         "paints": {"MEMBRANE": (222, 146, 78), "COPPER_SHELL": (150, 104, 74), "GIRDER_BLUE": (28, 62, 150), "ROOF_RED": (182, 62, 48), "SIGNAL_YELLOW": (226, 184, 34), "STAR_ROOF": (226, 226, 222)}, "camps": 0, "belts": {"none": 6, "scrim": 0.6}, "board_share": 1.0, "rail_rest": 6, "wall_boards": 5, "fence_walls": True,
