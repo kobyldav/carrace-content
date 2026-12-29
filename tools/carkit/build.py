@@ -100,10 +100,10 @@ def whole_body(lower, swells, front, rear, cabin, wheels, lips=(.014, .014), lip
 class Cuts(Skin):
     """The usual openings of a car, one line each."""
 
-    def houses(self, wheels):
+    def houses(self, wheels, inner=0.0):
         for i, (z, y, r, _) in enumerate(wheels):
             v = self.parts["paint"]["vertices"]
-            self.take_value("house%d" % i, "paint", np.hypot(v[:, 2] - z, v[:, 1] - y) - r - .006, None, "LINER")
+            self.take_value("house%d" % i, "paint", np.hypot(v[:, 2] - z, v[:, 1] - y) - r - .006 if not inner else np.maximum(np.hypot(v[:, 2] - z, v[:, 1] - y) - r - .006, inner - np.abs(v[:, 0])), None, "LINER")
 
     def windscreen(self, shape, low=.85, back=.15, band=.026, steep=-.2):
         self.take("frit", "paint", shape, FRONT, glazing_front(back, low, steep), "TRIM_GLOSS")

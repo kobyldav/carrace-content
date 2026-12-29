@@ -77,6 +77,21 @@
       "preview_id": "bca52a02f2539d43"
     },
     {
+      "key": "car-harlan-lm6",
+      "kind": "cars",
+      "title": "Harlan LM6",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a mid-engined coupe with a twin-turbo V6 and flying buttresses. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1983126,
+      "sha256": "b2da0150857d0451912dc130672a713d73eb78a1a0de3f46b5c0ae38fa068b54",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-harlan-lm6-b2da0150857d.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-harlan-lm6.jpg",
+      "preview_id": "426561fb5b165f3c"
+    },
+    {
       "key": "car-harlan-s500",
       "kind": "cars",
       "title": "Harlan S500",

@@ -82,6 +82,39 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-falke-g8-sport/spoiler` | 8:1 | roof spoiler, upper side |  |
 | 30 | `car-falke-g8-sport/tailgate` | 4:1 | tailgate below the window, both sides |  |
 
+## Harlan LM6 (`car-harlan-lm6`)
+
+![Numbered places on the Harlan LM6](cars/car-harlan-lm6.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-harlan-lm6/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-harlan-lm6/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-harlan-lm6/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-harlan-lm6/mouth` | 4:1 | small plate in the grille |  |
+| 5 | `car-harlan-lm6/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 25 | `car-harlan-lm6/wing-front` | 4:1 | front wing before the door, both sides |  |
+| 7 | `car-harlan-lm6/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 8 | `car-harlan-lm6/door-number` | 1:1 | door, start number field, both sides |  |
+| 9 | `car-harlan-lm6/door-large` | 4:1 | door, large field, both sides |  |
+| 10 | `car-harlan-lm6/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-harlan-lm6/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-harlan-lm6/roof` | 4:1 | roof |  |
+| 13 | `car-harlan-lm6/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 14 | `car-harlan-lm6/rear-window` | 8:1 | top edge of the rear window |  |
+| 15 | `car-harlan-lm6/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 16 | `car-harlan-lm6/wing-main` | 4:1 | rear wing, upper side |  |
+| 17 | `car-harlan-lm6/mirror` | 4:1 | door mirrors, both sides |  |
+| 18 | `car-harlan-lm6/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 19 | `car-harlan-lm6/buttress` | 4:1 | bridge between roof and rear wing, both sides |  |
+| 20 | `car-harlan-lm6/haunch-side` | 4:1 | rear wing before the wheel, both sides |  |
+| 21 | `car-harlan-lm6/haunch-low` | 4:1 | rear wing above the sill, both sides |  |
+| 22 | `car-harlan-lm6/lid-side` | 4:1 | front wing beside the bonnet duct, both sides |  |
+| 23 | `car-harlan-lm6/tail-low` | 4:1 | tail under the lamps, both sides |  |
+| 24 | `car-harlan-lm6/roof-front` | 8:1 | roof over the windscreen |  |
+| 26 | `car-harlan-lm6/lamp-under` | 4:1 | nose beside the badge, both sides |  |
+| 27 | `car-harlan-lm6/door-sill` | 4:1 | door above the sill, both sides |  |
+
 ## Harlan S500 (`car-harlan-s500`)
 
 ![Numbered places on the Harlan S500](cars/car-harlan-s500.jpg)
