@@ -735,6 +735,8 @@ class RealCircuit(dt.Details, Circuit):
         lane = whole(lane.difference(unary_union(off)).buffer(-0.8).buffer(0.8).simplify(0.2))
         self.service = unary_union([g for g in lines_of(lane) if g.area > 250])
         self.streets = unary_union([self.streets, self.service]).buffer(0)
+        if spec.get("bare"):          # no road there in reality
+            self.streets = whole(self.streets.difference(unary_union([Polygon(q) for q in spec["bare"]])))
         self.woods = self.cover(("forest", "wood"))
         if self.measured and "woods" in self.measured:
             plan = self.measured.data["woods"]
@@ -2640,12 +2642,11 @@ class RealCircuit(dt.Details, Circuit):
                     if j <= i + 1 or np.linalg.norm(points[i:j + 1] - points[i] - share[:, None] * way, axis=1).max() < 0.2:
                         break
                 kept.append(j)
-            if self.own_level():          # the game refuses points closer than 2 m
-                far = [0]
-                for j in kept[1:]:
-                    if np.hypot(*(lane[j] - lane[far[-1]])) > 2.6:
-                        far.append(j)
-                kept = far
+            far = [0]          # the game refuses points closer than 2 m
+            for j in kept[1:]:
+                if np.hypot(*(lane[j] - lane[far[-1]])) > 2.6:
+                    far.append(j)
+            kept = far
             lane, high = lane[kept], high[kept]
             print("  pit lane points", len(lane))
         spot = lambda x, y, z: [round(float(x), 2), round(float(y) + RIDE, 2), round(float(z), 2)]

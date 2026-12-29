@@ -81,6 +81,7 @@ Steinfeld Ring, Rimal Sands and Azure Marina were measured again on complete map
 - Measured: white lines, heights, camber, bumps, run-off and paint, barriers, stands, masts, trees, props; at Azure Marina also the harbour, jetties and yachts. Camber is no longer an estimate on these three.
 - Azure Marina keeps the 2025 route. The reference has the route from before 2021, so the north hairpin (lap 1104 to 1248) and the long left at the marina (3484 to 3792) still come from aerial pictures.
 - Painted patterns, lettering and boards are our own designs in the measured places.
+- The pit lanes follow the reference as well (`lane_at`); the way in at Steinfeld Ring had been about 6 m off. The game drops a whole pit lane when two of its points lie closer than 2 m, so the builder keeps them 2.6 m apart.
 - Checked on a computer: nothing on the road, no dips, sponsor boards visible, races with rivals and pit stops in three game versions. Not on a phone.
 
 | Circuit | Draw calls mean / peak | Triangles mean / peak | Package |
