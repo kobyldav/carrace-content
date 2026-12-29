@@ -90,7 +90,7 @@ Steinfeld Ring, Rimal Sands and Azure Marina were measured again on complete map
 | track-rimal | 633 / 916 | 336k / 587k | 20.4 MB |
 | track-lagoon | 614 / 925 | 370k / 600k | 20.8 MB |
 
-29 December, not published:
+29 December, published the same day:
 - `tools/trackside.py` builds what stands and lies beside the road: measured gantries and footbridges, foam blocks, distance boards, DRS signs and lines, pictures painted on the ground. `tools/signage.py` holds the places for the three circuits. Every picture is a sponsor slot. Foam blocks and boards have no collision.
 - Barriers beside the main straights stand where they do on the maps; rails between two roads (pit exit, harbour, hotel) are `pitwalls` in the measured files.
 - The start line, pole side and height of the pit wall boards follow the maps too.
