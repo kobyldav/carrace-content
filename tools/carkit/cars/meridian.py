@@ -45,7 +45,10 @@ def shape():
     ramp = lambda p: smooth_step((p[:, 2] + .60) / 1.15)
     flank = lambda p: np.clip((np.abs(p[:, 0]) - .72) / .1, 0, 1)
     return whole_body(lower, [], front, rear, cabin, WHEELS, lips=(.014, .014), nose_k=.06, tail_k=.035, cabin_k=.03, marks=[
-        hollow(scoop, SIDE, .105, ramp, .045), arch(FZ, FR, .40, .010, .09, flank), arch(RZ, RR, .41, .010, .09, flank)])
+        hollow(scoop, SIDE, .105, ramp, .045), arch(FZ, FR, .40, .015, .065, flank), arch(RZ, RR, .41, .015, .065, flank),
+        # Folds along the front wing, over the haunch and across the tail.
+        crest([(.62, -2.02), (.735, -1.70), (.765, -1.335), (.745, -.90)], TOP, .012, .16, .06, lambda p: (p[:, 1] > .5) * 1.0),
+        crest([(.70, .800), (1.00, .845), (1.335, .862), (1.80, .825), (2.10, .775)], SIDE, .012, .15, .06, flank)])
 
 
 LAMP, LAMP_WAY = (.700, .530, -2.02), (.42, .55, -.72)

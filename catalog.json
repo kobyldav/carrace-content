@@ -10,11 +10,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a front-engined GT3 race car with a large naturally aspirated V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1852404,
-      "sha256": "4de0449ccd7545a7ef4b6ff8f2d16acde72d98c12929847c35a2960ef5bb320a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-albrecht-gt3-4de0449ccd75.zip",
+      "bytes": 1822065,
+      "sha256": "ca59d4c8b142d51faa4959b23ec49e301afb3f2e0b29ef5b5a738e86b57fbff0",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-albrecht-gt3-ca59d4c8b142.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-albrecht-gt3.jpg",
-      "preview_id": "8c020c061fc7f86a"
+      "preview_id": "28d9e5f30d7a2c87"
     },
     {
       "key": "car-classic-racer",
@@ -100,11 +100,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a all-wheel drive coupe with a twin-turbo V6. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1976134,
-      "sha256": "86025164915915854e50892569cae0833aa8897df740b04c5530e104c5402c7a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-860251649159.zip",
+      "bytes": 1962515,
+      "sha256": "c0ceed3768ef692b7bbe33387429aeab28684603ca4dc4829fe7d73fd7d86444",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-kaido-gx-r-c0ceed3768ef.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-kaido-gx-r.jpg",
-      "preview_id": "2e4749c475513537"
+      "preview_id": "c1c8dffc73a566ca"
     },
     {
       "key": "car-kestra-c3-cs",
@@ -145,11 +145,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1908312,
-      "sha256": "1584d4397ee1f50b7bf0c880596c77c51cb1e7426d89e6eaa1429e30cbe87a6a",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-s65-gt3-1584d4397ee1.zip",
+      "bytes": 1875010,
+      "sha256": "33a48f6ccce60808b4cf23d7fa1d940d7ab6c78f300cfd663c030ef931abb835",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-meridian-s65-gt3-33a48f6ccce6.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-meridian-s65-gt3.jpg",
-      "preview_id": "19e60f9733456323"
+      "preview_id": "7e879df00bb9ea69"
     },
     {
       "key": "car-meridian-v10",
@@ -175,11 +175,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a rear-engined road-legal track car with a naturally aspirated flat six. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 2005271,
-      "sha256": "0763a5b98a3f966a985f2d083ed138bcd7364559aaad80637200d3bd01fec655",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-0763a5b98a3f.zip",
+      "bytes": 1988795,
+      "sha256": "9a284eed6e02f3b186a19f520f622e2b92b324b2a645fb7cffabeee75d67608a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-norden-rs-9a284eed6e02.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-norden-rs.jpg",
-      "preview_id": "e34fbebe4c0b3063"
+      "preview_id": "6090f94378b3feab"
     },
     {
       "key": "car-norden-turbo",
@@ -205,11 +205,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a twin-turbo flat-plane V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1863998,
-      "sha256": "444aed25dca1cc3b899dfebe34bd0ae5a09f12b15c88ca21f902e897b676c306",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r48-gt3-444aed25dca1.zip",
+      "bytes": 1832877,
+      "sha256": "208cee223e473d64416f503f62ac5d43e574185d4a2de22035c29b0bac0a67fe",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-rosetti-r48-gt3-208cee223e47.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-rosetti-r48-gt3.jpg",
-      "preview_id": "b9653ba6086c718f"
+      "preview_id": "4c181d9a323655af"
     },
     {
       "key": "car-selva",
@@ -265,11 +265,11 @@
       "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
       "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a naturally aspirated V10. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
       "min_version": 1,
-      "bytes": 1817097,
-      "sha256": "f5665187427bd0771f166b2a8ebcf6a467a8b149e8633e3bc8e1c9c54af3d950",
-      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-v10-gt3-f5665187427b.zip",
+      "bytes": 1790741,
+      "sha256": "9da99e338a24ac60ee891e7a267a8be50ca453e65de5e895da60ff4738985e19",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-vantero-v10-gt3-9da99e338a24.zip",
       "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-vantero-v10-gt3.jpg",
-      "preview_id": "8126089275858b05"
+      "preview_id": "09ebe3674e65c711"
     },
     {
       "key": "track-aldermoor",

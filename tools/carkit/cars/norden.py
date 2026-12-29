@@ -68,8 +68,11 @@ def shape():
 
     # Lips round the wheel openings, the blade in the door behind the front wheel.
     flank = lambda p: np.clip((np.abs(p[:, 0]) - .74) / .1, 0, 1) * np.clip((.90 - p[:, 1]) / .1, 0, 1)
-    skin = dressed(body, arch(FZ, FR, .395, .012, .075, flank), arch(RZ, RR, .41, .012, .075, flank),
-                   crest([(-.86, .60), (-.55, .640), (-.05, .672), (.30, .690)], SIDE, .013, .16, .035, flank, .25))
+    skin = dressed(body, arch(FZ, FR, .395, .016, .060, flank), arch(RZ, RR, .41, .016, .060, flank),
+                   crest([(-.86, .60), (-.55, .640), (-.05, .672), (.30, .690)], SIDE, .013, .16, .035, flank, .25),
+                   # The front wings stand up as long ridges beside the bonnet, the haunch as a soft fold.
+                   crest([(.60, -1.55), (.635, -1.30), (.655, -1.05), (.665, -.85)], TOP, .013, .16, .06, lambda p: (p[:, 1] > .6) * 1.0),
+                   crest([(.45, .790), (.85, .845), (1.23, .868), (1.65, .835)], SIDE, .012, .15, .06, lambda p: np.clip((np.abs(p[:, 0]) - .70) / .1, 0, 1)))
     arches = [cylinder((.98, FR, FZ), .378, .42), cylinder((1.0, RR, RZ), .392, .44)]
     return mirror(cut(skin, *arches, k=.008))
 
@@ -145,6 +148,13 @@ def bodywork(cell=.006):
     s.take("louvre", "paint", louvre, SIDE, lambda v, n: (v[:, 0] > .70) & (n[:, 0] > .1), "TRIM_GLOSS")
     s.sink("louvre", .022, "TRIM_GLOSS", "TRIM_GLOSS")
 
+    # --- bare carbon on bonnet and roof, a pinstripe along the doors
+    s.take("bonnet", "paint", outline([(-.3, -1.985), (.300, -1.975), (.372, -1.80), (.445, -1.30), (.515, -.955), (-.3, -1.050)], r=.03), TOP, from_above(.45, .3), "CARBON_FIBER")
+    s.take("roof", "paint", outline([(-.3, -.40), (.430, -.38), (.455, 0), (.455, .45), (.44, .72), (-.3, .74)], r=.03), TOP, lambda v, n: (v[:, 1] > 1.13) & (n[:, 1] > .5), "CARBON_FIBER")
+    low = right_side(.6, .1)
+    s.take("side_line", "paint", outline([(-.62, .255), (.72, .262), (.735, .290), (-.62, .272)], r=.002), SIDE, low, "STRIPE")
+    s.take("rear_low", "paint", outline([(1.58, .04), (1.60, .165), (1.75, .215), (2.4, .40), (2.4, .04)], r=.01), SIDE, lambda v, n: (n[:, 1] < .2) & (v[:, 2] > 1.5), "TRIM")
+
     # --- tail
     tail_dark = outline([(-.3, .470), (.56, .470), (.72, .465), (.785, .42), (.80, .31), (.95, .25), (1.05, .05), (-.3, .05)], r=.012)
     s.take("tail_dark", "paint", tail_dark, FRONT, lambda v, n: (v[:, 2] > 1.72) & (n[:, 2] > -.2), "TRIM")
@@ -197,7 +207,7 @@ def fittings(field):
         c = onto(field, [[.235 - .012 * k, 0, -1.78 + .075 * k]], -2, 1.5, 1)[0][0] - [0, .014, 0]
         half.append(block((.21 - .035 * k, .004, .045), "TRIM_GLOSS", .0015, 1, c, rotation(x=-30)))
     # Mirror, handle, wipers.
-    half += mirror_unit((.975, .955, -.395), (.235, .125, .085), (.785, .880, -.44), arm="TRIM_GLOSS")
+    half += mirror_unit((.975, .955, -.395), (.235, .125, .085), (.785, .880, -.44), shell="CARBON_FIBER", arm="TRIM_GLOSS")
     half += handle(field, .255, .735, length=.22)
     whole += wiper(field, (-.30, -.905), (.32, -.80)) + wiper(field, (.22, -.905), (.60, -.60))
     # Tail: grille slats, duck tail, diffuser with fins, two pipes in the middle.
@@ -212,7 +222,7 @@ def fittings(field):
     half.append(outward_strip(sheet(np.array(rows), "BODYPAINT", sharp=50)))
     for x in (.12, .27, .42, .57):
         half.append(side_plate([(1.78, .125), (2.02, .135), (2.17, .20), (2.19, .30), (1.95, .19), (1.78, .16)], x, .006, "CARBON_FIBER", .002))
-    whole.append(sheet(np.array([[(x, .115, 1.70), (x, .13, 1.90), (x, .20, 2.10 - .12 * (x / .8) ** 2), (x, .335, 2.215 - .20 * (x / .8) ** 2)] for x in np.linspace(-.78, .78, 13)]), "CARBON_FIBER"))
+    whole.append(sheet(np.array([[(x, .115, 1.70), (x, .13, 1.90), (x, .20, 2.10 - .12 * (x / .8) ** 2), (x, .325, 2.190 - .24 * (x / .8) ** 2)] for x in np.linspace(-.73, .73, 13)]), "CARBON_FIBER"))
     for x in (-.062, .062):
         whole += pipe((x, .238, 2.215), .050, .20)
     whole.append(block((.25, .13, .05), "TRIM_GLOSS", .03, 3, (0, .238, 2.13)))
@@ -404,7 +414,7 @@ PICTURES = {
     "gauge": textures.dial(10000, 1000, 250, 9000, "1/min x 1000", digits=1000, face=(232, 184, 20), ink=(18, 18, 18), name="RS"),
     "badge": textures.badge("NORDEN", "N"), "script": textures.script("NORDEN RS"),
 }
-LOOK = {"BODYPAINT": ((.78, .79, .80), .05, .22), "RIM": ((.42, .27, .07), .85, .30)}
+LOOK = {"BODYPAINT": ((.78, .79, .80), .05, .22), "STRIPE": ((.62, .012, .015), 0, .5), "RIM": ((.42, .27, .07), .85, .30)}
 
 PHYSICS = {
     "radius": .3585, "front_radius": FR, "rear_radius": RR, "front_z": FZ, "rear_z": RZ, "front_half_track": FT, "rear_half_track": RT, "front_width": FW, "rear_width": RW,

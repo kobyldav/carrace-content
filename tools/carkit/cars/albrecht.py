@@ -119,7 +119,7 @@ def fittings(field):
         top = float(np.interp(x, [0, .27, .41, .50, .55], [.584, .573, .550, .487, .42]))
         low = float(np.interp(x, [0, .20, .47, .55], [.338, .342, .352, .380]))
         q = on_surface(field, [(x, y, -2.8) for y in np.linspace(low, top, 5)], (0, 0, 1), 0, 1.2) + [0, 0, .012]
-        half.append(sweep([(-.0045, -.016), (.0045, -.016), (.003, .010), (-.003, .010)], q, "CHROME", up=(0, 0, -1), sharp=50))
+        half.append(sweep([(-.0045, -.016), (.0045, -.016), (.003, .010), (-.003, .010)], q, "SATIN_TRIM", up=(0, 0, -1), sharp=50))
     from ..cabin import turned
     ring = placed(turned(lathe([(-.03, .082), (.004, .082), (.010, .076), (.010, .070), (0, .068)], "CHROME", 36, axis=2)), (0, .462, -2.375), rotation(x=-14) @ rotation(y=180))
     whole.append(ring)
