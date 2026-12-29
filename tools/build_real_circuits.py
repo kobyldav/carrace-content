@@ -2417,6 +2417,7 @@ class RealCircuit(dt.Details, Circuit):
             top = max(q["vertices"][:, 1].max() for parts in tree.values() for q in parts)
             reach = max(np.percentile(np.hypot(q["vertices"][:, 0], q["vertices"][:, 2]), 97) for parts in tree.values() for q in parts) * high / top
             broad = np.clip(wide * self.spec["trees"].get("full", 1.0) / 2 / reach, 0.6, 1.5)          # as wide as it is there
+            broad = max(min(broad, (self.road.distance(Point(p)) - 0.8) / reach), 0.3)          # no bough at the height of a car over the road
             for parts in tree.values():
                 for q in parts:
                     q["vertices"][:, :3] *= np.array([broad, 1, broad]) * high / top

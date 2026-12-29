@@ -5,6 +5,7 @@ import numpy as np
 import places as pl
 import scenery as sc
 import valle as vl
+import park as pk
 def bridge(slot, at, place, **more):
     return {"slot": slot, "kind": "bridge", "at": at, "place": place, **more}
 def row(slot, start, end, side, place):
@@ -21,24 +22,24 @@ def hairpin(raw):
 MORE = {
     # Fast lap through the old park of a palace, with the ruins of a banked oval beside it.
     "track-verdano": {
-        "daylight": True, "uneven": 0.004, "pit_grade": 0.0053, "aside": 2.1, "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 1, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
+        "daylight": True, "uneven": 0.004, "pit_grade": 0.0053, "aside": 2.1, "turns": [662, 714, 1180, 1874, 1926, 2290, 2612, 3682, 3784, 3878, 5024], "hills": 4, "names": 0, "avenues": {"kind": "TREE_ROWAN", "gap": 16, "count": 200}, "loops_off": [19982933, 19983025, 34404638, 34404729, 34404730, 231256008, 231256009, 725687994, 725687995, 1313097098, 1313098145, 1313098146],
         "code": "monza", "origin": (9.2809913, 45.6178223), "straight": ((9.2807694, 45.616193), (9.2814093, 45.6206107)), "height_limits": (100, 1500), "near": 1600, "middle": (480, 480),
         "lap": [19842206, 179968242, 179968264, 179968220, 179968262, 179968245, 179968263, 179968229, 179968251, 179968230, 179968252, 179968228, 1443867792, 1443867793, 179968254, 179968226, 179968249, 179968239, 179968257, 179968234], "pit": [38168747],
         "name": "Parco Verdano", "seed": 141, "width": 10.0, "radius": 1350, "verge": 8, "start": 86, "line": 128, "grid": 20, "pit_straight": (-300, 135), "pit_ease": 60, "tightest": 18, "smooth": 5,
         "garages": {"style": "flat", "lean": 0.4, "fins": False, "front": 27.5, "depth": 24, "bays": 36, "bay": 6.55, "middle": -57, "lane": 19.5, "floors": 2, "boxes": 13, "yard": 58, "tower": 0},
         "remove": [(-55, 40), (115, 40), (-150, 40), (-20, 40), (30, 40), (90, 40)],
         "tones": {"TREES_LEAF": (66, 88, 46), "GRASS_A": (72, 88, 46), "GRASS_B": (78, 92, 50)}, "dry": 0.3, "humps": [(655, 730), (1870, 1935)], "board_share": 0.45,
-        "stand_options": {(-40, -32): {"roof": True, "depth": 24}, (120, -38): {"roof": True, "depth": 24}, (840, -40): {"depth": 26}, (-305, -30): {"depth": 18}},
+        "stand_options": {(12, -32): {"make": pk.long_stand, "depth": 19}, (216, -32): {"make": pk.long_stand, "depth": 19}, (-622, 290): {"make": pk.low_stand, "depth": 15}, (247, 238): {"make": pk.small_stand, "depth": 11}, (182, 241): {"make": pk.small_stand, "depth": 11}, (840, -40): {"depth": 26}, (-305, -30): {"make": pk.low_stand, "depth": 17}},
         "brake_boards": [(630, -1), (1845, 1), (2220, -1), (2575, -1), (3650, 1), (4830, -1)],
         "screens": [(700, 1, 13, 9), (1990, -1, 11, 8), (2420, 1, 11, 8), (3990, -1, 11, 8), (4980, 1, 13, 9), (5560, -1, 11, 26)],
-        "flag_rows": [(60, 300, -1, 2.5), (5290, 5420, -1, 2.5), (3960, 4060, -1, 2.5)], "villages": [(1700, 1790, 1, 14), (4120, 4210, 1, 14)], "drs": [(5480, -1), (2960, 1), (3000, -1)],
-        "belts": {"none": 2, "scrim": 1, "TREE_OAK": 8, "TREE_ROWAN": 4, "TREE_BUSH": 3, "cabins": 1}, "rows_back": (11.5, 18.0, 25.0), "camps": 3,
+        "flag_rows": [(60, 300, -1, 2.5), (5290, 5420, -1, 2.5), (3960, 4060, -1, 2.5)], "drs": [(5480, -1), (2960, 1), (3000, -1)],
+        "belts": {"none": 2, "scrim": 1, "TREE_OAK": 8, "TREE_ROWAN": 4, "TREE_BUSH": 3, "cabins": 1}, "rows_back": (11.5, 18.0, 25.0), "camps": 0, "paints": {"SOUND_WALL": (150, 116, 90), "STAIR_YELLOW": (226, 178, 40)}, "early": [pk.build],
         "bank": (12, 55), "height_smooth": 26, "cars": 900, "parked": 0.6,
         "trees": {"alone": 430, "known": 430, "full": 0.85, "detail": 60, "count": 5200, "space": 4.6, "canopy": 17, "loose": 0.001, "size": 1.35, "mix": {"TREE_OAK": 6, "TREE_ROWAN": 4, "TREE_BUSH": 1.6, "TREE_PINE": 0.4}},
         "far": 8600, "far_look": {"wood": (44, 62, 34), "open": (104, 108, 74), "wood_slope": (0.05, 0.16), "bare": (1500, (110, 106, 98))},
-        "look": {"tyres": ((222, 222, 218), (28, 112, 66)), "asphalt": (64, 64, 66), "wall": (222, 224, 222), "teeth": (30, 110, 62), "scrim": ((22, 104, 58), (240, 240, 236), (196, 34, 42)), "flags": [("v", [(24, 128, 70), (240, 240, 236), (204, 36, 46)]), (204, 36, 46), (24, 128, 70)], "seats": [(176, 40, 44), (200, 204, 206), (40, 108, 70)], "tiles": (150, 84, 58),
-                 "house": (226, 206, 164), "house_b": (206, 160, 112), "steel": (54, 96, 74), "accent": (24, 100, 60), "bands": [(0, 1.6, (36, 104, 62)), (1.6, 1.8, (200, 200, 196)), (4.4, 7.4, (150, 30, 36)), (7.8, 8.6, (36, 104, 62))], "paint": ((150, 34, 36), (196, 196, 190)), "turf": (38, 96, 52), "canopy": (62, 78, 42)},
-        "oval": [[231256009, 34404638, 19983025, 1313098146, 1313098145], [1313097098, 19982933, 725687995, 725687994, 34404729, 34404730, 231256008]], "sights": [(lambda: pl.suite(0), 640, 1, 16, 0, 17), (lambda: pl.suite(1), 1780, -1, 16, 0, 17), (lambda: pl.suite(2), 3560, -1, 16, 0, 17), (lambda: pl.suite(3), 4760, 1, 16, 0, 17), (lambda: pl.suite(0), 2160, -1, 16, 0, 17), (lambda: pl.suite(1), 3920, 1, 16, 0, 17), (lambda: sc.church(False, 26), 2620, -1, 90, 0.4, 14), (lambda: pl.crane(38), 560, -1, 11, 1.1, 6), (lambda: pl.crane(44), 1900, -1, 11, 1.1, 6), (lambda: pl.crane(38), 2480, 1, 11, 1.1, 6), (lambda: pl.crane(40), 3800, 1, 11, 2, 6), (lambda: pl.crane(46), 4980, 1, 11, 1.1, 6)],
+        "look": {"tyres": ((36, 124, 74), (28, 104, 62)), "asphalt": (64, 64, 66), "wall": (34, 116, 68), "teeth": (28, 98, 58), "scrim": ((22, 104, 58), (240, 240, 236), (196, 34, 42)), "flags": [("v", [(24, 128, 70), (240, 240, 236), (204, 36, 46)]), (204, 36, 46), (24, 128, 70)], "seats": [(176, 40, 44), (200, 204, 206), (40, 108, 70)], "tiles": (150, 84, 58),
+                 "house": (226, 206, 164), "house_b": (206, 160, 112), "steel": (198, 202, 202), "roof": (212, 215, 216), "accent": (24, 100, 60), "bands": [(0, 1.6, (36, 104, 62)), (1.6, 1.8, (200, 200, 196)), (4.4, 7.4, (150, 30, 36)), (7.8, 8.6, (36, 104, 62))], "paint": ((150, 34, 36), (196, 196, 190)), "turf": (38, 96, 52), "canopy": (62, 78, 42)},
+        "oval": [[231256009, 34404638, 19983025, 1313098146, 1313098145], [1313097098, 19982933, 725687995, 725687994, 34404729, 34404730, 231256008]], "sights": [(lambda: pl.suite(0), 640, 1, 16, 0, 17), (lambda: pl.suite(1), 1780, -1, 16, 0, 17), (lambda: pl.suite(2), 3560, -1, 16, 0, 17), (lambda: pl.suite(3), 4760, 1, 16, 0, 17), (lambda: pl.suite(0), 2160, -1, 16, 0, 17), (lambda: pl.suite(1), 3920, 1, 16, 0, 17), (lambda: sc.church(False, 26), 2620, -1, 90, 0.4, 14)],
         "landmarks": [], "tarmac": [], "gravel": [], "halls": [(-800, 20, 420, 300)],
         "structures": [(lambda: pl.covered_footbridge(16, 15), 4164, 0, 0, True), (lambda: pl.covered_footbridge(17, 15, roof=False), 4458, 0, 0, True), (pl.lane_tower, 327, -12.0, 0, True), (pl.lane_tower, 5523, -12.0, 0, True), (lambda: pl.glass_hall(118, 27, 19.5), 53, 38.5, 0, True),
                        (pl.round_podium, 5554, 17, 0, True), (lambda: pl.tent_roof(70, 20), 142, 33, 0, False),
