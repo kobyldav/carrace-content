@@ -1,0 +1,10 @@
+{
+  "key": "car-ashcombe-v8-gt3",
+  "kind": "cars",
+  "title": "Ashcombe V8 GT3",
+  "author": "kobyldav",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+  "changes": "Our own model, built from scratch: a front-engined GT3 race car with a twin-turbo V8. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+  "min_version": 1
+}

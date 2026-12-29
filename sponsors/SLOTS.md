@@ -45,6 +45,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-albrecht-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
 | 30 | `car-albrecht-gt3/mirror` | 4:1 | door mirrors, both sides |  |
 
+## Ashcombe V8 GT3 (`car-ashcombe-v8-gt3`)
+
+![Numbered places on the Ashcombe V8 GT3](cars/car-ashcombe-v8-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-ashcombe-v8-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-ashcombe-v8-gt3/mouth` | 4:1 | small plate in the grille |  |
+| 3 | `car-ashcombe-v8-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 4 | `car-ashcombe-v8-gt3/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 5 | `car-ashcombe-v8-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 6 | `car-ashcombe-v8-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 7 | `car-ashcombe-v8-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 8 | `car-ashcombe-v8-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 9 | `car-ashcombe-v8-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 10 | `car-ashcombe-v8-gt3/window` | 4:1 | rear side window, both sides |  |
+| 11 | `car-ashcombe-v8-gt3/roof` | 4:1 | roof |  |
+| 12 | `car-ashcombe-v8-gt3/roof-edge` | 8:1 | above the side window, both sides |  |
+| 13 | `car-ashcombe-v8-gt3/flank` | 1:1 | before the rear wheel, both sides |  |
+| 14 | `car-ashcombe-v8-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-ashcombe-v8-gt3/rear-window` | 8:1 | top edge of the rear window |  |
+| 16 | `car-ashcombe-v8-gt3/deck` | 8:1 | rear deck |  |
+| 17 | `car-ashcombe-v8-gt3/tail` | 8:1 | tail, upper field |  |
+| 18 | `car-ashcombe-v8-gt3/bumper-rear` | 8:1 | rear bumper, middle |  |
+| 19 | `car-ashcombe-v8-gt3/tail-side` | 4:1 | tail, outside, both sides |  |
+| 20 | `car-ashcombe-v8-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 21 | `car-ashcombe-v8-gt3/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 22 | `car-ashcombe-v8-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 23 | `car-ashcombe-v8-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+| 24 | `car-ashcombe-v8-gt3/lid-side` | 4:1 | bonnet beside the band, both sides |  |
+| 25 | `car-ashcombe-v8-gt3/chin` | 4:1 | nose above the mouth, both sides |  |
+| 26 | `car-ashcombe-v8-gt3/cheek` | 4:1 | front bumper under the headlamp, both sides |  |
+| 27 | `car-ashcombe-v8-gt3/shoulder` | 4:1 | top of the rear wing, both sides |  |
+
 ## Falke G8 Sport (`car-falke-g8-sport`)
 
 ![Numbered places on the Falke G8 Sport](cars/car-falke-g8-sport.jpg)
