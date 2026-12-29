@@ -303,6 +303,43 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-kestra-c3-cs/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
 | 29 | `car-kestra-c3-cs/door-rear` | 4:1 | door, second row, both sides |  |
 
+## Lavena D4 Rally (`car-lavena-d4-rally`)
+
+![Numbered places on the Lavena D4 Rally](cars/car-lavena-d4-rally.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-lavena-d4-rally/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-lavena-d4-rally/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-lavena-d4-rally/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-lavena-d4-rally/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 5 | `car-lavena-d4-rally/door-number` | 1:1 | door, start number field, both sides |  |
+| 6 | `car-lavena-d4-rally/door-large` | 4:1 | door, large field, both sides |  |
+| 7 | `car-lavena-d4-rally/door-top` | 8:1 | door, below the window, both sides |  |
+| 8 | `car-lavena-d4-rally/door-low` | 8:1 | door, lower edge, both sides |  |
+| 9 | `car-lavena-d4-rally/window` | 4:1 | rear side window, both sides |  |
+| 10 | `car-lavena-d4-rally/roof` | 4:1 | roof |  |
+| 11 | `car-lavena-d4-rally/roof-edge` | 8:1 | above the side window, both sides |  |
+| 12 | `car-lavena-d4-rally/flank` | 1:1 | before the rear wheel, both sides |  |
+| 13 | `car-lavena-d4-rally/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 14 | `car-lavena-d4-rally/rear-window` | 8:1 | top edge of the rear window |  |
+| 15 | `car-lavena-d4-rally/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 16 | `car-lavena-d4-rally/tail-side` | 4:1 | tail, outside, both sides |  |
+| 17 | `car-lavena-d4-rally/mirror` | 4:1 | door mirrors, both sides |  |
+| 18 | `car-lavena-d4-rally/nose` | 8:1 | front bumper between the openings |  |
+| 19 | `car-lavena-d4-rally/lip` | 8:1 | front spoiler under the grid |  |
+| 20 | `car-lavena-d4-rally/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 21 | `car-lavena-d4-rally/bumper-side-top` | 4:1 | front wing before the wheel, both sides |  |
+| 22 | `car-lavena-d4-rally/door-rear` | 4:1 | front door, second row, both sides |  |
+| 23 | `car-lavena-d4-rally/door-rear-top` | 8:1 | rear door under the window, both sides |  |
+| 24 | `car-lavena-d4-rally/door-rear-low` | 4:1 | rear door, bottom row, both sides |  |
+| 25 | `car-lavena-d4-rally/flare-front` | 1:1 | front flare before the door, both sides |  |
+| 26 | `car-lavena-d4-rally/flare-rear` | 4:1 | rear flare over the wheel, both sides |  |
+| 27 | `car-lavena-d4-rally/window-door` | 4:1 | front door window, both sides |  |
+| 28 | `car-lavena-d4-rally/tail-low` | 8:1 | rear bumper, middle |  |
+| 29 | `car-lavena-d4-rally/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 30 | `car-lavena-d4-rally/roof-front` | 4:1 | roof over the windscreen |  |
+
 ## Meridian S65 GT3 (`car-meridian-s65-gt3`)
 
 ![Numbered places on the Meridian S65 GT3](cars/car-meridian-s65-gt3.jpg)

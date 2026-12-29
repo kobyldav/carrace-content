@@ -239,6 +239,11 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
         out += around(spoke([(.045, .034, f + d, f + d + .05, .005, 0), (.088, .062, f + d, f + d + .045, .005, 0), (q * .60, .048, f + d, f + d + .040, .005, 0), (q * .82, .046, f + d, f + d + .036, .005, 0)], group, material), 5)
         out.append(ring_facing([(f + d + .040, q * .77), (f + d + .002, q * .775), (f + d - .001, q * .79), (f + d - .001, q * .92), (f + d - .012, q * .955), (f + d + .02, q - .004)], material, group))
         out += bolts(f + d + .012, q * .865, 30, group, "STEEL", .0042)
+    elif style == "vanes18":         # many slim straight arms around a drilled centre
+        from .wheel import bolts
+        out += around(spoke([(q * .36, .0085, f + d * .9, f + d + .04, .003, 0), (q * .68, .0070, f + d * .62, f + d * .62 + .034, .003, 0), (q - .005, .0095, f + .002, f + .034, .003, 0)], group, material), 18)
+        out.append(ring_facing([(f + d + .04, .050), (f + d, .056), (f + d - .003, q * .30), (f + d * .9, q * .39), (f + d * .9 + .03, q * .41)], material, group))
+        out += bolts(f + d - .002, q * .345, 9, group, "BLACK", .008)
     elif style == "star10":          # ten straight spokes in pairs, road car
         for s in (-1, 1):
             out += around(spoke([(.050, .014, f + d, f + d + .05, .005, s * .016), (q * .55, .012, f + d * .55, f + d * .55 + .038, .005, s * .030), (q - .005, .015, f, f + .036, .005, s * .036)], group, material), 5)
