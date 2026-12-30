@@ -185,18 +185,18 @@ EMBLEMS = [("BADGE_DECAL", (0, .612, -2.40), (0, 0, -1), .090, 0), ("SCRIPT_DECA
 SPONSORS = usual_places(dict(
     fz=FZ, rz=RZ, screen=(1.262, -.12, .86), lid=(.80, -1.52, .44), lid2=(.90, -1.05, .56), nose=(.300, -2.2, .001), nose_way=(0, .5, -.8), mouth=(.250, -2.2, .001), bumper=(.60, .345, -2.0, .001), arch=(.84, .77, -1.24, .001), behind=(.84, .600, -.86, .001), behind2=(.84, .39, -.86, .001),
     number=(.570, -.33, .26), door=(.560, .16, .44), top=(.795, -.26, .40), low=(.460, -.18, .34), skirt=(.255, .02, .70), window=(1.110, .28, .26, 0), roof=(1.345, .55, .44), rail=(.565, 1.305, .35, .46), flank=(.560, .95, .001), flank2=(.86, .82, .001), haunch=(.80, .690, 1.62, .001), corner=(.500, 1.65, .24),
-    glass=(1.170, 1.40, .56), glass_way=(0, .7, .7), deck=(.930, 1.78, .001), tail=(.470, 2.3, .60), plate=(.712, 2.35, .40), tail_side=(.70, .500, 2.4, .20), wing=(1.260, 2.02, .001), endplate=(.90, 1.180, 1.86, .13), mirror=(.905, .960, -.365, .12)))
+    glass=(1.170, 1.40, .56), glass_way=(0, .7, .7), deck=(.930, 1.78, .001), tail=(.470, 2.3, .60), plate=(.712, 2.35, .40), tail_side=(.56, .325, 2.4, .20), wing=(1.260, 2.02, .001), endplate=(.90, 1.180, 1.86, .13), mirror=(.905, .960, -.365, .12)))
 SPONSORS = [q for q in SPONSORS if q[3][0][2] > .01] + [
     ("nose", "snowplough under the lamps", "8:1", [((0, .275, -2.6), (0, .6, -1), .72, 0)]),
     ("nose-side", "snowplough, outer third, both sides", "1:1", [((.655, .275, -2.6), (0, .6, -1), .10, 0)], "both"),
     ("lip", "front lip", "8:1", [((0, .172, -2.6), (0, 0, -1), .44, 0)]),
     ("bumper-side", "front flare before the wheel, both sides", "1:1", [((1.3, .390, -1.56), (1, 0, 0), .16, 0)], "both"),
     ("wing-band", "front wing in the band, both sides", "4:1", [((1.3, .768, -1.30), (1, .1, 0), .001, 0)], "both"),
-    ("flare-front", "front flare over the wheel, both sides", "8:1", [((1.3, .690, -1.05), (1, .1, 0), .22, 0)], "both"),
+    ("flare-front", "front flare over the wheel, both sides", "8:1", [((1.3, .688, -1.16), (1, .1, 0), .15, 0)], "both"),
     ("flank-top", "rear wing in the band, both sides", "4:1", [((1.3, .790, 1.02), (1, .3, 0), .001, 0)], "both"),
     ("flare-rear", "rear flare over the wheel, both sides", "8:1", [((1.3, .735, 1.10), (1, 0, 0), .44, 0)], "both"),
     ("corner-low", "rear flare behind the wheel, second row, both sides", "4:1", [((1.3, .620, 1.65), (1, 0, 0), .24, 0)], "both"),
-    ("upright", "uprights of the rear wing, both sides", "1:1", [((.90, 1.050, 1.80), (1, 0, 0), .13, 0)], "both"),
+    ("upright", "uprights of the rear wing, both sides", "1:1", [((.90, 1.045, 1.80), (1, 0, 0), .09, 0)], "both"),
     ("roof-front", "roof over the windscreen, both sides", "1:1", [((.30, 1.5, .12), (0, 1, 0), .17, 0)], "both"),
     ("lid-side", "bonnet beside the middle, both sides", "4:1", [((.52, .9, -1.45), (.1, 1, -.15), .22, 0)], "both"),
 ]

@@ -182,7 +182,7 @@ def cockpit(field):
 
 
 PICTURES = {"tread": "slick", "tyre": ("VARGO", "320/710-18  SLICK", (240, 240, 236)), "drilled": False, "badge": textures.badge("KESTRA", "K", (20, 22, 26), (236, 238, 240), shape="round"), "script": textures.script("KESTRA C4 GT3", (225, 227, 230))}
-LOOK = {"BODYPAINT": ((.80, .81, .82), 0, .20), "BODYPAINT_SECOND": ((.015, .42, .52), .1, .22), "BODYPAINT_THIRD": ((.020, .035, .22), .1, .22), "STRIPE": ((.86, .085, .020), 0, .25), "RIM": ((.028, .028, .03), .7, .32), "LOCK": ((.02, .42, .55), .6, .3), "CAGE": ((.62, .63, .64), .2, .4), "CALIPER": ((.80, .17, .01), .1, .3), "BELT": ((.02, .05, .26), 0, .75), "STITCH": ((.86, .10, .03), 0, .8)}
+LOOK = {"BODYPAINT": ((.80, .81, .82), 0, .20), "BODYPAINT_SECOND": ((.015, .42, .52), .1, .22), "BODYPAINT_THIRD": ((.020, .035, .22), .1, .22), "STRIPE": ((.86, .085, .020), 0, .25), "RIM": ((.028, .028, .03), .7, .32), "LOCK": ((.02, .42, .55), .6, .3), "CAGE": ((.20, .21, .22), .3, .4), "CAGE_WHITE": ((.10, .10, .105), 0, .7), "CALIPER": ((.80, .17, .01), .1, .3), "BELT": ((.02, .05, .26), 0, .75), "STITCH": ((.86, .10, .03), 0, .8)}
 
 # Long and wide with the engine far back in its bay: steady over bumps and in fast corners, a little slow to change direction, and the turbo six pulls from low down.
 PHYSICS = base_physics(
@@ -193,15 +193,15 @@ PHYSICS = base_physics(
     brake_total=14500, brake_front=.605, asphalt_mu=1.545, curb_mu=1.17, load_sensitivity=.110, reference_load=3420, front_lat_grip=1.015, rear_lat_grip=1.045, rear_long_grip=1.13, axle_peak_slip=[.108, .108], axle_slide=[.93, .935], peak_slip_ratio=.110, front_relaxation=.215, rear_relaxation=.23,
     steering_lock_deg=32, aero_body_area=1.10, aero_front_area=1.42, aero_rear_area=1.90, aero_side_area=1.62)
 
-EMBLEMS = [("BADGE_DECAL", (0, .640, -2.45), (0, .8, -.6), .078, 0), ("SCRIPT_DECAL", (0, .700, 2.6), (0, .1, 1), .34, 0)]
+EMBLEMS = [("BADGE_DECAL", (0, .672, -2.30), (0, .8, -.6), .070, 0), ("SCRIPT_DECAL", (0, .700, 2.6), (0, .1, 1), .34, 0)]
 SPONSORS = usual_places(dict(
     fz=FZ, rz=RZ, screen=(1.170, -.10, .86), lid=(.80, -1.80, .30), lid2=(.95, -1.12, .60), nose=(.52, -2.4, .001), nose_way=(0, .5, -.86), mouth=(.215, -2.42, .001), bumper=(.42, -2.1, -2.2, .001), arch=(.95, .60, -1.72, .001), behind=(.95, .740, -.72, .001), behind2=(.95, .50, -.60, .001),
-    number=(.480, -.440, .27), door=(.450, .16, .54), top=(.790, -.10, .001), low=(.320, -.20, .40), skirt=(.165, .10, .60), window=(1.08, .92, .18, -13), roof=(1.33, .85, .40), rail=(.590, 1.150, .22, .001), flank=(.60, .84, .001), flank2=(.80, .90, .001), haunch=(.93, .93, 1.4585, .40), corner=(.60, 1.94, .18),
+    number=(.480, -.440, .27), door=(.450, .16, .54), top=(.790, -.10, .001), low=(.320, -.20, .40), skirt=(.165, .10, .60), window=(1.08, .92, .18, -13), roof=(1.33, .85, .40), rail=(.590, 1.150, .22, .001), flank=(.60, .84, .001), flank2=(.80, .90, .001), haunch=(.93, .93, 1.4585, .28), corner=(.60, 1.94, .18),
     glass=(1.16, 1.18, .56), deck=(1.0, 2.0, .60), deck_shape="8:1", tail=(.825, 2.6, .56), plate=(.640, 2.6, .40), plate_shape="8:1", tail_side=(.44, .80, 2.6, .20), wing=(1.28, 2.38, .60), flap=(1.29, 2.53, .58), endplate=(.93, 1.235, 2.40, .30), mirror=(1.030, .915, -.49, .11)))
 SPONSORS = [q for q in SPONSORS if q[3][0][2] > .01] + [
     ("lid-side", "bonnet over the front wheel, both sides", "4:1", [((.72, 1.0, -1.40), (.1, 1, -.1), .24, 90)], "both"),
     ("chin", "front bumper beside the nostrils, both sides", "1:1", [((.445, .365, -2.6), (.1, 0, -1), .070, 0)], "both"),
-    ("cheek", "front bumper under the duct, both sides", "4:1", [((.72, .285, -2.6), (.35, .1, -1), .20, 0)], "both"),
+    ("cheek", "front bumper under the duct, both sides", "4:1", [((.715, .300, -2.6), (.45, .1, -1), .13, 0)], "both"),
     ("bumper-side", "front bumper before the wheel, both sides", "1:1", [((1.2, .42, -1.95), (1, 0, -.25), .11, 0)], "both"),
     ("shoulder", "top of the rear wing, both sides", "4:1", [((.72, 1.2, 1.60), (.1, 1, 0), .24, 90)], "both"),
     ("roof-front", "roof before the coloured fields", "8:1", [((0, 1.5, .10), (0, 1, -.1), .001, 0)]),

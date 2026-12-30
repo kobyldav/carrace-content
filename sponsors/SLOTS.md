@@ -433,6 +433,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-kestra-c3-cs/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
 | 29 | `car-kestra-c3-cs/door-rear` | 4:1 | door, second row, both sides |  |
 
+## Kestra C4 GT3 (`car-kestra-c4-gt3`)
+
+![Numbered places on the Kestra C4 GT3](cars/car-kestra-c4-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-kestra-c4-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-kestra-c4-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-kestra-c4-gt3/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-kestra-c4-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 5 | `car-kestra-c4-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 6 | `car-kestra-c4-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 7 | `car-kestra-c4-gt3/skirt` | 8:1 | side skirt, both sides |  |
+| 8 | `car-kestra-c4-gt3/window` | 4:1 | rear side window, both sides |  |
+| 9 | `car-kestra-c4-gt3/roof` | 4:1 | roof |  |
+| 10 | `car-kestra-c4-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 11 | `car-kestra-c4-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 12 | `car-kestra-c4-gt3/rear-window` | 8:1 | top edge of the rear window |  |
+| 13 | `car-kestra-c4-gt3/deck` | 8:1 | rear deck |  |
+| 14 | `car-kestra-c4-gt3/tail` | 8:1 | tail, upper field |  |
+| 15 | `car-kestra-c4-gt3/bumper-rear` | 8:1 | rear bumper, middle |  |
+| 16 | `car-kestra-c4-gt3/tail-side` | 4:1 | tail, outside, both sides |  |
+| 17 | `car-kestra-c4-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 18 | `car-kestra-c4-gt3/wing-flap` | 8:1 | rear wing, seen from behind |  |
+| 19 | `car-kestra-c4-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 20 | `car-kestra-c4-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+| 21 | `car-kestra-c4-gt3/lid-side` | 4:1 | bonnet over the front wheel, both sides |  |
+| 22 | `car-kestra-c4-gt3/chin` | 1:1 | front bumper beside the nostrils, both sides |  |
+| 23 | `car-kestra-c4-gt3/cheek` | 4:1 | front bumper under the duct, both sides |  |
+| 24 | `car-kestra-c4-gt3/bumper-side` | 1:1 | front bumper before the wheel, both sides |  |
+| 25 | `car-kestra-c4-gt3/shoulder` | 4:1 | top of the rear wing, both sides |  |
+| 26 | `car-kestra-c4-gt3/flank-back` | 1:1 | rear wing behind the intake, both sides |  |
+| 27 | `car-kestra-c4-gt3/rear-quarter` | 1:1 | rear wing behind the wheel, both sides |  |
+
 ## Lavena D4 Rally (`car-lavena-d4-rally`)
 
 ![Numbered places on the Lavena D4 Rally](cars/car-lavena-d4-rally.jpg)

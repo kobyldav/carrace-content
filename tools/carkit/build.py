@@ -249,6 +249,8 @@ def star(style, rim, face_x, dish, group, material="RIM", second="RIM_SECOND"):
     elif style == "mesh":            # crossed net
         for s in (-1, 1):
             out += around(spoke([(.050, .010, f + d, f + d + .045, .003, 0), (q * .62, .008, f + d * .55, f + d * .55 + .03, .003, s * .036), (q - .005, .009, f + .001, f + .03, .003, s * .012)], group, material), 14)
+    elif style == "eight":           # eight round fingers, deep dish
+        out += around(spoke([(.040, .017, f + d, f + d + .05, .007, 0), (.080, .013, f + d - .012, f + d + .030, .008, 0), (q * .70, .0135, f + d * .42, f + d * .42 + .034, .008, 0), (q - .005, .020, f + .012, f + .044, .007, 0)], group, material), 8)
     elif style == "turbine":         # many short arms with dark pockets (city car)
         out += around(spoke([(.055, .030, f + d, f + d + .05, .006, 0), (.115, .022, f + d - .010, f + d + .035, .006, .006), (q - .005, .034, f, f + .034, .006, .030)], group, material), 5)
         out += around(spoke([(.060, .012, f + d + .004, f + d + .05, .003, .010), (q - .006, .012, f + .006, f + .034, .003, .072)], group, second), 5)

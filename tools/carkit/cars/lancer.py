@@ -164,7 +164,7 @@ def cockpit(field):
 
 
 PICTURES = {"tread": "semi", "tyre": ("VARGO", "235/45 R17  235/45 R17"), "gauge": textures.dial(9000, 1000, 250, 7800, "x1000 r/min", digits=1000, name="RAIJIN", face=(14, 14, 15)), "gauge_speed": textures.dial(280, 20, 10, None, "km/h", face=(14, 14, 15)), "badge": textures.badge("SANADA", "S", (150, 16, 20), (232, 234, 238), shape="shield"), "script": textures.script("RAIJIN IX", (205, 207, 212), (256, 64))}
-LOOK = {"BODYPAINT": ((.030, .042, .075), .55, .20), "RIM": ((.045, .046, .05), .75, .30), "STRIPE": ((.62, .03, .05), 0, .6), "CALIPER": ((.72, .02, .02), .2, .35), "BELT": ((.03, .03, .032), 0, .75), "STITCH": ((.60, .03, .04), 0, .8), "SEAT_ACCENT": ((.16, .018, .022), 0, .92), "SATIN_TRIM": ((.30, .30, .32), .9, .34)}
+LOOK = {"BODYPAINT": ((.012, .042, .185), .35, .17), "RIM": ((.40, .41, .43), .85, .28), "STRIPE": ((.62, .03, .05), 0, .6), "CALIPER": ((.72, .02, .02), .2, .35), "BELT": ((.03, .03, .032), 0, .75), "STITCH": ((.60, .03, .04), 0, .8), "SEAT_ACCENT": ((.16, .018, .022), 0, .92), "SATIN_TRIM": ((.30, .30, .32), .9, .34)}
 
 PHYSICS = base_physics(
     front_radius=FR, rear_radius=RR, front_z=FZ, rear_z=RZ, front_half_track=FT, rear_half_track=RT, front_width=FW, rear_width=RW, front_wheel_inertia=.98, rear_wheel_inertia=.96, mass=1485, front_share=.590, cg_height=.495,
