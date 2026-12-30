@@ -720,6 +720,43 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-rosetti-r48-gt3/light-pod` | 8:1 | front lip below the openings |  |
 | 30 | `car-rosetti-r48-gt3/bumper-rear` | 4:1 | rear bumper beside the exhaust, both sides |  |
 
+## Sanada Raijin IX (`car-sanada-raijin-ix`)
+
+![Numbered places on the Sanada Raijin IX](cars/car-sanada-raijin-ix.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-sanada-raijin-ix/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-sanada-raijin-ix/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-sanada-raijin-ix/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-sanada-raijin-ix/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 5 | `car-sanada-raijin-ix/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 6 | `car-sanada-raijin-ix/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 7 | `car-sanada-raijin-ix/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-sanada-raijin-ix/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-sanada-raijin-ix/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-sanada-raijin-ix/door-low` | 8:1 | door, lower edge, both sides |  |
+| 11 | `car-sanada-raijin-ix/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-sanada-raijin-ix/roof` | 4:1 | roof |  |
+| 13 | `car-sanada-raijin-ix/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-sanada-raijin-ix/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-sanada-raijin-ix/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 16 | `car-sanada-raijin-ix/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 17 | `car-sanada-raijin-ix/rear-window` | 8:1 | top edge of the rear window |  |
+| 18 | `car-sanada-raijin-ix/deck` | 8:1 | rear deck |  |
+| 19 | `car-sanada-raijin-ix/tail` | 8:1 | tail, upper field |  |
+| 20 | `car-sanada-raijin-ix/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 21 | `car-sanada-raijin-ix/tail-side` | 4:1 | tail, outside, both sides |  |
+| 22 | `car-sanada-raijin-ix/wing-main` | 4:1 | rear wing, upper side |  |
+| 23 | `car-sanada-raijin-ix/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 24 | `car-sanada-raijin-ix/mirror` | 4:1 | door mirrors, both sides |  |
+| 25 | `car-sanada-raijin-ix/door-rear` | 4:1 | front door, second row, both sides |  |
+| 26 | `car-sanada-raijin-ix/rear-door-low` | 4:1 | rear door, second row, both sides |  |
+| 27 | `car-sanada-raijin-ix/lip` | 8:1 | front lip below the mouth |  |
+| 28 | `car-sanada-raijin-ix/lid-side` | 4:1 | bonnet beside the vent, both sides |  |
+| 29 | `car-sanada-raijin-ix/wing-inner` | 1:1 | inner side of the wing uprights, both sides |  |
+| 30 | `car-sanada-raijin-ix/quarter` | 1:1 | rear bumper side, both sides |  |
+
 ## Stratton S8.R (`car-stratton-s8-r`)
 
 ![Numbered places on the Stratton S8.R](cars/car-stratton-s8-r.jpg)
