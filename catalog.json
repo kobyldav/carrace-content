@@ -32,6 +32,21 @@
       "preview_id": "96871a1489ab9f73"
     },
     {
+      "key": "car-auriga-s1-rally",
+      "kind": "cars",
+      "title": "Auriga S1 Rally",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a short four-wheel drive rally coupe with a turbocharged five-cylinder. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1772990,
+      "sha256": "798691527172e3380e2167ac3a88d7b3d1b9fd62d358f391c239462519228e50",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-auriga-s1-rally-798691527172.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-auriga-s1-rally.jpg",
+      "preview_id": "b878471e925ab010"
+    },
+    {
       "key": "car-auriga-v10-gt3",
       "kind": "cars",
       "title": "Auriga V10 GT3",

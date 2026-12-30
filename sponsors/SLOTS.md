@@ -79,6 +79,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 26 | `car-ashcombe-v8-gt3/cheek` | 4:1 | front bumper under the headlamp, both sides |  |
 | 27 | `car-ashcombe-v8-gt3/shoulder` | 4:1 | top of the rear wing, both sides |  |
 
+## Auriga S1 Rally (`car-auriga-s1-rally`)
+
+![Numbered places on the Auriga S1 Rally](cars/car-auriga-s1-rally.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-auriga-s1-rally/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-auriga-s1-rally/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-auriga-s1-rally/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-auriga-s1-rally/door-number` | 1:1 | door, start number field, both sides |  |
+| 5 | `car-auriga-s1-rally/door-large` | 4:1 | door, large field, both sides |  |
+| 6 | `car-auriga-s1-rally/door-top` | 8:1 | door, below the window, both sides |  |
+| 7 | `car-auriga-s1-rally/door-low` | 8:1 | door, lower edge, both sides |  |
+| 8 | `car-auriga-s1-rally/skirt` | 8:1 | side skirt, both sides |  |
+| 9 | `car-auriga-s1-rally/window` | 4:1 | rear side window, both sides |  |
+| 10 | `car-auriga-s1-rally/roof` | 4:1 | roof |  |
+| 11 | `car-auriga-s1-rally/roof-edge` | 8:1 | above the side window, both sides |  |
+| 12 | `car-auriga-s1-rally/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 13 | `car-auriga-s1-rally/rear-window` | 8:1 | top edge of the rear window |  |
+| 14 | `car-auriga-s1-rally/tail` | 8:1 | tail, upper field |  |
+| 15 | `car-auriga-s1-rally/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 16 | `car-auriga-s1-rally/tail-side` | 4:1 | tail, outside, both sides |  |
+| 17 | `car-auriga-s1-rally/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 18 | `car-auriga-s1-rally/mirror` | 4:1 | door mirrors, both sides |  |
+| 19 | `car-auriga-s1-rally/nose` | 8:1 | snowplough under the lamps |  |
+| 20 | `car-auriga-s1-rally/nose-side` | 1:1 | snowplough, outer third, both sides |  |
+| 21 | `car-auriga-s1-rally/lip` | 8:1 | front lip |  |
+| 22 | `car-auriga-s1-rally/bumper-side` | 1:1 | front flare before the wheel, both sides |  |
+| 23 | `car-auriga-s1-rally/flare-front` | 8:1 | front flare over the wheel, both sides |  |
+| 24 | `car-auriga-s1-rally/flare-rear` | 8:1 | rear flare over the wheel, both sides |  |
+| 25 | `car-auriga-s1-rally/corner-low` | 4:1 | rear flare behind the wheel, second row, both sides |  |
+| 26 | `car-auriga-s1-rally/upright` | 1:1 | uprights of the rear wing, both sides |  |
+| 27 | `car-auriga-s1-rally/roof-front` | 1:1 | roof over the windscreen, both sides |  |
+| 28 | `car-auriga-s1-rally/lid-side` | 4:1 | bonnet beside the middle, both sides |  |
+
 ## Auriga V10 GT3 (`car-auriga-v10-gt3`)
 
 ![Numbered places on the Auriga V10 GT3](cars/car-auriga-v10-gt3.jpg)
