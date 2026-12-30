@@ -2,7 +2,8 @@
 
 Usage: python tools/take_shop_orders.py [--check]
 
-An entry from the shop is known by its pictures, objednavka-<number>-<shape>;
+An entry from the shop is known by its pictures, objednavka-<number>-<shape>,
+with a number at the end for the second and further advertisements of one order;
 entries written by hand are never touched. An order that is cancelled or over
 disappears from the list again. An order that does not fit, for example because
 its place was sold by hand, is left out with a warning and the others go on.
@@ -19,7 +20,7 @@ from pathlib import Path
 
 SHOP = os.environ.get("SHOP_URL", "https://apex-verity-reklama.nasa12omg.workers.dev")
 FOLDER = Path(__file__).resolve().parent.parent / "sponsors"
-OURS = re.compile(r"objednavka-\d+-(8x1|4x1|1x1)")
+OURS = re.compile(r"objednavka-\d+-(8x1|4x1|1x1)(-\d{1,2})?")
 MOST = 2 * 1024 * 1024
 
 
