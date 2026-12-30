@@ -124,11 +124,15 @@ def fittings(field):
     whole.append(block((1.02, .016, .110), "BODYPAINT", .006, 3, (0, .876, 1.985), rotation(x=-12)))
     for x in (-.066, .066):
         whole += pipe((x, .285, 2.165), .048, .22)
-    whole.append(block((.30, .120, .05), "TRIM_GLOSS", .04, 4, (0, .285, 2.070)))
+    whole.append(block((.30, .120, .05), "TRIM_GLOSS", .04, 4, (0, .285, 2.098)))
+    # Dark lower part of the bumper round the exhaust, down to the mouth of the diffuser.
+    q = at([(x, .42, 2.7) for x in np.linspace(-.80, .80, 33)], (0, 0, -1)) * [1, 0, 1] + [0, .30, 0]
+    q[:, 2] -= .012 + .070 * (np.abs(q[:, 0]) / .80) ** 5
+    whole.append(sweep([(-.016, .115), (-.014, .02), (-.020, -.035), (-.050, -.082), (-.075, -.082), (-.045, -.03), (-.040, .115)], q, "TRIM", up=(0, 1, 0), sharp=30))
     whole.append(block((.46, .105, .006), "LABEL_WHITE", .003, 1, (0, .590, 2.142)))
-    a, b = tail_floor(1.62, 2.06, .130, .270, .56, (.20, .38))
+    a, b = tail_floor(1.62, 1.985, .120, .225, .54, (.16, .32, .48))
     half, whole = half + a, whole + b
-    whole.append(block((1.40, .250, .03), "TRIM", .004, 1, (0, .270, 1.86)))
+    whole.append(block((1.26, .220, .03), "TRIM", .004, 1, (0, .255, 1.86)))
     half.append(block((.110, .024, .010), "TAILLIGHT", .004, 1, at([(.70, .345, 2.7)], (0, 0, -1))[0] + [0, 0, .004], rotation(y=30)))
     return half, whole
 

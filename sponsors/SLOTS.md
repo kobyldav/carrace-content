@@ -932,6 +932,41 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 28 | `car-tensho-sora/door-rear` | 4:1 | door, second row, both sides |  |
 | 29 | `car-tensho-sora/lip` | 8:1 | front bumper, below the outer openings, both sides |  |
 
+## Tensho Toge 16 (`car-tensho-toge-16`)
+
+![Numbered places on the Tensho Toge 16](cars/car-tensho-toge-16.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-tensho-toge-16/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-tensho-toge-16/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-tensho-toge-16/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-tensho-toge-16/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-tensho-toge-16/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 6 | `car-tensho-toge-16/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 7 | `car-tensho-toge-16/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-tensho-toge-16/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-tensho-toge-16/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-tensho-toge-16/skirt` | 8:1 | side skirt, both sides |  |
+| 11 | `car-tensho-toge-16/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-tensho-toge-16/roof` | 4:1 | roof |  |
+| 13 | `car-tensho-toge-16/roof-edge` | 8:1 | above the side window, both sides |  |
+| 14 | `car-tensho-toge-16/flank` | 1:1 | before the rear wheel, both sides |  |
+| 15 | `car-tensho-toge-16/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 16 | `car-tensho-toge-16/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 17 | `car-tensho-toge-16/rear-window` | 8:1 | top edge of the rear window |  |
+| 18 | `car-tensho-toge-16/deck` | 8:1 | rear deck |  |
+| 19 | `car-tensho-toge-16/tail-side` | 4:1 | tail, outside, both sides |  |
+| 20 | `car-tensho-toge-16/wing-main` | 4:1 | rear wing, upper side |  |
+| 21 | `car-tensho-toge-16/mirror` | 4:1 | door mirrors, both sides |  |
+| 22 | `car-tensho-toge-16/lip` | 4:1 | chin beside the opening, both sides |  |
+| 23 | `car-tensho-toge-16/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 24 | `car-tensho-toge-16/door-rear` | 4:1 | door, second row on the dark paint, both sides |  |
+| 25 | `car-tensho-toge-16/quarter` | 4:1 | side behind the wheel, both sides |  |
+| 26 | `car-tensho-toge-16/tail-low` | 8:1 | rear bumper, middle |  |
+| 27 | `car-tensho-toge-16/tail-under` | 8:1 | rear bumper, below, left of the exhaust |  |
+| 28 | `car-tensho-toge-16/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+
 ## Vantero Cuneo (`car-vantero-cuneo`)
 
 ![Numbered places on the Vantero Cuneo](cars/car-vantero-cuneo.jpg)

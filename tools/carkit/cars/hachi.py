@@ -87,9 +87,9 @@ def bodywork(cell=.006):
     s.gap(["paint", "side", "dark", "strip"], door, SIDE, .0045, where=lambda v, n: (v[:, 0] > .4) & (n[:, 0] > .1) & (v[:, 1] < .815))
     s.lines([(outline([(-.80, .188), (.84, .188)], open_end=True), SIDE, right_side(.5, .2))], "dark")
     s.gap("paint", lambda p, q: np.maximum(np.abs(p - 1.62) - .062, np.abs(q - .690) - .050), SIDE, .003, where=side)
-    behind = lambda v, n: (v[:, 2] > 1.72) & (n[:, 2] > .2)
-    s.patch("panel", outline([(-.4, .800), (.700, .796), (.730, .780), (.735, .640), (-.4, .640)], r=.008), FRONT, behind, "TRIM_GLOSS")
-    for name, x0, x1, y0, y1, m in (("tail_light", .330, .575, .652, .786, "TAILLIGHT"), ("tail_amber", .585, .722, .722, .784, "LIGHT_AMBER"), ("tail_white", .585, .726, .652, .712, "LENS_WHITE")):
+    behind = lambda v, n: (v[:, 2] > 1.915) & (n[:, 2] > .03)
+    s.patch("panel", outline([(-.4, .800), (.690, .796), (.712, .782), (.714, .640), (-.4, .640)], r=.008), FRONT, behind, "TRIM_GLOSS")
+    for name, x0, x1, y0, y1, m in (("tail_light", .330, .575, .652, .786, "TAILLIGHT"), ("tail_amber", .585, .705, .722, .784, "LIGHT_AMBER"), ("tail_white", .585, .706, .652, .712, "LENS_WHITE")):
         s.take(name, "panel", outline([(x0, y1), (x1, y1), (x1, y0), (x0, y0)], r=.005), FRONT, None, m)
     s.inlet("plate_well", outline([(-.4, .786), (.290, .786), (.290, .650), (-.4, .650)], r=.006), FRONT, behind, .014, "TRIM", "TRIM", source="panel")
     s.lines([(outline([(-.4, 1.905), (.54, 1.890), (.590, 1.80), (.585, 1.30), (.540, 1.05), (-.4, 1.02)], open_end=True, r=.03), TOP, lambda v, n: (v[:, 1] > .83) & (n[:, 1] > .3) & (v[:, 2] > .9))])
@@ -179,10 +179,10 @@ PHYSICS = base_physics(
     body_inertia=[1180, 1260, 300], collision_size=[1.62, .60, 4.02], spring=[27000, 27000, 26500, 26500], damper=[2500, 2500, 2400, 2400], arb=[13500, 8000], static_camber=[-2.2, -.6], camber_gain=[-12, -2], roll_center=[.05, .24], torsional_stiffness=9500, unsprung_mass=[28, 44],
     gears=[3.587, 2.022, 1.384, 1.000, .861], final_drive=4.78, efficiency=.91, upshift_time=.17, downshift_time=.18, engine_inertia=.080, idle_rpm=900, redline_rpm=7700, rpm_points=[850, 2000, 3000, 4000, 5000, 5800, 6600, 7200, 7700, 7950], torque_points=[82, 118, 136, 148, 158, 166, 162, 155, 140, 100],
     clutch_capacity=300, engine_pumping_nm=21, drive="RWD", diff_power=.55, diff_coast=.35, diff_preload=55,
-    brake_total=8300, brake_front=.62, asphalt_mu=1.10, curb_mu=.98, load_sensitivity=.080, reference_load=2500, front_lat_grip=1.03, rear_lat_grip=1.005, rear_long_grip=1.00, axle_peak_slip=[.148, .158], axle_slide=[.965, .985], peak_slip_ratio=.140, front_relaxation=.25, rear_relaxation=.28,
+    brake_total=8300, brake_front=.62, asphalt_mu=1.10, curb_mu=.98, load_sensitivity=.080, reference_load=2500, front_lat_grip=1.03, rear_lat_grip=1.05, rear_long_grip=1.00, axle_peak_slip=[.148, .158], axle_slide=[.965, .985], peak_slip_ratio=.140, front_relaxation=.25, rear_relaxation=.28,
     steering_lock_deg=43, aero_body_area=.61, aero_front_area=.05, aero_rear_area=.07, aero_side_area=1.55)
 
-EMBLEMS = [("BADGE_DECAL", (0, .590, -1.86), (0, .8, -.5), .050, 0), ("SCRIPT_DECAL", (.17, .845, 2.3), (0, .1, 1), .11, 0), ("SCRIPT_DECAL", (.86, .635, .98), (1, 0, 0), .10, 0)]
+EMBLEMS = [("BADGE_DECAL", (0, .590, -1.86), (0, .8, -.5), .050, 0), ("SCRIPT_DECAL", (.16, .700, 2.3), (0, .05, 1), .12, 0), ("SCRIPT_DECAL", (.86, .635, .98), (1, 0, 0), .10, 0)]
 SPONSORS = usual_places(dict(
     fz=FZ, rz=RZ, screen=(1.135, -.05, .84), lid=(.72, -1.40, .50), lid2=(.80, -1.02, .46), nose=(.527, -2.2, .30), nose_way=(0, .1, -1), mouth=(.250, -2.2, .001), bumper=(.60, .250, -2.0, .001), arch=(.80, .66, -1.20, .22), behind=(.84, .660, -.70, .001), behind2=(.84, .39, -.72, .14),
     number=(.680, -.44, .15), door=(.690, .02, .52), top=(.75, -.06, .001), low=(.360, .05, .70), skirt=(.180, 0, .52), window=(.95, .30, .28, 0), roof=(1.20, .45, .44), rail=(.575, 1.150, .30, .48), flank=(.660, .90, .14), flank2=(.86, .82, .001), haunch=(.80, .720, 1.30, .26), corner=(.270, 1.72, .22),
