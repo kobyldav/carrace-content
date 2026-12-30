@@ -145,6 +145,40 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-falke-g8-sport/spoiler` | 8:1 | roof spoiler, upper side |  |
 | 30 | `car-falke-g8-sport/tailgate` | 4:1 | tailgate below the window, both sides |  |
 
+## Harlan 67 (`car-harlan-67`)
+
+![Numbered places on the Harlan 67](cars/car-harlan-67.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-harlan-67/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-harlan-67/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-harlan-67/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-harlan-67/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 5 | `car-harlan-67/wing-back` | 4:1 | behind the front wheel, both sides |  |
+| 6 | `car-harlan-67/door-number` | 1:1 | door, start number field, both sides |  |
+| 7 | `car-harlan-67/door-large` | 4:1 | door, large field, both sides |  |
+| 8 | `car-harlan-67/door-top` | 8:1 | door, below the window, both sides |  |
+| 9 | `car-harlan-67/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-harlan-67/window` | 4:1 | rear side window, both sides |  |
+| 11 | `car-harlan-67/roof` | 4:1 | roof |  |
+| 12 | `car-harlan-67/roof-edge` | 8:1 | above the side window, both sides |  |
+| 13 | `car-harlan-67/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 14 | `car-harlan-67/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-harlan-67/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 16 | `car-harlan-67/rear-window` | 8:1 | top edge of the rear window |  |
+| 17 | `car-harlan-67/deck` | 8:1 | rear deck |  |
+| 18 | `car-harlan-67/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 19 | `car-harlan-67/tail-side` | 4:1 | tail, outside, both sides |  |
+| 20 | `car-harlan-67/mirror` | 4:1 | door mirrors, both sides |  |
+| 21 | `car-harlan-67/lid-front` | 4:1 | front of the bonnet, both sides |  |
+| 22 | `car-harlan-67/lid-side` | 4:1 | bonnet, outer edge, both sides |  |
+| 23 | `car-harlan-67/bumper-side` | 1:1 | front wing before the wheel, both sides |  |
+| 24 | `car-harlan-67/corner-low` | 4:1 | rear wing behind the wheel, second row, both sides |  |
+| 25 | `car-harlan-67/roof-front` | 1:1 | roof over the windscreen, both sides |  |
+| 26 | `car-harlan-67/valance` | 4:1 | front valance, outer corner, both sides |  |
+| 27 | `car-harlan-67/wing-low` | 4:1 | front wing behind the wheel, low, both sides |  |
+
 ## Harlan LM6 (`car-harlan-lm6`)
 
 ![Numbered places on the Harlan LM6](cars/car-harlan-lm6.jpg)

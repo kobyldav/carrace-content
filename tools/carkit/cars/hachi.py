@@ -177,7 +177,7 @@ LOOK = {"BODYPAINT": ((.80, .81, .80), .0, .16), "BODYPAINT_SECOND": ((.014, .01
 PHYSICS = base_physics(
     front_radius=FR, rear_radius=RR, front_z=FZ, rear_z=RZ, front_half_track=FT, rear_half_track=RT, front_width=FW, rear_width=RW, front_wheel_inertia=.66, rear_wheel_inertia=.68, mass=1010, front_share=.530, cg_height=.460,
     body_inertia=[1180, 1260, 300], collision_size=[1.62, .60, 4.02], spring=[27000, 27000, 26500, 26500], damper=[2500, 2500, 2400, 2400], arb=[13500, 8000], static_camber=[-2.2, -.6], camber_gain=[-12, -2], roll_center=[.05, .24], torsional_stiffness=9500, unsprung_mass=[28, 44],
-    gears=[3.587, 2.022, 1.384, 1.000, .861], final_drive=4.78, efficiency=.91, upshift_time=.17, downshift_time=.18, engine_inertia=.060, idle_rpm=900, redline_rpm=7700, rpm_points=[850, 2000, 3000, 4000, 5000, 5800, 6600, 7200, 7700, 7950], torque_points=[82, 118, 136, 148, 158, 166, 162, 155, 140, 100],
+    gears=[3.587, 2.022, 1.384, 1.000, .861], final_drive=4.78, efficiency=.91, upshift_time=.17, downshift_time=.18, engine_inertia=.080, idle_rpm=900, redline_rpm=7700, rpm_points=[850, 2000, 3000, 4000, 5000, 5800, 6600, 7200, 7700, 7950], torque_points=[82, 118, 136, 148, 158, 166, 162, 155, 140, 100],
     clutch_capacity=300, engine_pumping_nm=21, drive="RWD", diff_power=.55, diff_coast=.35, diff_preload=55,
     brake_total=8300, brake_front=.62, asphalt_mu=1.10, curb_mu=.98, load_sensitivity=.080, reference_load=2500, front_lat_grip=1.03, rear_lat_grip=1.005, rear_long_grip=1.00, axle_peak_slip=[.148, .158], axle_slide=[.965, .985], peak_slip_ratio=.140, front_relaxation=.25, rear_relaxation=.28,
     steering_lock_deg=43, aero_body_area=.61, aero_front_area=.05, aero_rear_area=.07, aero_side_area=1.55)

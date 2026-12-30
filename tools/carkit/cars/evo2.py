@@ -43,7 +43,7 @@ def shape():
     flank = lambda p: np.clip((np.abs(p[:, 0]) - .66) / .08, 0, 1)
 
     def flare(z, tail):
-        return outline([(z - .56, -.2), (z - .545, .30), (z - .500, .485), (z - .345, .640), (z - .205, .672), (z + .205, .672), (z + .345, .640), (z + .500, .485), (z + .545, .30), (z + .56, -.2)], r=.03)
+        return outline([(z - .56, -.2), (z - .545, .30), (z - .500, .485), (z - .345, .640), (z - .205, .672), (z + .205, .672), (z + .345, .640), (z + .500, .485), (z + .545, .30), (z + .56, -.2)], r=.09)
     return whole_body(lower, [], front, rear, cabin, WHEELS, lips=(.006, .006), nose_k=.012, tail_k=.014, cabin_k=.013, marks=[
         hollow(flare(FZ, 0), SIDE, -.027, None, .030, .55), hollow(flare(RZ, 1), SIDE, -.027, None, .030, .55),
         # Waist crease and the raised middle of the bonnet that ends at the grille.
