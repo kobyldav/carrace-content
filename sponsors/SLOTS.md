@@ -826,6 +826,43 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 29 | `car-sanada-raijin-ix/wing-inner` | 1:1 | inner side of the wing uprights, both sides |  |
 | 30 | `car-sanada-raijin-ix/quarter` | 1:1 | rear bumper side, both sides |  |
 
+## Steinau E16 Evo (`car-steinau-e16-evo`)
+
+![Numbered places on the Steinau E16 Evo](cars/car-steinau-e16-evo.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-steinau-e16-evo/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-steinau-e16-evo/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-steinau-e16-evo/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-steinau-e16-evo/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-steinau-e16-evo/bumper` | 4:1 | front bumper, outer corner, both sides |  |
+| 6 | `car-steinau-e16-evo/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 7 | `car-steinau-e16-evo/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-steinau-e16-evo/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-steinau-e16-evo/door-low` | 8:1 | door, lower edge, both sides |  |
+| 10 | `car-steinau-e16-evo/window` | 4:1 | rear side window, both sides |  |
+| 11 | `car-steinau-e16-evo/roof` | 4:1 | roof |  |
+| 12 | `car-steinau-e16-evo/roof-edge` | 8:1 | above the side window, both sides |  |
+| 13 | `car-steinau-e16-evo/flank` | 1:1 | before the rear wheel, both sides |  |
+| 14 | `car-steinau-e16-evo/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-steinau-e16-evo/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 16 | `car-steinau-e16-evo/rear-window` | 8:1 | top edge of the rear window |  |
+| 17 | `car-steinau-e16-evo/deck` | 8:1 | rear deck |  |
+| 18 | `car-steinau-e16-evo/tail` | 8:1 | tail, upper field |  |
+| 19 | `car-steinau-e16-evo/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 20 | `car-steinau-e16-evo/tail-side` | 4:1 | tail, outside, both sides |  |
+| 21 | `car-steinau-e16-evo/wing-main` | 4:1 | rear wing, upper side |  |
+| 22 | `car-steinau-e16-evo/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 23 | `car-steinau-e16-evo/mirror` | 4:1 | door mirrors, both sides |  |
+| 24 | `car-steinau-e16-evo/bumper-side` | 4:1 | front bumper before the wheel, both sides |  |
+| 25 | `car-steinau-e16-evo/lid-side` | 4:1 | front wing beside the bonnet, both sides |  |
+| 26 | `car-steinau-e16-evo/door-front` | 4:1 | front door, on the dark sill, both sides |  |
+| 27 | `car-steinau-e16-evo/flare-front` | 1:1 | front flare behind the wheel, both sides |  |
+| 28 | `car-steinau-e16-evo/flare-rear` | 1:1 | rear flare behind the wheel, both sides |  |
+| 29 | `car-steinau-e16-evo/tail-low` | 8:1 | rear bumper, below |  |
+| 30 | `car-steinau-e16-evo/rear-side` | 4:1 | rear side above the bumper, both sides |  |
+
 ## Stratton S8.R (`car-stratton-s8-r`)
 
 ![Numbered places on the Stratton S8.R](cars/car-stratton-s8-r.jpg)

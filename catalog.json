@@ -452,6 +452,21 @@
       "preview_id": "3e5e73f5e0f039b8"
     },
     {
+      "key": "car-steinau-e16-evo",
+      "kind": "cars",
+      "title": "Steinau E16 Evo",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a winged saloon with box flares and a high-revving four. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1974782,
+      "sha256": "23d3f8869ce737777bb430d77d8ad3aa79f80b3e01a8795e1fb5d0a9afee364a",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-steinau-e16-evo-23d3f8869ce7.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-steinau-e16-evo.jpg",
+      "preview_id": "319976da5e52bb71"
+    },
+    {
       "key": "car-stratton-s7",
       "kind": "cars",
       "title": "Stratton S7",

@@ -192,7 +192,7 @@ SPONSORS = [q for q in SPONSORS if q[3][0][2] > .01] + [
     ("lip", "front lip", "8:1", [((0, .172, -2.6), (0, 0, -1), .44, 0)]),
     ("bumper-side", "front flare before the wheel, both sides", "1:1", [((1.3, .390, -1.56), (1, 0, 0), .16, 0)], "both"),
     ("wing-band", "front wing in the band, both sides", "4:1", [((1.3, .768, -1.30), (1, .1, 0), .001, 0)], "both"),
-    ("flare-front", "front flare over the wheel, both sides", "8:1", [((1.3, .688, -1.16), (1, .1, 0), .15, 0)], "both"),
+    ("flare-front", "front flare over the wheel, both sides", "8:1", [((1.3, .720, -1.15), (1, .6, 0), .18, 0)], "both"),
     ("flank-top", "rear wing in the band, both sides", "4:1", [((1.3, .790, 1.02), (1, .3, 0), .001, 0)], "both"),
     ("flare-rear", "rear flare over the wheel, both sides", "8:1", [((1.3, .735, 1.10), (1, 0, 0), .44, 0)], "both"),
     ("corner-low", "rear flare behind the wheel, second row, both sides", "4:1", [((1.3, .620, 1.65), (1, 0, 0), .24, 0)], "both"),
