@@ -79,6 +79,35 @@ A place on a car without its own sponsor shows whoever has the whole car or `car
 | 26 | `car-ashcombe-v8-gt3/cheek` | 4:1 | front bumper under the headlamp, both sides |  |
 | 27 | `car-ashcombe-v8-gt3/shoulder` | 4:1 | top of the rear wing, both sides |  |
 
+## Auriga V10 GT3 (`car-auriga-v10-gt3`)
+
+![Numbered places on the Auriga V10 GT3](cars/car-auriga-v10-gt3.jpg)
+
+| No. | Logo | Shape | Place | Sold to |
+| --- | --- | --- | --- | --- |
+| 1 | `car-auriga-v10-gt3/windscreen` | 8:1 | sun strip across the top of the windscreen |  |
+| 2 | `car-auriga-v10-gt3/lid` | 4:1 | front lid, large field |  |
+| 3 | `car-auriga-v10-gt3/lid-top` | 4:1 | front lid, second field |  |
+| 4 | `car-auriga-v10-gt3/nose` | 8:1 | nose above the grille |  |
+| 5 | `car-auriga-v10-gt3/wing-front` | 4:1 | front wing above the wheel, both sides |  |
+| 6 | `car-auriga-v10-gt3/wing-back-low` | 4:1 | behind the front wheel, second field, both sides |  |
+| 7 | `car-auriga-v10-gt3/door-number` | 1:1 | door, start number field, both sides |  |
+| 8 | `car-auriga-v10-gt3/door-large` | 4:1 | door, large field, both sides |  |
+| 9 | `car-auriga-v10-gt3/door-top` | 8:1 | door, below the window, both sides |  |
+| 10 | `car-auriga-v10-gt3/door-low` | 8:1 | door, lower edge, both sides |  |
+| 11 | `car-auriga-v10-gt3/window` | 4:1 | rear side window, both sides |  |
+| 12 | `car-auriga-v10-gt3/flank` | 1:1 | before the rear wheel, both sides |  |
+| 13 | `car-auriga-v10-gt3/flank-top` | 4:1 | rear wing before the wheel, upper field, both sides |  |
+| 14 | `car-auriga-v10-gt3/haunch-top` | 4:1 | rear wing above the wheel, both sides |  |
+| 15 | `car-auriga-v10-gt3/haunch-back` | 4:1 | rear wing behind the wheel, both sides |  |
+| 16 | `car-auriga-v10-gt3/bumper-rear` | 4:1 | rear bumper, middle |  |
+| 17 | `car-auriga-v10-gt3/wing-main` | 4:1 | rear wing, upper side |  |
+| 18 | `car-auriga-v10-gt3/endplate` | 4:1 | end plates of the rear wing, both sides |  |
+| 19 | `car-auriga-v10-gt3/mirror` | 4:1 | door mirrors, both sides |  |
+| 20 | `car-auriga-v10-gt3/cover-side` | 8:1 | beside the engine cover, both sides |  |
+| 21 | `car-auriga-v10-gt3/roof-back` | 4:1 | roof behind the hatch |  |
+| 22 | `car-auriga-v10-gt3/tail-corner` | 1:1 | rear bumper, outer corner, both sides |  |
+
 ## Falke G8 Sport (`car-falke-g8-sport`)
 
 ![Numbered places on the Falke G8 Sport](cars/car-falke-g8-sport.jpg)

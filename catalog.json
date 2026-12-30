@@ -32,6 +32,21 @@
       "preview_id": "96871a1489ab9f73"
     },
     {
+      "key": "car-auriga-v10-gt3",
+      "kind": "cars",
+      "title": "Auriga V10 GT3",
+      "author": "kobyldav",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/kobyldav/carrace-content/tree/main/tools/carkit",
+      "changes": "Our own model, built from scratch: a mid-engined GT3 race car with a naturally aspirated V10. Full cockpit with live display and mirrors, about 30 places for sponsor logos. Not a copy of, nor connected with, any real make.",
+      "min_version": 1,
+      "bytes": 1788658,
+      "sha256": "f3dffddf0bae5d3392027c7128de3f5fca583afe53c34c0c12fd79627e287302",
+      "url": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/packages/car-auriga-v10-gt3-f3dffddf0bae.zip",
+      "preview": "https://raw.githubusercontent.com/kobyldav/carrace-content/main/previews/car-auriga-v10-gt3.jpg",
+      "preview_id": "78d19d08f52d5881"
+    },
+    {
       "key": "car-classic-racer",
       "kind": "cars",
       "title": "Classic Racer",
